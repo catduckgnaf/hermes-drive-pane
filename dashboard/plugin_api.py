@@ -1,7 +1,8 @@
 """Advanced Drive backend, mounted by Hermes at ``/api/plugins/advanced-drive/``.
 
 Transport only: ``core.py`` does the work. Hermes mounts this file only when the plugin is in the profile's
-``plugins.enabled``, and only for authenticated dashboard and Desktop clients. Read-only: nothing here writes.
+``plugins.enabled``, and only for authenticated dashboard and Desktop clients. Read-only: nothing here writes;
+file contents are read only for a document preview the user asks for.
 
 Handlers are plain ``def`` on purpose: drives are often network mounts where a cold listing takes seconds,
 and FastAPI runs sync handlers in its thread pool instead of on the gateway's event loop.
@@ -70,3 +71,8 @@ def root_status(root: str) -> dict:
 @router.get("/list")
 def list_dir(root: str, path: str = "", hidden: bool = False) -> dict:
     return _call(lambda c: c.list_dir, root, path, hidden)
+
+
+@router.get("/preview")
+def preview(root: str, path: str) -> dict:
+    return _call(lambda c: c.preview, root, path)

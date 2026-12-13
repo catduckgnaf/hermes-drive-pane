@@ -8,8 +8,8 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 EDGE = os.environ.get("EDGE", r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 W, H = 1600, 860
 
-DRIVES = [("Google Drive", "/mnt/google-drive", True, "ok"), ("NAS", "/mnt/nas", True, "ok"),
-          ("Media", "/mnt/media", False, "ok"), ("Backups", "/mnt/backups", False, "missing")]
+DRIVES = [("Google Drive", "/srv/google-drive", True, "ok"), ("NAS", "/srv/nas", True, "ok"),
+          ("Media", "/srv/media", False, "ok"), ("Backups", "/srv/backups", False, "missing")]
 TOP = [("d", "Clients", "", ""), ("d", "Photos", "", ""), ("d", "Taxes", "", ""),
        ("f", "Lease final.pdf", "2.4 MB", "2 hr. ago"), ("f", "Budget 2026.xlsx", "88 KB", "yesterday"),
        ("f", "Notes.md", "4 KB", "12/02/2026")]
@@ -74,7 +74,7 @@ body{{width:{W}px;height:{H}px;background:#0d0d10;color:#e8e6ef;font-family:'Seg
 <div class="main">
  <div class="sec" style="flex:1.1 1 0"><div class="sh"><div class="cr"><b>Google Drive</b> / Clients / 2026</div><span class="flt">Filter</span><span class="tg">.*</span><span class="tg">&#8635;</span></div>
   <div style="flex:1">{rows(TOP, "Lease final.pdf")}</div>
-  <div class="sel-bar"><span class="sp">/mnt/google-drive/Clients/2026/Lease final.pdf</span><span class="b">Open on this computer</span><span class="b">Show in Explorer</span><span class="b o">Insert in chat</span><span class="b">Copy path</span></div></div>
+  <div class="sel-bar"><span class="sp">/srv/google-drive/Clients/2026/Lease final.pdf</span><span class="b">Open on this computer</span><span class="b">Show in Explorer</span><span class="b o">Insert in chat</span><span class="b">Copy path</span></div></div>
  <div class="dv"><div></div></div>
  <div class="sec" style="flex:.9 1 0"><div class="sh"><div class="cr"><b>NAS</b></div><span class="flt">Filter</span><span class="tg">.*</span><span class="tg">&#8635;</span></div>
   <div>{rows(BOTTOM)}</div></div>

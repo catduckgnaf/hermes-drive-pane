@@ -181,3 +181,41 @@ def test_api_routes(drive):
     assert [e["name"] for e in c.get("/list", params={"root": "my-drive", "path": "Docs"}).json()["entries"]] == ["Inner", "a.txt"]
     assert c.get("/list", params={"root": "my-drive", "path": "../secret"}).status_code == 400
     assert c.get("/list", params={"root": "nope"}).status_code == 404
+
+
+@pytest.mark.parametrize("name,media_type", [
+    ("sample.pdf", "application/pdf"),
+    ("sample.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+    ("sample.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+])
+def test_preview_returns_original_bytes(drive, name, media_type):
+    import base64
+    original = b"synthetic fixture: " + name.encode()
+    (drive["root"] / "Docs" / name).write_bytes(original)
+    out = core.preview("my-drive", f"Docs/{name}")
+    assert out == {"content": base64.b64encode(original).decode("ascii"), "media_type": media_type}
+    assert (drive["root"] / "Docs" / name).read_bytes() == original
+
+
+@pytest.mark.parametrize("rel,status", [("Docs/a.txt", 415), ("", 415), ("Docs", 415), ("../secret/x.pdf", 400),
+                                        ("missing.pdf", 404)])
+def test_preview_refusals(drive, rel, status):
+    with pytest.raises(core.DriveError) as err:
+        core.preview("my-drive", rel)
+    assert err.value.status == status
+
+
+def test_preview_size_limit(drive):
+    (drive["root"] / "large.pdf").write_bytes(b"x" * (core.MAX_PREVIEW_BYTES + 1))
+    with pytest.raises(core.DriveError) as err:
+        core.preview("my-drive", "large.pdf")
+    assert err.value.status == 413
+
+
+@pytest.mark.skipif(os.name == "nt", reason="symlinks need privileges on Windows")
+def test_preview_symlink_escape(drive):
+    (drive["outside"] / "secret.pdf").write_bytes(b"not through the drive")
+    os.symlink(drive["outside"] / "secret.pdf", drive["root"] / "escape.pdf")
+    with pytest.raises(core.DriveError) as err:
+        core.preview("my-drive", "escape.pdf")
+    assert err.value.status == 400

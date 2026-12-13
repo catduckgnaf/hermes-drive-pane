@@ -7,8 +7,9 @@ homepage: https://github.com/catduckgnaf/hermes-drive-pane
 description: >
   Your drives as their own page in Hermes Desktop: a Google Drive mirror, a NAS share, any folder on the
   gateway host. Pick drives from the list on the left and browse them side by side in resizable sections.
-  Read-only: it lists folders, never reads file contents and never writes. Right-click to open a file on this
-  computer, show it in Explorer or Finder, insert its path in chat or copy it. No tools, no hooks.
+  Previews PDF, Word and Excel files in place. Read-only: it lists folders, reads a file only to preview it, and
+  never writes. Right-click to open a file on this computer, show it in Explorer or Finder, insert its path in
+  chat or copy it. No tools, no hooks.
 requires_hermes: ">=1.0.0"
 provides_tools: []
 hooks: []

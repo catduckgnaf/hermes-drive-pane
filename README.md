@@ -17,7 +17,8 @@ The agent can already read those folders. This lets me see them, and hand the ag
 - **Act on an item.** Click selects it and shows a bar with **Open on this computer**, **Show in Explorer** (Finder, file manager), **Insert in chat** and **Copy path**. Double-click opens a folder, or a file on this computer when the drive has a local map (otherwise it inserts the path). Right-click has the same list plus **Copy local path**; right-click empty space for the folder being shown.
 - **Links** that point outside their drive (Unraid's relative `docker` or `system` links, for example) show dimmed as `link` and cannot be opened.
 - **Insert path in chat.** The Drive page takes the chat's place, so there is no composer on screen. The path goes into the chat you were last in: the page opens it with the path added to the draft. With no chat to go back to, the path is copied instead.
-- **Read-only.** The backend lists folders. It never reads file contents and never writes, renames or deletes.
+- **Preview.** PDF, Word (`.docx`) and Excel (`.xlsx`) files preview beside the browsers: double-click one, or use Preview in its bar or menu. Spreadsheets show at most 32 sheets of 1000 rows by 200 columns; files over 20 MiB are not previewed. The renderers (`docx-preview` 0.4.1, `xlsx` 0.18.5) are pinned in `package.json` and bundled into `desktop/plugin.js`; nothing loads from a CDN.
+- **Read-only.** The backend lists folders and, for a preview you ask for, reads that one file. It never writes, renames or deletes.
 
 ## Install
 
@@ -53,12 +54,12 @@ plugins:
       settings:
         roots:
           - label: Google Drive
-            path: /mnt/google-drive
+            path: /srv/google-drive
             local:
               windows: '\\nas\CloudBackup\Google'   # the whole drive, on Windows
               macos: /Volumes/Google
           - label: NAS
-            path: /mnt/nas
+            path: /srv/nas
             local:
               windows: {media: '\\nas\media'}       # only the media subfolder is shared
         max_entries: 2000
@@ -73,14 +74,23 @@ plugins:
 
 The page picks up changes when the window regains focus or when you press ↻ next to *Drives*.
 
+## Building the page
+
+`desktop/plugin.js` is generated. Edit `desktop/plugin.src.js`, then:
+
+```bash
+npm ci
+npm run build
+```
+
 ## Disclosure
 
 - **Network:** none. The page talks only to its own backend; the backend makes no network calls. Drives that are network mounts (SMB, NFS, sshfs) are read through the operating system like any folder.
 - **Credentials:** none read, stored or needed.
-- **Files read:** directory listings (names, sizes, modified times) of the configured drives, only inside each drive's real folder: `..` is refused, a leading `/` means the drive's top, and symlinks are resolved and checked against the drive. File contents are never read. Settings come from the active profile's config through `hermes_cli.config.load_config_readonly`; with `shared_settings: true`, the root home's `config.yaml` is also read (only this plugin's entry is used).
+- **Files read:** directory listings (names, sizes, modified times) of the configured drives, and the contents of a `.pdf`, `.docx` or `.xlsx` file (at most 20 MiB) when you open its preview. Only inside each drive's real folder: `..` is refused, a leading `/` means the drive's top, and symlinks are resolved and checked against the drive. Settings come from the active profile's config through `hermes_cli.config.load_config_readonly`; with `shared_settings: true`, the root home's `config.yaml` is also read (only this plugin's entry is used).
 - **Files written:** none.
-- **Backend:** `GET /api/plugins/advanced-drive/roots`, `/root?root=<key>`, `/list?root=<key>&path=...&hidden=...`, inside Hermes' authenticated dashboard mount. A request names a drive by key, never by path.
-- **Desktop page (`desktop/plugin.js`):** imports only `@hermes/plugin-sdk`, `react` and `react/jsx-runtime`; talks only to its own backend through `ctx.rest`; opens and reveals local paths with `ctx.os.openExternal` / `ctx.os.revealPath` and copies with `ctx.os.writeClipboard`, only when you click; inserts paths with `host.composer.insertText` and, to reach the chat you were last in, `host.openSession`; reads `host.state.focusedStoredSessionId` for that. Registers one page, one sidebar row, palette commands and one settings page; keeps the shown drives, folders and section sizes in `ctx.storage`.
+- **Backend:** `GET /api/plugins/advanced-drive/roots`, `/root?root=<key>`, `/list?root=<key>&path=...&hidden=...`, `/preview?root=<key>&path=...`, inside Hermes' authenticated dashboard mount. A request names a drive by key, never by path.
+- **Desktop page (`desktop/plugin.js`):** built from `desktop/plugin.src.js` by `npm ci && npm run build` (esbuild), which bundles the two pinned renderers; CI rebuilds it and fails if the committed file differs. Previews render in the page: PDFs in a sandboxed frame from a local blob, Word documents as page markup, spreadsheets as a table. At runtime it imports only `@hermes/plugin-sdk`, `react` and `react/jsx-runtime`; talks only to its own backend through `ctx.rest`; opens and reveals local paths with `ctx.os.openExternal` / `ctx.os.revealPath` and copies with `ctx.os.writeClipboard`, only when you click; inserts paths with `host.composer.insertText` and, to reach the chat you were last in, `host.openSession`; reads `host.state.focusedStoredSessionId` for that. Registers one page, one sidebar row, palette commands and one settings page; keeps the shown drives, folders and section sizes in `ctx.storage`.
 - **Hooks, tools, commands, background work:** none.
 - **Core modules used:** `hermes_constants` (`get_hermes_home`, `get_default_hermes_root`) and `hermes_cli.config.load_config_readonly`. No private Hermes internals.
 

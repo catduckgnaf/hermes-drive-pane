@@ -24,9 +24,20 @@ jobs:
         with:
           python-version: "3.13"
       - uses: astral-sh/setup-uv@v5
-      - name: Check Desktop plugin syntax
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Rebuild the Desktop bundle and check it matches
         working-directory: hermes-advanced-drive
-        run: node --check --input-type=module < desktop/plugin.js
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          git diff --exit-code -- desktop/plugin.js
+      - name: Check Desktop plugin syntax and bundle
+        working-directory: hermes-advanced-drive
+        run: |
+          node --check --input-type=module < desktop/plugin.js
+          node --test tests/preview-bundle.test.mjs
       - name: Install Hermes test runtime
         working-directory: hermes-agent
         run: |

@@ -3,14 +3,15 @@
 A drive is a folder on the gateway host (a Google Drive mirror, an SMB or sshfs mount, any local folder)
 named in the active profile's ``plugins.entries.advanced-drive.settings.roots``. Requests name a drive by
 key and a path inside it; every path is resolved and confined to that drive's real folder, so ``..``,
-absolute paths and symlinks that lead elsewhere never escape it. Nothing here reads file contents or
-writes anything.
+absolute paths and symlinks that lead elsewhere never escape it. Nothing here writes. The only file contents
+read are a .pdf, .docx or .xlsx the user asks to preview (at most ``MAX_PREVIEW_BYTES``).
 
 Settings are per profile, read on every call through ``get_hermes_home()`` / ``load_config_readonly``.
 ``shared_settings: true`` in a profile opts it into the root home's drive list instead (read-only).
 """
 from __future__ import annotations
 
+import base64
 import logging
 import os
 import re
@@ -23,6 +24,12 @@ LOCAL_OSES = ("windows", "macos", "linux")
 MAX_ROOTS = 12
 DEFAULT_MAX_ENTRIES = 2000
 MAX_PATH = 4096
+MAX_PREVIEW_BYTES = 20 * 1024 * 1024
+PREVIEW_TYPES = {
+    ".pdf": "application/pdf",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+}
 DEFAULTS: dict[str, Any] = {"roots": [], "max_entries": DEFAULT_MAX_ENTRIES, "shared_settings": False}
 
 logger = logging.getLogger(__name__)
@@ -302,3 +309,33 @@ def list_dir(key: str, rel: str = "", hidden: bool = False) -> dict:
         "truncated": truncated,
     }
 
+
+
+def preview(key: str, rel: str) -> dict:
+    """The original bytes of one .pdf, .docx or .xlsx file inside a drive, base64, for the page's preview.
+    Resolved and confined like a listing (a symlink leading outside the drive is refused), at most
+    ``MAX_PREVIEW_BYTES``. Read only."""
+    rel = clean_rel(rel)
+    suffix = PurePosixPath(rel).suffix.lower()
+    if not rel or suffix not in PREVIEW_TYPES:
+        raise DriveError(415, "only .pdf, .docx and .xlsx files preview")
+    roots, _cap = config()
+    target, rel = resolve(find_root(roots, key), rel)
+    try:
+        info = target.stat()
+    except OSError:
+        raise DriveError(404, "file not found")
+    if not stat_mod.S_ISREG(info.st_mode):
+        raise DriveError(404, "not a file")
+    if info.st_size > MAX_PREVIEW_BYTES:
+        raise DriveError(413, "file exceeds the 20 MiB preview limit")
+    try:
+        with open(target, "rb") as fh:
+            content = fh.read(MAX_PREVIEW_BYTES + 1)
+    except PermissionError:
+        raise DriveError(403, "permission denied")
+    except OSError:
+        raise DriveError(404, "file not readable")
+    if len(content) > MAX_PREVIEW_BYTES:
+        raise DriveError(413, "file exceeds the 20 MiB preview limit")
+    return {"content": base64.b64encode(content).decode("ascii"), "media_type": PREVIEW_TYPES[suffix]}
