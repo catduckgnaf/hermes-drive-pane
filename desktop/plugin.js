@@ -567,7 +567,7 @@ export default {
     ])
     ctx.registerSettingsPage({ id: 'drive', title: 'Advanced Drive', icon: 'folder', render: () => jsx(SettingsPage, { ctx }) })
 
-    // One palette command per drive ("Open Uranium in Drive"), refreshed when the list changes.
+    // One palette command per drive ("Open NAS in Drive"), refreshed when the list changes.
     let disposeDrives = () => {}
     let known = ''
     const syncPalette = async () => {
