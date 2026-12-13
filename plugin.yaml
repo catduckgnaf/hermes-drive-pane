@@ -1,29 +1,38 @@
-name: drive-pane
-version: "0.2.0"
-description: "Always-on right sidebar pane with stacked, read-only file browsers for configured folders on the gateway host."
-author: "catduck"
+name: advanced-drive
+label: Advanced Drive
+kind: standalone
+version: 0.2.1
+author: catduck
+homepage: https://github.com/catduckgnaf/hermes-drive-pane
+description: >
+  Your drives as their own page in Hermes Desktop: a Google Drive mirror, a NAS share, any folder on the
+  gateway host. Pick drives from the list on the left and browse them side by side in resizable sections.
+  Previews PDF, Word and Excel files in place. Read-only: it lists folders, reads a file only to preview it, and
+  never writes. Right-click to open a file on this computer, show it in Explorer or Finder, insert its path in
+  chat or copy it. No tools, no hooks.
+requires_hermes: ">=1.0.0"
+provides_tools: []
 hooks: []
+provides_hooks: []
 config_schema:
   roots:
     type: list
-    label: Sections
+    label: Drives
     description: >-
-      Folders shown in the Drive pane, top to bottom (up to 8). Each entry is
-      {"label": "...", "path": "/absolute/path/on/the/gateway"}, optionally with
-      a "key" and a "local" map of where the same files appear on desktop
-      computers, per OS: {"windows": {"": "<server>\\<share>"}, "macos":
-      {"": "/Volumes/share"}}. A "local" key is a subfolder prefix ("" = the
-      whole root; the longest match wins), and it enables "Open on this
-      computer" and "Show in Explorer/Finder" in the right-click menu. A bare
-      path string also works. Listings are read-only. Changes apply on the
-      pane's next refresh.
-    default:
-      - label: Files
-        path: /srv/files
-        key: files
-        local: {}
+      The drives listed on the page, top to bottom (up to 12). Each entry is {"label": "...", "path":
+      "/absolute/folder/on/the/gateway"}, optionally with a "key" (keeps the remembered folder across renames)
+      and a "local" map of where the same files appear on desktop computers, per OS: {"windows": {"":
+      "\\\\server\\share"}, "macos": {"": "/Volumes/share"}}. A "local" key is a subfolder prefix ("" = the
+      whole drive; the longest match wins); it enables "Open on this computer" and "Show in Explorer/Finder".
+      A bare path string also works.
+    default: []
   max_entries:
-    type: int
+    type: integer
     label: Max entries per folder
     description: Folders list first; files past this count are cut off (50 to 20000).
     default: 2000
+  shared_settings:
+    type: boolean
+    label: Use the root profile's drives
+    description: Off reads the drive list from this profile's settings. On reads it from the root home's settings instead, so one list serves every profile that turns this on.
+    default: false

@@ -1,0 +1,51 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        hermes: [v1.0.0]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: hermes-advanced-drive
+      - uses: actions/checkout@v4
+        with:
+          repository: NousResearch/hermes-agent
+          ref: ${{ matrix.hermes }}
+          path: hermes-agent
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Rebuild the Desktop bundle and check it matches
+        working-directory: hermes-advanced-drive
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          git diff --exit-code -- desktop/plugin.js
+      - name: Check Desktop plugin syntax and bundle
+        working-directory: hermes-advanced-drive
+        run: |
+          node --check --input-type=module < desktop/plugin.js
+          node --test tests/preview-bundle.test.mjs
+      - name: Install Hermes test runtime
+        working-directory: hermes-agent
+        run: |
+          uv sync --frozen --no-install-project
+          uv pip install --python .venv/bin/python pytest
+      - name: Run tests
+        working-directory: hermes-advanced-drive
+        env:
+          HERMES_AGENT_REPO: ${{ github.workspace }}/hermes-agent
+          PYTHONPATH: ${{ github.workspace }}/hermes-agent
+        run: ../hermes-agent/.venv/bin/python -m pytest -q

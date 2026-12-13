@@ -1,7 +1,10 @@
 {
-  "name": "drive-pane",
-  "label": "Drive",
-  "description": "Read-only folder listings for the desktop Drive pane",
-  "version": "0.2.0",
+  "name": "advanced-drive",
+  "label": "Advanced Drive",
+  "description": "Read-only folder listings for the Advanced Drive page. The page lives in the Desktop app; the web dashboard only mounts the backend.",
+  "icon": "HardDrive",
+  "version": "0.2.1",
+  "tab": { "hidden": true },
+  "entry": "dist/index.js",
   "api": "plugin_api.py"
 }

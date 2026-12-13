@@ -1,51 +1,38 @@
-import ast
+"""The public tree carries no site-specific drives, hosts or addresses: drives are the operator's own settings."""
 import re
-import unittest
+import sys
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
+core = sys.modules["advanced_drive"].core
+
+SITE_SPECIFIC = re.compile(
+    r"(?:/" + "home/[^\\s]+|/" + "mnt/[^\\s]+|"
+    r"(?:10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|192\.168)\.\d{1,3}\.\d{1,3})",
+    re.I,
+)
 
 
-class PrivacyDefaultsTest(unittest.TestCase):
-    def test_public_defaults_are_synthetic_and_configurable(self):
-        backend = ast.parse((ROOT / "dashboard/plugin_api.py").read_text())
-        defaults = next(
-            node.value for node in backend.body
-            if isinstance(node, ast.Assign)
-            and any(isinstance(target, ast.Name) and target.id == "DEFAULT_ROOTS"
-                    for target in node.targets)
-        )
-        self.assertEqual(
-            ast.literal_eval(defaults),
-            [{"label": "Files", "path": "/srv/files", "key": "files", "local": {}}],
-        )
-
-        metadata = (ROOT / "plugin.yaml").read_text()
-        readme = (ROOT / "README.md").read_text()
-        source = (ROOT / "desktop/plugin.src.js").read_text()
-        self.assertIn("path: /srv/files", metadata)
-        self.assertIn("/srv/files", readme)
-        bundle = (ROOT / "desktop/plugin.js").read_text()
-        bundle = re.sub(r"(?m)^\s*// node_modules/[^\n]*", "", bundle)
-        self.assertIn('label: "Files"', bundle)
-
-        site_specific = re.compile(
-            r"(?:/" + "home/[^\\s]+|/" + "mnt/[^\\s]+|"
-            r"(?:10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|192\.168)"
-            r"\.\d{1,3}\.\d{1,3})",
-            re.I,
-        )
-        self.assertIsNotNone(site_specific.search("/" + "home/operator/files"))
-        self.assertIsNotNone(site_specific.search("/" + "mnt/example"))
-        self.assertIsNotNone(site_specific.search("192.168" + ".0.1"))
-        for path in (ROOT / "README.md", ROOT / "dashboard/plugin_api.py", ROOT / "plugin.yaml"):
-            with self.subTest(path=path.name):
-                self.assertIsNone(site_specific.search(path.read_text()))
-        bundle_comments_removed = re.sub(r"(?m)^\s*// node_modules/[^\n]*", "", (ROOT / "desktop/plugin.js").read_text())
-        bundle_comments_removed = re.sub(r"(?m)^\s*// 10\.4\.6\.2[^\n]*", "", bundle_comments_removed)
-        self.assertIsNone(site_specific.search(bundle_comments_removed))
+def test_pattern_catches_what_it_should():
+    assert SITE_SPECIFIC.search("/" + "home/operator/files")
+    assert SITE_SPECIFIC.search("/" + "mnt/example")
+    assert SITE_SPECIFIC.search("192.168" + ".0.1")
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_no_built_in_drives():
+    meta = core.yaml_load(ROOT / "plugin.yaml")
+    assert meta["config_schema"]["roots"]["default"] == []
+    assert core.DEFAULTS["roots"] == []
+
+
+def test_public_files_are_generic():
+    for rel in ("README.md", "CHANGELOG.md", "plugin.yaml", "core.py", "dashboard/plugin_api.py",
+                "desktop/plugin.src.js", "tools/make_screenshot.py", "tools/make_banner.py"):
+        assert SITE_SPECIFIC.search((ROOT / rel).read_text(encoding="utf-8")) is None, rel
+
+
+def test_bundle_is_generic():
+    bundle = (ROOT / "desktop/plugin.js").read_text(encoding="utf-8")
+    bundle = re.sub(r"(?m)^\s*// node_modules/[^\n]*", "", bundle)
+    bundle = re.sub(r"(?m)^\s*// 10\.4\.6\.2[^\n]*", "", bundle)  # a vendor's version comment
+    assert SITE_SPECIFIC.search(bundle) is None
