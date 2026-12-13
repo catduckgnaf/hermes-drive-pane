@@ -92,7 +92,7 @@ npm run build
 - **Backend:** `GET /api/plugins/advanced-drive/roots`, `/root?root=<key>`, `/list?root=<key>&path=...&hidden=...`, `/preview?root=<key>&path=...`, inside Hermes' authenticated dashboard mount. A request names a drive by key, never by path.
 - **Desktop page (`desktop/plugin.js`):** built from `desktop/plugin.src.js` by `npm ci && npm run build` (esbuild), which bundles the two pinned renderers; CI rebuilds it and fails if the committed file differs. Previews render in the page: PDFs in a sandboxed frame from a local blob, Word documents as page markup, spreadsheets as a table. At runtime it imports only `@hermes/plugin-sdk`, `react` and `react/jsx-runtime`; talks only to its own backend through `ctx.rest`; opens and reveals local paths with `ctx.os.openExternal` / `ctx.os.revealPath` and copies with `ctx.os.writeClipboard`, only when you click; inserts paths with `host.composer.insertText` and, to reach the chat you were last in, `host.openSession`; reads `host.state.focusedStoredSessionId` for that. Registers one page, one sidebar row, palette commands and one settings page; keeps the shown drives, folders and section sizes in `ctx.storage`.
 - **Hooks, tools, commands, background work:** none.
-- **Core modules used:** `hermes_constants` (`get_hermes_home`, `get_default_hermes_root`) and `hermes_cli.config.load_config_readonly`. No private Hermes internals.
+- **Core modules used:** `hermes_constants` (`get_hermes_home`, `get_default_hermes_root`) and `hermes_cli.config.load_config_readonly`; `hermes_yaml` (Hermes' YAML loader) only when PyYAML is absent and a profile sets `shared_settings`. No private Hermes internals.
 
 ## Uninstall
 

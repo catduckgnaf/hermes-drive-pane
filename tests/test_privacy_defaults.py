@@ -3,8 +3,6 @@ import re
 import sys
 from pathlib import Path
 
-import yaml
-
 ROOT = Path(__file__).resolve().parents[1]
 core = sys.modules["advanced_drive"].core
 
@@ -22,7 +20,7 @@ def test_pattern_catches_what_it_should():
 
 
 def test_no_built_in_drives():
-    meta = yaml.safe_load((ROOT / "plugin.yaml").read_text(encoding="utf-8"))
+    meta = core.yaml_load(ROOT / "plugin.yaml")
     assert meta["config_schema"]["roots"]["default"] == []
     assert core.DEFAULTS["roots"] == []
 

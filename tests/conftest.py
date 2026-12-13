@@ -16,6 +16,7 @@ if PACKAGE not in sys.modules:
     _mod = importlib.util.module_from_spec(_spec)
     sys.modules[PACKAGE] = _mod
     _spec.loader.exec_module(_mod)
+    importlib.import_module(f"{PACKAGE}.core")
 
 
 class _RootIsNotATestPackage:
