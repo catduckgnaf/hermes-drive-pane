@@ -1,72 +1,93 @@
-# drive-pane
+![advanced-drive](assets/catalog-banner.png)
 
-Hermes Desktop plugin: a **Drive** tab in the right sidebar with stacked, read-only
-file browsers for folders on the gateway host, regardless of which chat is focused.
-By default it shows:
+# Advanced Drive
 
-- **Google Drive**: the Drive mirror at `/mnt/google-drive`
-- **Uranium**: Unraid's user shares at `/mnt/uranium` (read-only sshfs of `/mnt/user`)
+Your drives as their own page in Hermes Desktop: a Google Drive mirror, a NAS share, a media library, any folder on the machine that runs the gateway. It sits in the sidebar as **Drive** (route `/advanced-drive`).
 
-Drag a divider to resize the sections on either side of it (double-click resets them
-all to even sizes). Click a folder to open it, click a file to insert its full path
-into the focused chat's composer. `.*` toggles hidden files per section. Links that
-point outside a root (Unraid's `docker`, `system`, ... are relative symlinks) show
-dimmed as `link`.
+The agent can already read those folders. This lets me see them, and hand the agent a path without typing it.
 
-## Right-click menu
+![The Drive page in Hermes Desktop](assets/screenshot.png)
 
-On a file or folder, or on empty space for the folder being shown:
+*Sample data, rendered by `tools/make_screenshot.py`; no real drives.*
 
-- **Open on this computer**: opens the item on the desktop machine with its default
-  app (a PDF opens in Acrobat, a folder opens in Explorer/Finder)
-- **Show in Explorer / Finder / file manager**: reveals and selects the item
-- **Insert path in chat**, **Copy path** (the gateway path), **Copy local path**
+## How it works
 
-The two "this computer" actions need the root's `local` mapping, the place the same
-files appear on the desktop machine (usually an SMB share). Without one they are
-greyed out with the reason.
+- **Drives on the left.** Every drive configured for the profile, with its folder and a dot for whether it is reachable right now. Click a drive to show only it; tick several to stack them on the right. Drag a divider between two drives to resize them (double-click resets).
+- **Browse.** Breadcrumbs, a filter box, `.*` for hidden files, refresh. Folders list first, with size and modified date for files. Each drive remembers the folder it was in.
+- **Act on an item.** Click selects it and shows a bar with **Open on this computer**, **Show in Explorer** (Finder, file manager), **Insert in chat** and **Copy path**. Double-click opens a folder, or a file on this computer when the drive has a local map (otherwise it inserts the path). Right-click has the same list plus **Copy local path**; right-click empty space for the folder being shown.
+- **Links** that point outside their drive (Unraid's relative `docker` or `system` links, for example) show dimmed as `link` and cannot be opened.
+- **Insert path in chat.** The Drive page takes the chat's place, so there is no composer on screen. The path goes into the chat you were last in: the page opens it with the path added to the draft. With no chat to go back to, the path is copied instead.
+- **Read-only.** The backend lists folders. It never reads file contents and never writes, renames or deletes.
 
-## Configuration
+## Install
 
-Settings > Plugins > drive-pane, or `plugins.entries.drive-pane.settings` in
-config.yaml. The defaults:
+Needs Hermes Agent and Hermes Desktop 1.0 or newer.
+
+1. **Agent half**, on the machine that runs the gateway:
+
+   ```bash
+   hermes plugins install catduckgnaf/hermes-drive-pane --enable
+   ```
+
+   A gateway serving several profiles mounts each profile's dashboard plugins from that profile's `plugins.enabled`, so enable it in every profile you point Desktop at: `hermes -p <profile> plugins enable advanced-drive`.
+
+2. **Add your drives** (next section), then **restart the gateway** once. The backend mounts only at start-up; later edits to the drive list apply without a restart.
+
+3. **Desktop half.** When Desktop runs on a different machine than the gateway, install the page there too: **Hermes Market → Plugins → Install from Git**, enter `catduckgnaf/hermes-drive-pane`, keep the Desktop target checked, then switch it on under **Plugins** (it ships switched off).
+
+**Drive** appears in the sidebar.
+
+### Updating
+
+- **Agent half:** `hermes plugins update advanced-drive`, then restart the gateway.
+- **Desktop half:** Desktop has no Update button for pages installed from Git. Run **Install from Git** again with the same repository and check **force reinstall**.
+
+## Configure
+
+Per profile, under `plugins.entries.advanced-drive.settings` in that profile's `config.yaml`, or `hermes -p <profile> plugins config advanced-drive`:
 
 ```yaml
 plugins:
   entries:
-    drive-pane:
+    advanced-drive:
       settings:
         roots:
           - label: Google Drive
             path: /mnt/google-drive
-            key: drive
             local:
-              windows: {"": '\\plutonium\CloudBackup\Google'}
-          - label: Uranium
-            path: /mnt/uranium
-            key: uranium
+              windows: '\\nas\CloudBackup\Google'   # the whole drive, on Windows
+              macos: /Volumes/Google
+          - label: NAS
+            path: /mnt/nas
             local:
-              windows: {media: '\\192.168.250.135\media'}   # only media is shared over SMB
+              windows: {media: '\\nas\media'}       # only the media subfolder is shared
         max_entries: 2000
 ```
 
-- `roots`: up to 8 sections, top to bottom. `path` (on the gateway) must be absolute.
-  `key` is optional (derived from the label) and keeps each section's remembered folder
-  and size stable across renames. A bare path string also works. Invalid entries are
-  skipped; an empty or invalid list falls back to the defaults.
-- `local`: per OS (`windows`, `macos`, `linux`), a map of subfolder prefix to local path.
-  `""` maps the whole root, and the longest matching prefix wins. An OS value can be a
-  plain string (the whole root), and `local` itself can be a string (every OS).
-  macOS example: `macos: {"": /Volumes/Google}`.
-- `max_entries`: per-folder cap (50 to 20000). Folders are always listed first.
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `roots` | `[]` | up to 12 drives, top to bottom. `path` is an absolute folder on the gateway host. `label` and `key` are optional (`key` keeps the remembered folder across renames). A bare path string also works. Invalid entries are skipped. |
+| `roots[].local` | none | where the same files appear on desktop computers, per OS (`windows`, `macos`, `linux`): a map of subfolder prefix to local path, `""` for the whole drive, longest prefix wins. An OS value can be a plain string (the whole drive); `local` itself can be a string (every OS). Enables Open on this computer and Show in Explorer/Finder. |
+| `max_entries` | `2000` | per-folder cap (50 to 20000). Folders always list first; only files are cut off. |
+| `shared_settings` | `false` | `true` uses the root home's `roots` and `max_entries` instead of this profile's, so one list serves every profile that turns it on |
 
-The backend re-reads the settings on every request. The pane picks up changes when the
-window regains focus or when you press a section's refresh.
+The page picks up changes when the window regains focus or when you press ↻ next to *Drives*.
 
-## Layout
+## Disclosure
 
-- `desktop/plugin.js`: the pane (desktop half)
-- `dashboard/plugin_api.py`: read-only listing routes at `/api/plugins/drive-pane/`
-  (`/roots`, `/list?root=<key>&path=...`). A request names a root by key, never by
-  path, so only configured folders are reachable.
-- `plugin.yaml`: `config_schema` for the settings form
+- **Network:** none. The page talks only to its own backend; the backend makes no network calls. Drives that are network mounts (SMB, NFS, sshfs) are read through the operating system like any folder.
+- **Credentials:** none read, stored or needed.
+- **Files read:** directory listings (names, sizes, modified times) of the configured drives, only inside each drive's real folder: `..` is refused, a leading `/` means the drive's top, and symlinks are resolved and checked against the drive. File contents are never read. Settings come from the active profile's config through `hermes_cli.config.load_config_readonly`; with `shared_settings: true`, the root home's `config.yaml` is also read (only this plugin's entry is used).
+- **Files written:** none.
+- **Backend:** `GET /api/plugins/advanced-drive/roots`, `/root?root=<key>`, `/list?root=<key>&path=...&hidden=...`, inside Hermes' authenticated dashboard mount. A request names a drive by key, never by path.
+- **Desktop page (`desktop/plugin.js`):** imports only `@hermes/plugin-sdk`, `react` and `react/jsx-runtime`; talks only to its own backend through `ctx.rest`; opens and reveals local paths with `ctx.os.openExternal` / `ctx.os.revealPath` and copies with `ctx.os.writeClipboard`, only when you click; inserts paths with `host.composer.insertText` and, to reach the chat you were last in, `host.openSession`; reads `host.state.focusedStoredSessionId` for that. Registers one page, one sidebar row, palette commands and one settings page; keeps the shown drives, folders and section sizes in `ctx.storage`.
+- **Hooks, tools, commands, background work:** none.
+- **Core modules used:** `hermes_constants` (`get_hermes_home`, `get_default_hermes_root`) and `hermes_cli.config.load_config_readonly`. No private Hermes internals.
+
+## Uninstall
+
+`hermes plugins disable advanced-drive` (in each profile), switch its Desktop half off under Plugins, and remove `plugins.entries.advanced-drive` from the configs if you like. It leaves no data behind.
+
+## License
+
+MIT
