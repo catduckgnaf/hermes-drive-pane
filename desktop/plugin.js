@@ -2418,6 +2418,54 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { jsx, jsxs } from "react/jsx-runtime";
 
+// desktop/layout.mjs
+var MIN_SHARE = 0.08;
+var MIN_PANE = 0.2;
+function evenWeights(n) {
+  return Array.from({ length: n }, () => 1 / n);
+}
+function storedWeights(raw, n) {
+  if (!Array.isArray(raw) || raw.length !== n) return evenWeights(n);
+  const w = raw.map(Number);
+  const sum = w.reduce((a, b) => a + b, 0);
+  if (!w.every((x) => Number.isFinite(x) && x > 0) || !(sum > 0)) return evenWeights(n);
+  return w.map((x) => x / sum);
+}
+function toggleKey(list, key) {
+  const keys2 = Array.isArray(list) ? list : [];
+  return keys2.includes(key) ? keys2.filter((k) => k !== key) : [...keys2, key];
+}
+function splitPanes(shown, right) {
+  const wanted = Array.isArray(right) ? right : [];
+  const onRight = shown.filter((k) => wanted.includes(k));
+  if (!onRight.length || onRight.length === shown.length) return { left: shown.slice(), right: [] };
+  return { left: shown.filter((k) => !wanted.includes(k)), right: onRight };
+}
+function clampPaneShare(x) {
+  const n = Number(x);
+  return Number.isFinite(n) ? Math.min(1 - MIN_PANE, Math.max(MIN_PANE, n)) : 0.5;
+}
+function sectionFlex(weights, collapsed) {
+  const open = weights.map((w, i) => collapsed[i] ? 0 : w);
+  const total = open.reduce((a, b) => a + b, 0);
+  const openCount = collapsed.filter((c) => !c).length;
+  return weights.map((w, i) => {
+    if (collapsed[i]) return "0 0 auto";
+    return `${total > 0 ? w / total : 1 / Math.max(1, openCount)} 1 0`;
+  });
+}
+function canResize(collapsed, i) {
+  return !collapsed[i] && !collapsed[i + 1];
+}
+function resizePair(weights, i, ratio) {
+  const w = weights.slice();
+  const pair = w[i] + w[i + 1];
+  const at = Number.isFinite(ratio) ? ratio * pair : pair / 2;
+  w[i] = Math.min(pair - MIN_SHARE, Math.max(MIN_SHARE, at));
+  w[i + 1] = pair - w[i];
+  return w;
+}
+
 // node_modules/docx-preview/dist/docx-preview.mjs
 var import_jszip = __toESM(require_jszip_min(), 1);
 var RelationshipTypes;
@@ -33218,7 +33266,6 @@ var version = XLSX.version;
 // desktop/plugin.src.js
 var ID = "advanced-drive";
 var PATH = "/advanced-drive";
-var MIN_SHARE = 0.08;
 var OS = (() => {
   const ua = typeof navigator === "undefined" ? "" : navigator.userAgent || "";
   if (/Windows/i.test(ua)) return "windows";
@@ -33226,12 +33273,12 @@ var OS = (() => {
   return "linux";
 })();
 var REVEAL_LABEL = { windows: "Show in Explorer", macos: "Show in Finder", linux: "Show in file manager" }[OS];
-var NO_LOCAL = `This drive has no local path on this computer. Add one under the drive's "local" setting (Settings \u25B8 Plugins \u25B8 Advanced Drive).`;
+var NO_LOCAL = `This drive has no local path on this computer. Add one under the drive's "local" setting (Settings \u25B8 Plugins \u25B8 Drive).`;
 var PREVIEWABLE = /\.(docx|xlsx|pdf)$/i;
 var MAX_PREVIEW_SHEETS = 32;
 var MAX_PREVIEW_ROWS = 1e3;
 var MAX_PREVIEW_COLUMNS = 200;
-var CONFIG_HINT = "Drives are set per profile in the plugin settings (Settings \u25B8 Plugins \u25B8 advanced-drive, or hermes plugins config advanced-drive), as a list of {label, path} with an optional local map.";
+var CONFIG_HINT = "Drives are set per profile in the plugin settings (Settings \u25B8 Plugins \u25B8 Drive, or hermes plugins config advanced-drive), as a list of {label, path} with an optional local map.";
 var CSS2 = `
 .adr{height:100%;display:flex;min-height:0;color:var(--ui-text-primary);font-size:13px}
 .adr-rail{width:232px;flex-shrink:0;border-right:1px solid var(--ui-stroke-secondary);display:flex;flex-direction:column;min-height:0}
@@ -33251,9 +33298,22 @@ var CSS2 = `
 .adr-dot[data-state=missing]{background:var(--ui-destructive,#d9534f)}
 .adr-rail-foot{padding:10px 14px 14px;font-size:11px;line-height:16px;color:var(--ui-text-quaternary);border-top:1px solid var(--ui-stroke-secondary)}
 .adr-main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.adr-panes{flex:1;min-width:0;min-height:0;display:flex}
+.adr-pane{min-width:0;min-height:0;display:flex;flex-direction:column}
+.adr-pane-tag{flex-shrink:0;padding:4px 14px;font-size:11px;color:var(--ui-text-quaternary);border-bottom:1px solid var(--ui-stroke-secondary)}
 .adr-stack{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.adr-vdiv{flex-shrink:0;width:7px;cursor:col-resize;touch-action:none;display:flex;justify-content:center}
+.adr-vdiv>div{height:100%;width:1px;background:var(--ui-stroke-secondary);transition:background 120ms,width 120ms}
+.adr-vdiv[data-hot=true]>div{width:2px;background:var(--ui-accent)}
+.adr-div[data-fixed=true]{cursor:default}
+.adr-sec[data-collapsed=true]{flex:0 0 auto}
+.adr-fold{font:inherit;font-size:11px;width:20px;height:20px;padding:0;border-radius:5px;border:0;background:transparent;color:var(--ui-text-secondary);cursor:pointer;flex-shrink:0}
+.adr-fold:hover{background:var(--ui-bg-secondary);color:var(--ui-text-primary)}
+.adr-side{font:inherit;font-size:11.5px;padding:2px 6px;border-radius:5px;border:0;background:transparent;color:var(--ui-text-quaternary);cursor:pointer;white-space:nowrap}
+.adr-side:hover{background:var(--ui-bg-secondary);color:var(--ui-text-primary)}
 .adr-sec{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .adr-sec-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--ui-stroke-secondary);flex-shrink:0}
+.adr-sec[data-collapsed=true] .adr-sec-head{border-bottom-color:transparent}
 .adr-crumbs{display:flex;align-items:center;flex-wrap:wrap;gap:2px;flex:1;min-width:120px;font-size:12.5px}
 .adr-crumb{cursor:pointer;color:var(--ui-text-secondary);padding:1px 3px;border-radius:4px}
 .adr-crumb:hover{background:var(--ui-bg-secondary);color:var(--ui-text-primary)}
@@ -33363,16 +33423,6 @@ function toLocal(local, rel) {
   const sep = /^(\\\\|[A-Za-z]:)/.test(base) ? "\\" : "/";
   return base.replace(/[\\/]+$/, "") + sep + rest.join(sep);
 }
-function evenWeights(n) {
-  return Array.from({ length: n }, () => 1 / n);
-}
-function storedWeights(raw, n) {
-  if (!Array.isArray(raw) || raw.length !== n) return evenWeights(n);
-  const w = raw.map(Number);
-  const sum = w.reduce((a, b) => a + b, 0);
-  if (!w.every((x) => Number.isFinite(x) && x > 0) || !(sum > 0)) return evenWeights(n);
-  return w.map((x) => x / sum);
-}
 var sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function insertPath(ctx, abs) {
   const text = `${quote(abs)} `;
@@ -33456,29 +33506,33 @@ function ContextMenu({ menu, onClose }) {
     }, it.label))
   });
 }
-function Divider({ onDrag, onReset }) {
+function Divider({ onDrag, onReset, vertical = false, fixed = false }) {
   const [hot, setHot] = useState(false);
+  const pos = (e) => vertical ? e.clientX : e.clientY;
   const onPointerDown = (ev) => {
     ev.preventDefault();
     const bar = ev.currentTarget;
     bar.setPointerCapture(ev.pointerId);
     setHot(true);
-    const move = (e) => onDrag(e.clientY);
+    const move = (e) => onDrag(pos(e), false, bar);
     const done = (e) => {
       bar.releasePointerCapture(e.pointerId);
       bar.removeEventListener("pointermove", move);
       bar.removeEventListener("pointerup", done);
       bar.removeEventListener("pointercancel", done);
       setHot(false);
-      onDrag(e.clientY, true);
+      onDrag(pos(e), true, bar);
     };
     bar.addEventListener("pointermove", move);
     bar.addEventListener("pointerup", done);
     bar.addEventListener("pointercancel", done);
   };
+  if (fixed) return jsx("div", { className: "adr-div", "data-fixed": true, children: jsx("div", {}) });
   return jsx("div", {
-    className: "adr-div",
+    className: vertical ? "adr-vdiv" : "adr-div",
     "data-hot": hot,
+    role: "separator",
+    "aria-orientation": vertical ? "vertical" : "horizontal",
     title: "Drag to resize, double-click to reset",
     onPointerDown,
     onDoubleClick: onReset,
@@ -33583,7 +33637,7 @@ function DocumentPreview({ ctx, item, onClose }) {
     jsx("div", { className: "adr-prev-body", children: body })
   ] });
 }
-function Browser({ ctx, drive, style, onPreview }) {
+function Browser({ ctx, drive, style, onPreview, collapsed, onFold, side, onSide }) {
   const pathKey = `path:${drive.key}`;
   const [path, setPath] = useState(() => ctx.storage.get(pathKey) || "");
   const [hidden, setHidden] = useState(false);
@@ -33654,6 +33708,14 @@ function Browser({ ctx, drive, style, onPreview }) {
     setMenu({ x: ev.clientX, y: ev.clientY, items: menuItems(it) });
   };
   const head = jsxs("div", { className: "adr-sec-head", children: [
+    jsx("button", {
+      className: "adr-fold",
+      "aria-expanded": !collapsed,
+      "aria-label": `${collapsed ? "Expand" : "Collapse"} ${drive.label}`,
+      title: collapsed ? `Expand ${drive.label}` : `Collapse ${drive.label}`,
+      onClick: onFold,
+      children: collapsed ? "\u25B8" : "\u25BE"
+    }),
     jsxs("div", { className: "adr-crumbs", children: [
       jsx("span", { className: "adr-crumb", "data-root": true, title: drive.root, onClick: () => go(""), children: drive.label }),
       ...crumbs.flatMap((c, i) => [
@@ -33661,8 +33723,8 @@ function Browser({ ctx, drive, style, onPreview }) {
         jsx("span", { className: "adr-crumb", onClick: () => go(crumbs.slice(0, i + 1).join("/")), children: c }, `c${i}`)
       ])
     ] }),
-    state.loading && jsx(GlyphSpinner, { ariaLabel: "Loading" }),
-    jsx("input", {
+    !collapsed && state.loading && jsx(GlyphSpinner, { ariaLabel: "Loading" }),
+    !collapsed && jsx("input", {
       className: "adr-filter",
       placeholder: "Filter",
       value: filter,
@@ -33672,8 +33734,15 @@ function Browser({ ctx, drive, style, onPreview }) {
         if (ev.key === "Escape") setFilter("");
       }
     }),
-    jsx("span", { className: "adr-tog", "data-on": hidden, title: "Show hidden files", onClick: () => setHidden((h2) => !h2), children: ".*" }),
-    jsx("span", { className: "adr-tog", title: "Refresh", onClick: () => load(path), children: "\u21BB" })
+    !collapsed && jsx("span", { className: "adr-tog", "data-on": hidden, title: "Show hidden files", onClick: () => setHidden((h2) => !h2), children: ".*" }),
+    !collapsed && jsx("span", { className: "adr-tog", title: "Refresh", onClick: () => load(path), children: "\u21BB" }),
+    onSide && jsx("button", {
+      className: "adr-side",
+      title: side === "right" ? `Move ${drive.label} to the left side` : `Move ${drive.label} to the right side`,
+      "aria-label": side === "right" ? `Move ${drive.label} to the left side` : `Move ${drive.label} to the right side`,
+      onClick: onSide,
+      children: side === "right" ? "\u25E7 Left" : "Right \u25E8"
+    })
   ] });
   let body;
   if (state.error) {
@@ -33754,31 +33823,28 @@ function Browser({ ctx, drive, style, onPreview }) {
     jsx(Button, { size: "sm", variant: "outline", onClick: () => act.insert(sel.abs), children: "Insert in chat" }),
     jsx(Button, { size: "sm", variant: "ghost", onClick: () => act.copy(sel.abs), children: "Copy path" })
   ] });
-  return jsxs("section", { className: "adr-sec", style, children: [
+  return jsxs("section", { className: "adr-sec", "data-collapsed": Boolean(collapsed), style, children: [
     head,
-    jsx("div", { className: "adr-body", onScroll: closeMenu, children: body }),
-    selBar,
-    menu && jsx(ContextMenu, { menu, onClose: closeMenu })
+    !collapsed && jsx("div", { className: "adr-body", onScroll: closeMenu, children: body }),
+    !collapsed && selBar,
+    menu && !collapsed && jsx(ContextMenu, { menu, onClose: closeMenu })
   ] });
 }
-function Stack({ ctx, drives, onPreview }) {
+function Stack({ ctx, drives, onPreview, collapsed, onFold, side, onSide }) {
   const splitKey = `split:${drives.map((d) => d.key).join("|")}`;
   const [weights, setWeights] = useState(() => storedWeights(ctx.storage.get(splitKey), drives.length));
-  const box = useRef(null);
   const live = useRef(weights);
   live.current = weights;
   useEffect(() => {
     setWeights(storedWeights(ctx.storage.get(splitKey), drives.length));
   }, [ctx, splitKey, drives.length]);
-  const onDrag = (i, clientY, final) => {
-    const r = box.current?.getBoundingClientRect();
-    if (!r || r.height <= 0) return;
-    const w = live.current.slice();
-    const start = w.slice(0, i).reduce((a, b) => a + b, 0);
-    const pair = w[i] + w[i + 1];
-    const at = (clientY - r.top) / r.height - start;
-    w[i] = Math.min(pair - MIN_SHARE, Math.max(MIN_SHARE, at));
-    w[i + 1] = pair - w[i];
+  const folded = drives.map((d) => collapsed.includes(d.key));
+  const flex = sectionFlex(weights, folded);
+  const onDrag = (i, y, final, bar) => {
+    const above = bar?.previousElementSibling?.getBoundingClientRect();
+    const below = bar?.nextElementSibling?.getBoundingClientRect();
+    if (!above || !below || below.bottom - above.top <= 0) return;
+    const w = resizePair(live.current, i, (y - above.top) / (below.bottom - above.top));
     setWeights(w);
     if (final) ctx.storage.set(splitKey, w);
   };
@@ -33789,10 +33855,66 @@ function Stack({ ctx, drives, onPreview }) {
   };
   const children = [];
   drives.forEach((d, i) => {
-    if (i > 0) children.push(jsx(Divider, { onDrag: (y, final) => onDrag(i - 1, y, final), onReset }, `div:${d.key}`));
-    children.push(jsx(Browser, { ctx, drive: d, onPreview, style: { flex: `${weights[i] ?? 1 / drives.length} 1 0` } }, d.key));
+    if (i > 0) {
+      children.push(jsx(Divider, { fixed: !canResize(folded, i - 1), onDrag: (y, final, bar) => onDrag(i - 1, y, final, bar), onReset }, `div:${d.key}`));
+    }
+    children.push(jsx(Browser, {
+      ctx,
+      drive: d,
+      onPreview,
+      style: { flex: flex[i] },
+      collapsed: folded[i],
+      onFold: () => onFold(d.key),
+      side,
+      onSide: onSide ? () => onSide(d.key) : null
+    }, d.key));
   });
-  return jsx("div", { ref: box, className: "adr-stack", children });
+  return jsx("div", { className: "adr-stack", children });
+}
+function Panes({ ctx, drives, right, onPreview, collapsed, onFold, onSide }) {
+  const { left: leftKeys, right: rightKeys } = splitPanes(drives.map((d) => d.key), right);
+  const byKey = new Map(drives.map((d) => [d.key, d]));
+  const leftDrives = leftKeys.map((k) => byKey.get(k));
+  const rightDrives = rightKeys.map((k) => byKey.get(k));
+  const [share, setShare] = useState(() => clampPaneShare(ctx.storage.get("pane", 0.5)));
+  const box = useRef(null);
+  const split = rightDrives.length > 0;
+  const move = drives.length > 1 ? onSide : null;
+  const moveLeft = split && leftDrives.length === 1 ? null : move;
+  const onDrag = (x, final) => {
+    const r = box.current?.getBoundingClientRect();
+    if (!r || r.width <= 0) return;
+    const next = clampPaneShare((x - r.left) / r.width);
+    setShare(next);
+    if (final) ctx.storage.set("pane", next);
+  };
+  const onReset = () => {
+    setShare(0.5);
+    ctx.storage.set("pane", 0.5);
+  };
+  const common = { ctx, onPreview, collapsed, onFold };
+  if (!split) {
+    return jsx("div", { ref: box, className: "adr-panes", children: jsx("div", {
+      className: "adr-pane",
+      style: { flex: "1 1 0" },
+      children: jsx(Stack, { ...common, drives: leftDrives, side: "left", onSide: moveLeft })
+    }) });
+  }
+  return jsxs("div", { ref: box, className: "adr-panes", "data-split": true, children: [
+    jsx("div", {
+      className: "adr-pane",
+      "aria-label": "Left side",
+      style: { flex: `${share} 1 0` },
+      children: jsx(Stack, { ...common, drives: leftDrives, side: "left", onSide: moveLeft })
+    }),
+    jsx(Divider, { vertical: true, onDrag, onReset }),
+    jsx("div", {
+      className: "adr-pane",
+      "aria-label": "Right side",
+      style: { flex: `${1 - share} 1 0` },
+      children: jsx(Stack, { ...common, drives: rightDrives, side: "right", onSide: move })
+    })
+  ] });
 }
 function useDrives(ctx) {
   const [state, setState] = useState({ drives: null, error: null });
@@ -33820,9 +33942,19 @@ function DrivePage({ ctx }) {
   const [shown, setShownRaw] = useState(() => ctx.storage.get("shown", null));
   const request = useValue($request);
   const [preview, setPreview] = useState(null);
+  const [collapsed, setCollapsedRaw] = useState(() => ctx.storage.get("collapsed", []));
+  const [right, setRightRaw] = useState(() => ctx.storage.get("right", []));
   const setShown = (keys3) => {
     setShownRaw(keys3);
     ctx.storage.set("shown", keys3);
+  };
+  const setCollapsed = (keys3) => {
+    setCollapsedRaw(keys3);
+    ctx.storage.set("collapsed", keys3);
+  };
+  const setRight = (keys3) => {
+    setRightRaw(keys3);
+    ctx.storage.set("right", keys3);
   };
   useEffect(() => {
     if (request) {
@@ -33831,7 +33963,7 @@ function DrivePage({ ctx }) {
     }
   }, [request]);
   if (!drives) {
-    return jsx("div", { className: "adr", children: jsx("div", { className: "adr-center", children: error ? jsx(EmptyState, { title: "Advanced Drive unavailable", description: "The backend did not answer for this profile. Enable advanced-drive in it (hermes -p <profile> plugins enable advanced-drive) and restart the gateway once." }) : jsx(GlyphSpinner, { ariaLabel: "Loading" }) }) });
+    return jsx("div", { className: "adr", children: jsx("div", { className: "adr-center", children: error ? jsx(EmptyState, { title: "Drive unavailable", description: "The backend did not answer for this profile. Enable advanced-drive in it (hermes -p <profile> plugins enable advanced-drive) and restart the gateway once." }) : jsx(GlyphSpinner, { ariaLabel: "Loading" }) }) });
   }
   if (!drives.length) {
     return jsx("div", { className: "adr", children: jsx("div", { className: "adr-center", children: jsx(EmptyState, { title: "No drives yet", description: CONFIG_HINT }) }) });
@@ -33844,9 +33976,22 @@ function DrivePage({ ctx }) {
     const next = active.includes(key) ? active.filter((k) => k !== key) : keys2.filter((k) => k === key || active.includes(k));
     setShown(next.length ? next : [key]);
   };
+  const panes = splitPanes(visible.map((d) => d.key), right);
+  const isSplit = panes.right.length > 0;
+  const sideOf = (key) => panes.right.includes(key) ? "right" : "left";
+  const moveSide = (key) => setRight(sideOf(key) === "right" ? panes.right.filter((k) => k !== key) : [...panes.right, key]);
+  const toggleSplit = () => setRight(isSplit ? [] : [visible[visible.length - 1].key]);
   const rail = jsxs("aside", { className: "adr-rail", children: [
     jsxs("div", { className: "adr-rail-head", children: [
       jsx("h2", { children: "Drives" }),
+      visible.length > 1 && jsx(Button, {
+        size: "sm",
+        variant: "ghost",
+        "aria-pressed": isSplit,
+        title: isSplit ? "Put the shown drives back in one column" : "Show the last drive in a second column on the right",
+        onClick: toggleSplit,
+        children: isSplit ? "Unsplit" : "Split"
+      }),
       jsx(Button, { size: "sm", variant: "ghost", title: "Reload the drive list", onClick: () => reload(), children: "\u21BB" })
     ] }),
     jsx("div", { className: "adr-drives", children: drives.map((d) => {
@@ -33887,7 +34032,15 @@ function DrivePage({ ctx }) {
   return jsxs("div", { className: "adr", children: [
     rail,
     jsx("div", { className: "adr-main", children: jsxs("div", { className: "adr-work", children: [
-      jsx(Stack, { ctx, drives: visible, onPreview: setPreview }),
+      jsx(Panes, {
+        ctx,
+        drives: visible,
+        right,
+        onPreview: setPreview,
+        collapsed,
+        onFold: (key) => setCollapsed(toggleKey(collapsed, key)),
+        onSide: moveSide
+      }),
       preview && visible.some((d) => d.key === preview.root) && jsx(DocumentPreview, { ctx, item: preview, onClose: () => setPreview(null) }, `${preview.root}:${preview.rel}`)
     ] }) })
   ] });
@@ -33919,7 +34072,7 @@ function SettingsPage({ ctx }) {
 }
 var plugin_src_default = {
   id: ID,
-  name: "Advanced Drive",
+  name: "Drive",
   description: "Your drives in their own page: pick drives on the left, browse them side by side, open files on this computer.",
   defaultEnabled: false,
   register(ctx) {
@@ -33944,7 +34097,7 @@ var plugin_src_default = {
         run: () => host.navigate(PATH)
       } }
     ]);
-    ctx.registerSettingsPage({ id: "drive", title: "Advanced Drive", icon: "folder", render: () => jsx(SettingsPage, { ctx }) });
+    ctx.registerSettingsPage({ id: "drive", title: "Drive", icon: "folder", render: () => jsx(SettingsPage, { ctx }) });
     let disposeDrives = () => {
     };
     let known = "";

@@ -1,6 +1,6 @@
 ![advanced-drive](assets/catalog-banner.png)
 
-# Advanced Drive
+# Drive
 
 Your drives as their own page in Hermes Desktop: a Google Drive mirror, a NAS share, a media library, any folder on the machine that runs the gateway. It sits in the sidebar as **Drive** (route `/advanced-drive`).
 
@@ -13,6 +13,8 @@ The agent can already read those folders. This lets me see them, and hand the ag
 ## How it works
 
 - **Drives on the left.** Every drive configured for the profile, with its folder and a dot for whether it is reachable right now. Click a drive to show only it; tick several to stack them on the right. Drag a divider between two drives to resize them (double-click resets).
+- **Collapse.** Each drive's header has a ▾ button that folds that drive down to its header, so the others get the room; ▸ opens it again. Dividers only move between two open drives. Folds are remembered.
+- **Split view.** With two or more drives shown, **Split** in the Drives header puts the last drive in a second column on the right; **Unsplit** brings everything back to one column. **Right ◨** / **◧ Left** in a drive's header moves that one drive to the other side. Drag the vertical divider to resize the columns (double-click resets). The split is remembered.
 - **Browse.** Breadcrumbs, a filter box, `.*` for hidden files, refresh. Folders list first, with size and modified date for files. Each drive remembers the folder it was in.
 - **Act on an item.** Click selects it and shows a bar with **Open on this computer**, **Show in Explorer** (Finder, file manager), **Insert in chat** and **Copy path**. Double-click opens a folder, or a file on this computer when the drive has a local map (otherwise it inserts the path). Right-click has the same list plus **Copy local path**; right-click empty space for the folder being shown.
 - **Links** that point outside their drive (Unraid's relative `docker` or `system` links, for example) show dimmed as `link` and cannot be opened.
