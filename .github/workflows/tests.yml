@@ -37,7 +37,7 @@ jobs:
         working-directory: hermes-advanced-drive
         run: |
           node --check --input-type=module < desktop/plugin.js
-          node --test tests/preview-bundle.test.mjs
+          node --test tests/preview-bundle.test.mjs tests/layout.test.mjs
       - name: Install Hermes test runtime
         working-directory: hermes-agent
         run: |

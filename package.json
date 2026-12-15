@@ -4,7 +4,7 @@
   "version": "0.2.1",
   "scripts": {
     "build": "node scripts/build-preview.mjs",
-    "test:bundle": "node --test tests/preview-bundle.test.mjs"
+    "test:bundle": "node --test tests/preview-bundle.test.mjs tests/layout.test.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

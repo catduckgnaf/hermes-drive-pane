@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Named Drive.** The visible name is now **Drive** (page title, empty states, settings page, plugin label). The plugin ID stays `advanced-drive`, so the route, backend URL and `plugins.entries.advanced-drive` settings do not change.
+- **Collapsible drive sections.** Each drive's header folds it down to just the header; the open drives share the room.
+- **Split view.** Put drives in a second column on the right (Split in the Drives header, or Right/Left in a drive's header), with a draggable vertical divider. Folds, sides and sizes are remembered.
+
 ## 0.2.1
 
 - **Advanced Drive.** The plugin is now `advanced-drive`, a page of its own in Hermes Desktop (sidebar row **Drive**, route `/advanced-drive`) instead of a tab in the right sidebar. The drives are listed on the left: click one to show only it, tick several to stack them on the right in resizable sections.
