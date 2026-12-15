@@ -4,6 +4,7 @@ kind: standalone
 version: 0.2.1
 author: catduck
 homepage: https://github.com/catduckgnaf/hermes-drive-pane
+image: https://raw.githubusercontent.com/catduckgnaf/hermes-drive-pane/main/assets/catalog-banner.png
 description: >
   Your drives as their own page in Hermes Desktop: a Google Drive mirror, a NAS share, any folder on the
   gateway host. Pick drives from the list on the left and browse them side by side in resizable sections.
