@@ -215,14 +215,25 @@ def test_numeric_secrets_masked_and_kept(home, rel, body):
     assert (home / rel).read_text() == body.replace("99", "98")
 
 
-def test_unparsable_file_still_masks_flow_mappings(home):
-    broken = "model: [unclosed\ncredentials: {api_key: sk-broken-1, region: eu}\napi_key: sk-broken-2\n"
-    (home / "plugins" / "thing" / "config.yaml").write_text(broken)
-    text = fsops.read_text(key(), "plugins/thing/config.yaml")["text"]
-    assert "sk-broken-1" not in text and "sk-broken-2" not in text and "region: eu" in text
-    (home / "cron" / "keys.json").write_text('{"password": 123456, "api_key": "sk-broken-3",')
-    text = fsops.read_text(key(), "cron/keys.json")["text"]
-    assert "123456" not in text and "sk-broken-3" not in text
+@pytest.mark.parametrize("rel,broken", [
+    ("plugins/thing/config.yaml", "model: [unclosed\napi_key: |\n  sk-broken-1\ncredentials: {api_key: sk-broken-2\n"),
+    ("cron/keys.json", '{"password": 123456, "api_key": "sk-broken-3",'),
+])
+def test_unparsable_file_is_not_opened(home, rel, broken):
+    """Secrets in a file that does not parse cannot be found reliably, so the file is refused (fails closed)."""
+    (home / rel).write_text(broken)
+    for fn in (fsops.read_text, lambda k, r: fsops.check_text(k, r, "x: 1\n")):
+        with pytest.raises(core.DriveError) as err:
+            fn(key(), rel)
+        assert err.value.status == 422 and "sk-broken" not in err.value.message
+
+
+def test_no_parser_fails_closed(home, monkeypatch):
+    (home / "plugins" / "thing" / "config.yaml").write_text("api_key: |\n  sk-block-2\n")
+    monkeypatch.setitem(sys.modules, "ruamel.yaml", None)
+    with pytest.raises(core.DriveError) as err:
+        fsops.read_text(key(), "plugins/thing/config.yaml")
+    assert err.value.status == 503
 
 
 @needs_writes

@@ -105,15 +105,6 @@ def secret_key(name: str) -> bool:
 
 _PLAIN_SKIP = re.compile(r"^(?:true|false|yes|no|on|off|null|~)$", re.I)   # a number can be a PIN or key
 _ENV_REF = re.compile(r"^\$\{?[A-Za-z_][A-Za-z0-9_]*\}?$")
-YAML_LINE = re.compile(
-    r"^(?P<pre>[ \t]*(?:-[ \t]+)?(?P<q>[\"']?)(?P<key>[^\s:\"'#][^:\"'#]*?)(?P=q)[ \t]*:[ \t]+)"
-    r"(?P<val>\"(?:[^\"\\]|\\.)*\"|'(?:[^']|'')*'|[^\s#{}\[\]&*!|>@`'\"]\S*(?:[ \t]+[^\s#]\S*)*)"
-    r"(?P<post>[ \t]*(?:#.*)?)$", re.M)
-FLOW_PAIR = re.compile(
-    r"[{,][ \t]*(?P<q>[\"']?)(?P<key>[^\s:\"'#,{}\[\]][^:\"'#,{}\[\]]*?)(?P=q)[ \t]*:[ \t]*"
-    r"(?P<val>\"(?:[^\"\\]|\\.)*\"|'(?:[^']|'')*'|[^\s,{}\[\]#\"'][^,{}\[\]#\n]*?)(?=[ \t]*[,}\n])")
-JSON_NUMBER = re.compile(r"\"(?P<key>(?:[^\"\\]|\\.)*)\"\s*:\s*(?P<val>-?\d[\d.eE+-]*)")
-JSON_PAIR = re.compile(r"(?P<pre>\"(?P<key>(?:[^\"\\]|\\.)*)\"\s*:\s*\")(?P<val>(?:[^\"\\]|\\.)*)\"")
 
 
 def _maskable(raw: str, json_inner: bool) -> bool:
@@ -134,17 +125,23 @@ def _maskable(raw: str, json_inner: bool) -> bool:
 _PROPS = re.compile(r"^(?:[&!][^\s,\[\]{}]*\s+)+")   # an anchor (&a) or tag (!!str) before a value
 
 
-def _parsed_secrets(text: str, json_file: bool) -> Optional[list[tuple[int, int, str]]]:
-    """Secret values found by parsing ``text`` (YAML, which JSON also is) with the node positions the parser
-    reports, so every syntax counts: block and flow mappings, quoted, plain and block scalars, lists. Under a
-    secret key every string inside the value is a secret, however deeply nested. ``None`` when the text does
-    not parse or no parser is installed; the caller then falls back to line matching."""
+def _secrets(text: str, json_file: bool) -> list[tuple[int, int, str]]:
+    """``(start, end, original)`` for every secret value in ``text``, in order, found by parsing the text
+    (YAML, which JSON also is) and using the positions the parser reports, so every syntax counts: block and
+    flow mappings, quoted, plain and block scalars, lists. Under a secret key every value inside, however
+    deeply nested, is a secret. Fails closed: text that does not parse, or a missing parser, raises instead
+    of returning text whose secrets could not be found."""
     try:
         from ruamel.yaml import YAML
         from ruamel.yaml.nodes import MappingNode, ScalarNode, SequenceNode
+    except ImportError:
+        raise core.DriveError(503, "the Hermes config drive needs ruamel.yaml (part of Hermes) to hide secrets")
+    try:
         docs = list(YAML(typ="safe", pure=True).compose_all(text))
     except Exception:
-        return None
+        problem = parse_error(text, "x.json" if json_file else "x.yaml") or "it does not parse"
+        raise core.DriveError(422, f"This file is not opened here because its secrets cannot be found "
+                                   f"reliably. {problem}")
     spans: dict[tuple[int, int], str] = {}
     seen: set[tuple[int, bool]] = set()
 
@@ -195,31 +192,6 @@ def _parsed_secrets(text: str, json_file: bool) -> Optional[list[tuple[int, int,
     return out
 
 
-def _secrets(text: str, json_file: bool) -> list[tuple[int, int, str]]:
-    """``(start, end, original)`` for every secret value in ``text``, in order."""
-    parsed = _parsed_secrets(text, json_file)
-    if parsed is not None:
-        return parsed
-    out = []
-    if json_file:
-        for m in JSON_PAIR.finditer(text):
-            if secret_key(m.group("key")) and _maskable(m.group("val"), True):
-                out.append((m.start("val"), m.end("val"), m.group("val")))
-        for m in JSON_NUMBER.finditer(text):
-            if secret_key(m.group("key")):
-                out.append((m.start("val"), m.end("val"), m.group("val")))
-        out.sort()
-    else:
-        # A file that does not parse: match block lines and, inside flow mappings, ``key: value`` pairs.
-        for pattern in (YAML_LINE, FLOW_PAIR):
-            for m in pattern.finditer(text):
-                if secret_key(m.group("key")) and _maskable(m.group("val"), False):
-                    out.append((m.start("val"), m.end("val"), m.group("val")))
-        out.sort()
-        out = [hit for i, hit in enumerate(out) if i == 0 or hit[0] >= out[i - 1][1]]
-    return out
-
-
 def is_json(rel: str) -> bool:
     return rel.lower().endswith(".json")
 
@@ -257,6 +229,9 @@ def unmask(new_text: str, current_text: str, rel: str) -> str:
     pieces.append(new_text[pos:])
     text = "".join(pieces)
     if restored:
+        problem = parse_error(text, rel)
+        if problem:
+            raise core.DriveError(422, problem)
         hidden = _secrets(text, json_file)
         for start, end, name in restored:
             if not any(s <= start and end <= e for s, e, _o in hidden):

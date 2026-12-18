@@ -46,7 +46,7 @@ How the backend keeps that safe:
 
 `type: hermes-config` (no path) lists the **active profile's** own config files: the YAML and JSON files at the top of its home (`config.yaml`, `profile.yaml` and so on), `SOUL.md`, cron's `jobs.json` and plugin config files under `plugins/`. It never lists or opens `.env`, `auth.json`, keys or anything named like a credential, never another profile, sessions, logs or memories.
 
-- **Secrets are masked.** A value under a key that names a secret (`api_key`, `bot_token`, `password`, `Authorization`, ...) shows as `__hidden_1__`, `__hidden_2__`. A placeholder you leave alone keeps its saved value; type a real value to replace it. Environment references like `${OPENAI_API_KEY}` are shown as they are.
+- **Secrets are masked.** A value under a key that names a secret (`api_key`, `bot_token`, `password`, `Authorization`, ...) shows as `__hidden_1__`, `__hidden_2__`. A placeholder you leave alone keeps its saved value; type a real value to replace it. Environment references like `${OPENAI_API_KEY}` are shown as they are. Secrets are found by parsing the file, so every YAML style counts (flow mappings, lists, block scalars); a file that does not parse is not opened here, since its secrets could not be found reliably.
 - **Saves are checked.** Every save shows its diff first. Text that does not parse as YAML or JSON (or a `config.yaml` that is not a mapping) is refused.
 - **Generated files open read-only** with a note naming what to edit instead: `SOUL.md`, and in a named profile its copy of `model-fleet-policy.yaml`. Add more with `generated_files`.
 - **Only edits in place.** No new files, renames, moves, copies, uploads or deletes here.
