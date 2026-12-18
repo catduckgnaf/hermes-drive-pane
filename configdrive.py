@@ -92,7 +92,7 @@ def generated_note(rel: str) -> Optional[str]:
 # --------------------------------------------------------------------------- secrets
 
 def secret_key(name: str) -> bool:
-    """Whether a config key names a secret. ``max_tokens`` does not; ``api_key``, ``bot_token`` do."""
+    """Whether a config key names a secret. ``max_tokens`` does not; ``key``, ``api_key``, ``bot_token`` do."""
     spaced = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name.strip().strip("\"'"))
     parts = [p for p in re.split(r"[^a-z0-9]+", spaced.lower()) if p]
     if not parts:
@@ -100,7 +100,9 @@ def secret_key(name: str) -> bool:
     compact = "".join(parts)
     if any(w in compact for w in SECRET_WORDS):
         return True
-    return parts[-1] == "token" or (parts[-1] == "key" and len(parts) > 1) or parts[-1] in ("pat", "auth")
+    # A bare ``key`` counts too: Hermes reads the API server's key from ``platforms.api_server.extra.key``.
+    # Masking a key that is only a name costs a placeholder; leaving a credential visible costs more.
+    return parts[-1] in ("token", "key", "pat", "auth")
 
 
 _PLAIN_SKIP = re.compile(r"^(?:true|false|yes|no|on|off|null|~)$", re.I)   # a number can be a PIN or key

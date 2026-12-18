@@ -126,8 +126,8 @@ def test_links_between_listed_files_still_open(home):
 
 def test_secret_keys():
     yes = ["api_key", "apiKey", "OPENAI_API_KEY", "bot_token", "token", "password", "client_secret",
-           "private_key", "webhook_url", "Authorization", "auth"]
-    no = ["max_tokens", "tokenizer", "key", "base_url", "model", "author", "allowed_users", "keyboard"]
+           "private_key", "webhook_url", "Authorization", "auth", "key", "Key"]
+    no = ["max_tokens", "tokenizer", "keys_dir", "base_url", "model", "author", "allowed_users", "keyboard"]
     assert [k for k in yes if not configdrive.secret_key(k)] == []
     assert [k for k in no if configdrive.secret_key(k)] == []
 
@@ -188,6 +188,14 @@ def test_flow_mapping_secrets_round_trip(home):
     edited = opened["text"].replace("region: eu", "region: us")
     fsops.save_text(key(), "plugins/thing/config.yaml", edited, opened["sha256"])
     assert (home / "plugins" / "thing" / "config.yaml").read_text() == FLOW.replace("region: eu", "region: us")
+
+
+def test_bare_key_is_masked(home):
+    """Hermes reads the API server's key from ``platforms.api_server.extra.key``, so a bare ``key`` is hidden."""
+    (home / "plugins" / "thing" / "config.yaml").write_text(
+        "platforms:\n  api_server:\n    extra: {key: sk-bare-1, port: 8642}\nkey: sk-bare-2\n")
+    text = fsops.read_text(key(), "plugins/thing/config.yaml")["text"]
+    assert "sk-bare-1" not in text and "sk-bare-2" not in text and "port: 8642" in text
 
 
 def test_json_secret_lists_and_objects_masked(home):
