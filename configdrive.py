@@ -103,7 +103,7 @@ def secret_key(name: str) -> bool:
     return parts[-1] == "token" or (parts[-1] == "key" and len(parts) > 1) or parts[-1] in ("pat", "auth")
 
 
-_PLAIN_SKIP = re.compile(r"^(?:[-+]?\d[\d_]*(?:\.\d+)?(?:e[-+]?\d+)?|true|false|yes|no|on|off|null|~)$", re.I)
+_PLAIN_SKIP = re.compile(r"^(?:true|false|yes|no|on|off|null|~)$", re.I)   # a number can be a PIN or key
 _ENV_REF = re.compile(r"^\$\{?[A-Za-z_][A-Za-z0-9_]*\}?$")
 YAML_LINE = re.compile(
     r"^(?P<pre>[ \t]*(?:-[ \t]+)?(?P<q>[\"']?)(?P<key>[^\s:\"'#][^:\"'#]*?)(?P=q)[ \t]*:[ \t]+)"
@@ -112,12 +112,13 @@ YAML_LINE = re.compile(
 FLOW_PAIR = re.compile(
     r"[{,][ \t]*(?P<q>[\"']?)(?P<key>[^\s:\"'#,{}\[\]][^:\"'#,{}\[\]]*?)(?P=q)[ \t]*:[ \t]*"
     r"(?P<val>\"(?:[^\"\\]|\\.)*\"|'(?:[^']|'')*'|[^\s,{}\[\]#\"'][^,{}\[\]#\n]*?)(?=[ \t]*[,}\n])")
+JSON_NUMBER = re.compile(r"\"(?P<key>(?:[^\"\\]|\\.)*)\"\s*:\s*(?P<val>-?\d[\d.eE+-]*)")
 JSON_PAIR = re.compile(r"(?P<pre>\"(?P<key>(?:[^\"\\]|\\.)*)\"\s*:\s*\")(?P<val>(?:[^\"\\]|\\.)*)\"")
 
 
 def _maskable(raw: str, json_inner: bool) -> bool:
-    """Whether a value is worth hiding: a non-empty string that is not a number, a boolean, null, an
-    environment reference (``${OPENAI_API_KEY}``) or already a placeholder."""
+    """Whether a value is worth hiding: a non-empty value that is not a boolean, null, an environment
+    reference (``${OPENAI_API_KEY}``) or already a placeholder."""
     if json_inner:
         inner = raw
     elif raw[:1] in "\"'":
@@ -204,6 +205,10 @@ def _secrets(text: str, json_file: bool) -> list[tuple[int, int, str]]:
         for m in JSON_PAIR.finditer(text):
             if secret_key(m.group("key")) and _maskable(m.group("val"), True):
                 out.append((m.start("val"), m.end("val"), m.group("val")))
+        for m in JSON_NUMBER.finditer(text):
+            if secret_key(m.group("key")):
+                out.append((m.start("val"), m.end("val"), m.group("val")))
+        out.sort()
     else:
         # A file that does not parse: match block lines and, inside flow mappings, ``key: value`` pairs.
         for pattern in (YAML_LINE, FLOW_PAIR):

@@ -199,11 +199,30 @@ def test_json_secret_lists_and_objects_masked(home):
     assert data["max_tokens"] == 5 and data["api_keys"] == ["__hidden_1__"]
 
 
+@needs_writes
+@pytest.mark.parametrize("rel,body", [("plugins/thing/config.yaml", "password: 123456\napi_key: 0x1F\npin_token: 12_34\n"
+                                                                 "auth: true\ntoken: null\nmax_tokens: 99\n"),
+                                      ("cron/keys.json", '{"password": 123456, "api_key": 1.5e3, "max_tokens": 99}')])
+def test_numeric_secrets_masked_and_kept(home, rel, body):
+    (home / rel).write_text(body)
+    opened = fsops.read_text(key(), rel)
+    for secret in ("123456", "0x1F", "12_34", "1.5e3"):
+        assert secret not in opened["text"]
+    assert "99" in opened["text"]
+    if rel.endswith(".yaml"):
+        assert "auth: true" in opened["text"] and "token: null" in opened["text"]
+    fsops.save_text(key(), rel, opened["text"].replace("99", "98"), opened["sha256"])
+    assert (home / rel).read_text() == body.replace("99", "98")
+
+
 def test_unparsable_file_still_masks_flow_mappings(home):
     broken = "model: [unclosed\ncredentials: {api_key: sk-broken-1, region: eu}\napi_key: sk-broken-2\n"
     (home / "plugins" / "thing" / "config.yaml").write_text(broken)
     text = fsops.read_text(key(), "plugins/thing/config.yaml")["text"]
     assert "sk-broken-1" not in text and "sk-broken-2" not in text and "region: eu" in text
+    (home / "cron" / "keys.json").write_text('{"password": 123456, "api_key": "sk-broken-3",')
+    text = fsops.read_text(key(), "cron/keys.json")["text"]
+    assert "123456" not in text and "sk-broken-3" not in text
 
 
 @needs_writes
