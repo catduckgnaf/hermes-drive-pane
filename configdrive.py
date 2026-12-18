@@ -109,6 +109,9 @@ YAML_LINE = re.compile(
     r"^(?P<pre>[ \t]*(?:-[ \t]+)?(?P<q>[\"']?)(?P<key>[^\s:\"'#][^:\"'#]*?)(?P=q)[ \t]*:[ \t]+)"
     r"(?P<val>\"(?:[^\"\\]|\\.)*\"|'(?:[^']|'')*'|[^\s#{}\[\]&*!|>@`'\"]\S*(?:[ \t]+[^\s#]\S*)*)"
     r"(?P<post>[ \t]*(?:#.*)?)$", re.M)
+FLOW_PAIR = re.compile(
+    r"[{,][ \t]*(?P<q>[\"']?)(?P<key>[^\s:\"'#,{}\[\]][^:\"'#,{}\[\]]*?)(?P=q)[ \t]*:[ \t]*"
+    r"(?P<val>\"(?:[^\"\\]|\\.)*\"|'(?:[^']|'')*'|[^\s,{}\[\]#\"'][^,{}\[\]#\n]*?)(?=[ \t]*[,}\n])")
 JSON_PAIR = re.compile(r"(?P<pre>\"(?P<key>(?:[^\"\\]|\\.)*)\"\s*:\s*\")(?P<val>(?:[^\"\\]|\\.)*)\"")
 
 
@@ -127,17 +130,88 @@ def _maskable(raw: str, json_inner: bool) -> bool:
     return bool(inner) and not _ENV_REF.match(inner) and not PLACEHOLDER.fullmatch(inner)
 
 
+_PROPS = re.compile(r"^(?:[&!][^\s,\[\]{}]*\s+)+")   # an anchor (&a) or tag (!!str) before a value
+
+
+def _parsed_secrets(text: str, json_file: bool) -> Optional[list[tuple[int, int, str]]]:
+    """Secret values found by parsing ``text`` (YAML, which JSON also is) with the node positions the parser
+    reports, so every syntax counts: block and flow mappings, quoted, plain and block scalars, lists. Under a
+    secret key every string inside the value is a secret, however deeply nested. ``None`` when the text does
+    not parse or no parser is installed; the caller then falls back to line matching."""
+    try:
+        from ruamel.yaml import YAML
+        from ruamel.yaml.nodes import MappingNode, ScalarNode, SequenceNode
+        docs = list(YAML(typ="safe", pure=True).compose_all(text))
+    except Exception:
+        return None
+    spans: dict[tuple[int, int], str] = {}
+    seen: set[tuple[int, bool]] = set()
+
+    def leaf(node: "ScalarNode") -> None:
+        start, end = node.start_mark.index, node.end_mark.index
+        raw = text[start:end]
+        props = _PROPS.match(raw)
+        if props:
+            start += props.end()
+        while end > start and text[end - 1] in " \t\r\n":
+            end -= 1                      # a block scalar's span runs to the next line; keep the newline
+        raw = text[start:end]
+        if node.style in ("\"", "'"):
+            if not _maskable(node.value, True):
+                return
+            if json_file and node.style == "\"" and raw[:1] == raw[-1:] == "\"":
+                start, end = start + 1, end - 1   # JSON keeps its quotes so the text stays valid JSON
+        elif node.style in ("|", ">"):
+            if not _maskable(node.value, True):
+                return
+        elif not _maskable(node.value, False):
+            return
+        if end > start:
+            spans[(start, end)] = text[start:end]
+
+    def walk(node, secret: bool) -> None:
+        if node is None or (id(node), secret) in seen:
+            return                        # an alias visits its node once per way it is reached
+        seen.add((id(node), secret))
+        if isinstance(node, ScalarNode):
+            if secret:
+                leaf(node)
+        elif isinstance(node, SequenceNode):
+            for item in node.value:
+                walk(item, secret)
+        elif isinstance(node, MappingNode):
+            for k, v in node.value:
+                walk(k, secret)
+                walk(v, secret or (isinstance(k, ScalarNode) and secret_key(str(k.value))))
+
+    for doc in docs:
+        walk(doc, False)
+    out, last = [], -1
+    for (start, end), orig in sorted(spans.items()):
+        if start >= last:                 # never two overlapping spans
+            out.append((start, end, orig))
+            last = end
+    return out
+
+
 def _secrets(text: str, json_file: bool) -> list[tuple[int, int, str]]:
     """``(start, end, original)`` for every secret value in ``text``, in order."""
+    parsed = _parsed_secrets(text, json_file)
+    if parsed is not None:
+        return parsed
     out = []
     if json_file:
         for m in JSON_PAIR.finditer(text):
             if secret_key(m.group("key")) and _maskable(m.group("val"), True):
                 out.append((m.start("val"), m.end("val"), m.group("val")))
     else:
-        for m in YAML_LINE.finditer(text):
-            if secret_key(m.group("key")) and _maskable(m.group("val"), False):
-                out.append((m.start("val"), m.end("val"), m.group("val")))
+        # A file that does not parse: match block lines and, inside flow mappings, ``key: value`` pairs.
+        for pattern in (YAML_LINE, FLOW_PAIR):
+            for m in pattern.finditer(text):
+                if secret_key(m.group("key")) and _maskable(m.group("val"), False):
+                    out.append((m.start("val"), m.end("val"), m.group("val")))
+        out.sort()
+        out = [hit for i, hit in enumerate(out) if i == 0 or hit[0] >= out[i - 1][1]]
     return out
 
 

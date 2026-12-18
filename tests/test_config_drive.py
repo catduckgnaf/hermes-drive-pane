@@ -151,6 +151,61 @@ def test_masking_json(home):
     assert data["jobs"][0]["webhook_url"] == "__hidden_1__" and data["jobs"][0]["prompt"] == "hi"
 
 
+FLOW = """openrouter: {api_key: "sk-flow-1", region: eu}
+providers: {openai: {api_key: sk-flow-2, base_url: https://x.example.org}}
+plain: {name: work, token: 'sk-flow-3'}
+api_keys: [sk-list-1, "sk-list-2"]
+shared: &k sk-anchor-1
+bot_token: *k
+private_key: |
+  -----BEGIN KEY-----
+  sk-block-1
+  -----END KEY-----
+password: !!str sk-tagged-1
+after: kept
+loop: &l [*l]
+"""
+FLOW_SECRETS = ("sk-flow-1", "sk-flow-2", "sk-flow-3", "sk-list-1", "sk-list-2", "sk-anchor-1",
+                "sk-block-1", "sk-tagged-1")
+
+
+def test_masking_covers_every_yaml_syntax(home):
+    (home / "plugins" / "thing" / "config.yaml").write_text(FLOW)
+    out = fsops.read_text(key(), "plugins/thing/config.yaml")
+    text = out["text"]
+    assert [s for s in FLOW_SECRETS if s in text] == []
+    assert "region: eu" in text and "base_url: https://x.example.org" in text and "name: work" in text
+    assert "shared: &k __hidden_" in text and "bot_token: *k" in text      # the anchor stays visible
+    assert "password: !!str __hidden_" in text and "\nafter: kept\n" in text
+    assert configdrive.parse_error(configdrive.unmask(text, FLOW, "plugins/thing/config.yaml"),
+                                   "plugins/thing/config.yaml") is None
+
+
+@needs_writes
+def test_flow_mapping_secrets_round_trip(home):
+    (home / "plugins" / "thing" / "config.yaml").write_text(FLOW)
+    opened = fsops.read_text(key(), "plugins/thing/config.yaml")
+    edited = opened["text"].replace("region: eu", "region: us")
+    fsops.save_text(key(), "plugins/thing/config.yaml", edited, opened["sha256"])
+    assert (home / "plugins" / "thing" / "config.yaml").read_text() == FLOW.replace("region: eu", "region: us")
+
+
+def test_json_secret_lists_and_objects_masked(home):
+    (home / "cron" / "keys.json").write_text(json.dumps({"api_keys": ["sk-j-1"], "auth": {"user": "u", "pass": "sk-j-2"},
+                                                         "max_tokens": 5}, indent=1))
+    out = fsops.read_text(key(), "cron/keys.json")
+    assert "sk-j-1" not in out["text"] and "sk-j-2" not in out["text"]
+    data = json.loads(out["text"])                                         # still valid JSON
+    assert data["max_tokens"] == 5 and data["api_keys"] == ["__hidden_1__"]
+
+
+def test_unparsable_file_still_masks_flow_mappings(home):
+    broken = "model: [unclosed\ncredentials: {api_key: sk-broken-1, region: eu}\napi_key: sk-broken-2\n"
+    (home / "plugins" / "thing" / "config.yaml").write_text(broken)
+    text = fsops.read_text(key(), "plugins/thing/config.yaml")["text"]
+    assert "sk-broken-1" not in text and "sk-broken-2" not in text and "region: eu" in text
+
+
 @needs_writes
 def test_masked_values_round_trip(home):
     opened = fsops.read_text(key(), "config.yaml")
