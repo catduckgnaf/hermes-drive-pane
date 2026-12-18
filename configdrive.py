@@ -237,16 +237,32 @@ def mask(text: str, rel: str) -> tuple[str, int]:
 
 def unmask(new_text: str, current_text: str, rel: str) -> str:
     """``new_text`` with every placeholder put back to the value it stood for in ``current_text`` (the file
-    as it is on disk, which the conflict check has already matched to what the editor opened)."""
-    originals = [orig for _s, _e, orig in _secrets(current_text, is_json(rel))]
-
-    def back(m: re.Match) -> str:
+    as it is on disk, which the conflict check has already matched to what the editor opened). A placeholder
+    goes back only where the result still hides it: moved into an ordinary field or a comment, it would show
+    the secret on the next read, so the save is refused."""
+    json_file = is_json(rel)
+    originals = [orig for _s, _e, orig in _secrets(current_text, json_file)]
+    pieces, restored, pos, out_len = [], [], 0, 0
+    for m in PLACEHOLDER.finditer(new_text):
         n = int(m.group(1))
         if not 1 <= n <= len(originals):
             raise core.DriveError(400, f"{m.group(0)} does not stand for any value in this file; "
                                        "type the real value or reload the file")
-        return originals[n - 1]
-    return PLACEHOLDER.sub(back, new_text)
+        before = new_text[pos:m.start()]
+        pieces += [before, originals[n - 1]]
+        out_len += len(before)
+        restored.append((out_len, out_len + len(originals[n - 1]), m.group(0)))
+        out_len += len(originals[n - 1])
+        pos = m.end()
+    pieces.append(new_text[pos:])
+    text = "".join(pieces)
+    if restored:
+        hidden = _secrets(text, json_file)
+        for start, end, name in restored:
+            if not any(s <= start and end <= e for s, e, _o in hidden):
+                raise core.DriveError(400, f"{name} can only stay as the value of a secret setting; "
+                                           "type the real value there or put it back where it was")
+    return text
 
 
 # --------------------------------------------------------------------------- validation

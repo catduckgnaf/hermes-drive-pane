@@ -255,6 +255,32 @@ def test_unknown_placeholder_refused(home):
 
 
 @needs_writes
+@pytest.mark.parametrize("edit", [
+    ("default: some-model", "default: __hidden_1__"),                 # into an ordinary field
+    ("max_tokens: 4096", "max_tokens: 4096  # __hidden_2__"),          # into a comment
+    ("allowed_users: [1, 2]", "allowed_users: [1, __hidden_3__]"),     # into a list that is not secret
+])
+def test_placeholder_cannot_move_out_of_a_secret_field(home, edit):
+    opened = fsops.read_text(key(), "config.yaml")
+    assert edit[0] in opened["text"]
+    with pytest.raises(core.DriveError) as err:
+        fsops.save_text(key(), "config.yaml", opened["text"].replace(*edit), opened["sha256"])
+    assert err.value.status == 400
+    assert (home / "config.yaml").read_text() == CONFIG
+    assert fsops.check_text(key(), "config.yaml", opened["text"].replace(*edit), opened["sha256"])["valid"] is False
+
+
+@needs_writes
+def test_placeholder_may_move_to_another_secret_field(home):
+    opened = fsops.read_text(key(), "config.yaml")
+    edited = opened["text"].replace("  max_tokens: 4096", "  max_tokens: 4096\n  backup_api_key: __hidden_1__")
+    fsops.save_text(key(), "config.yaml", edited, opened["sha256"])
+    saved = (home / "config.yaml").read_text()
+    assert "backup_api_key: sk-live-123456" in saved
+    assert "sk-live" not in fsops.read_text(key(), "config.yaml")["text"]
+
+
+@needs_writes
 def test_json_round_trip(home):
     opened = fsops.read_text(key(), "cron/jobs.json")
     edited = opened["text"].replace('"hi"', '"hello"')
