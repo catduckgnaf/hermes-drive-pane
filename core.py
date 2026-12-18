@@ -286,7 +286,22 @@ def resolve(root: Root, rel: str) -> tuple[Path, str]:
     target = Path(os.path.realpath(real_root / rel)) if rel else real_root
     if not _inside(real_root, target):
         raise DriveError(400, "outside the drive")
+    if target != real_root and target.relative_to(real_root).parts[0] == TRASH:
+        raise DriveError(404, "not found")   # nor through a link into the trash
+    if root.kind == "hermes-config" and target != real_root and not _config_target_ok(real_root, target):
+        # A visible name (config.yaml) may be a link to a hidden file (.env) inside the profile home.
+        raise DriveError(404, "not found")
     return target, rel
+
+
+def _config_target_ok(real_root: Path, target: Path) -> bool:
+    """On the Hermes config drive, whether the real file a request reaches is itself one the drive lists."""
+    from . import configdrive
+    try:
+        is_dir = target.is_dir()
+    except OSError:
+        is_dir = False
+    return configdrive.visible(target.relative_to(real_root).as_posix(), is_dir)
 
 
 def locate(key: str, rel: Any) -> tuple[Root, Path, str]:
@@ -364,6 +379,10 @@ def list_dir(key: str, rel: str = "", hidden: bool = False) -> dict:
                             link = "broken"
                         elif not _inside(real_root, Path(dest)):
                             link = "outside"
+                        elif Path(dest) != real_root and Path(dest).relative_to(real_root).parts[0] == TRASH:
+                            continue   # nor a link into the trash
+                        elif root.kind == "hermes-config" and not _config_target_ok(real_root, Path(dest)):
+                            continue   # a listed-looking name that leads to a hidden file is not shown
                 except OSError:
                     link = "broken"
                 if link:

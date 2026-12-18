@@ -99,6 +99,31 @@ def test_secrets_and_other_files_never_open(home, rel):
     assert err.value.status in (400, 404)
 
 
+@pytest.mark.parametrize("hidden", [".env", "auth.json", "MEMORY.md", "sessions"])
+def test_links_to_hidden_files_never_open(home, hidden):
+    """A visible-looking name that is a link to a hidden file in the profile home is neither listed nor read."""
+    (home / "cron" / "extra.yaml").symlink_to(home / hidden)
+    (home / "plugins" / "thing" / "env.json").symlink_to(home / hidden)
+    os.replace(home / "profile.yaml", home / "real-profile.txt")
+    (home / "profile.yaml").symlink_to(home / hidden)
+    assert "extra.yaml" not in names("cron")
+    assert "env.json" not in names("plugins/thing")
+    assert "profile.yaml" not in names()
+    for rel in ("cron/extra.yaml", "plugins/thing/env.json", "profile.yaml"):
+        for fn in (fsops.read_text, lambda k, r: fsops.check_text(k, r, "x: 1\n")):
+            with pytest.raises(core.DriveError) as err:
+                fn(key(), rel)
+            assert err.value.status == 404
+
+
+def test_links_between_listed_files_still_open(home):
+    """A link from one listed config file to another stays readable (read-only, as links are not written)."""
+    (home / "cron" / "copy.yaml").symlink_to(home / "profile.yaml")
+    assert "copy.yaml" in names("cron")
+    text = fsops.read_text(key(), "cron/copy.yaml")
+    assert text["text"] == "name: work\n" and text["editable"] is False
+
+
 def test_secret_keys():
     yes = ["api_key", "apiKey", "OPENAI_API_KEY", "bot_token", "token", "password", "client_secret",
            "private_key", "webhook_url", "Authorization", "auth"]

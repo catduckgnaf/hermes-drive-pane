@@ -141,6 +141,15 @@ def test_trash_is_not_reachable_by_ordinary_paths(drives):
     assert status(fsops.make_folder, "rw", trash) == 400
 
 
+def test_trash_is_not_reachable_through_a_link(drives):
+    fsops.delete("rw", "notes.md")
+    (drives["rw"] / "into-trash").symlink_to(drives["rw"] / core.TRASH)
+    assert "into-trash" not in [e["name"] for e in core.list_dir("rw", hidden=True)["entries"]]
+    assert status(core.list_dir, "rw", "into-trash") == 404
+    (entry,) = [p for p in (drives["rw"] / core.TRASH).iterdir() if p.is_dir()]
+    assert status(fsops.read_text, "rw", f"into-trash/{entry.name}/item") == 404
+
+
 @pytest.mark.parametrize("name", ["", ".", "..", "a/b", "a\\b", " pad", "x\ny", "x" * 300])
 def test_bad_names_refused(drives, name):
     assert status(fsops.upload, "rw", "", name, base64.b64encode(b"x").decode()) == 400
