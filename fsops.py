@@ -286,6 +286,12 @@ def _decode(raw: bytes) -> tuple[str, bool]:
         return raw.decode("utf-8", errors="replace"), False
 
 
+def _real_rel(root: Root, target: Path) -> str:
+    """``target`` (already resolved and confined) as a path inside the drive's real folder."""
+    real_root = Path(os.path.realpath(root.path))
+    return "" if target == real_root else target.relative_to(real_root).as_posix()
+
+
 def read_text(key: str, rel: Any) -> dict:
     """A text file to show or edit: its text (masked on the config drive), the SHA-256 of its bytes (the
     conflict check's base) and whether this drive lets it be saved, with the reason when not."""
@@ -318,7 +324,8 @@ def read_text(key: str, rel: Any) -> dict:
     hidden = 0
     if root.kind == "hermes-config":
         from . import configdrive
-        reason = reason or configdrive.generated_note(rel)
+        # A link to a generated file names that file's source, which says more than "a link".
+        reason = configdrive.generated_note(_real_rel(root, target)) or reason or configdrive.generated_note(rel)
         text, hidden = configdrive.mask(text, rel)
     return {"root": root.key, "path": rel, "text": text, "sha256": sha256(raw), "size": st.st_size,
             "mtime": st.st_mtime, "editable": reason is None, "readonly_reason": reason, "hidden": hidden,
@@ -395,6 +402,11 @@ def save_text(key: str, rel: Any, text: Any, base: Optional[str] = None, create:
         from . import configdrive
         if not rel or not configdrive.visible(rel, False):
             raise DriveError(404, "not found")
+        if not create:
+            _r, target, _rel = core.locate(key, rel)   # what a link reaches: a generated file stays read-only
+            note = configdrive.generated_note(_real_rel(root, target))
+            if note:
+                raise DriveError(403, note)
     folder, name = _target(root, rel)
     check_name(name)
     with folder:

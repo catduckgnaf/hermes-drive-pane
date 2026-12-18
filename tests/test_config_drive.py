@@ -292,6 +292,20 @@ def test_placeholder_may_move_to_another_secret_field(home):
 
 
 @needs_writes
+def test_alias_of_a_generated_file_is_not_written(home):
+    """A visible link to a generated file opens read-only, names the generated file's source, and a save
+    through it is refused before anything is written (links are never written through)."""
+    (home / "plugins" / "thing" / "alias.yaml").symlink_to(home / "model-fleet-policy.yaml")
+    opened = fsops.read_text(key(), "plugins/thing/alias.yaml")
+    assert opened["editable"] is False and "model-fleet-policy.yaml is generated" in opened["readonly_reason"]
+    with pytest.raises(core.DriveError) as err:
+        fsops.save_text(key(), "plugins/thing/alias.yaml", "models: {x: 1}\n", opened["sha256"])
+    assert err.value.status in (400, 403)
+    assert (home / "model-fleet-policy.yaml").read_text() == "models: {}\n"
+    assert (home / "plugins" / "thing" / "alias.yaml").is_symlink()
+
+
+@needs_writes
 def test_json_round_trip(home):
     opened = fsops.read_text(key(), "cron/jobs.json")
     edited = opened["text"].replace('"hi"', '"hello"')
