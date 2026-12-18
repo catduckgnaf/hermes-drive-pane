@@ -1,7 +1,7 @@
 {
   "name": "advanced-drive",
   "label": "Drive",
-  "description": "Read-only folder listings for the Drive page. The page lives in the Desktop app; the web dashboard only mounts the backend.",
+  "description": "The backend for the Drive page: listings, previews, and writes on drives set to mode write. The page lives in the Desktop app; the web dashboard only mounts the backend.",
   "icon": "HardDrive",
   "version": "0.2.1",
   "tab": { "hidden": true },

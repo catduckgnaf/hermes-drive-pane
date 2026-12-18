@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Read and write** ([#7](https://github.com/catduckgnaf/hermes-drive-pane/issues/7)). Each drive gets `mode: read | write`; drives without one stay read-only, and the backend refuses every write to them. Write drives get new file and folder, rename, move, copy, upload (button or drop), in-place text editing and delete to a per-drive trash with restore (`trash_days`, default 30). Writes are atomic (temp file, fsync, rename), never overwrite a name, never pass through a symlink or into another filesystem, and a save is refused with a diff when the file changed since it was opened.
+- **Vault drives** (`type: vault`) replace Advanced Vault: Obsidian notes render with properties, wikilinks, embeds, backlinks, search and Open in Obsidian. The reader is ported from Advanced Vault and its tests run against it here.
+- **Hermes config drive** (`type: hermes-config`): the active profile's YAML and JSON files, never `.env`, `auth.json` or credential files. Secrets show as `__hidden_N__` and keep their value when left alone; saves show a diff and are refused when they do not parse; `SOUL.md` and a profile's fleet-policy copy open read-only. Never calls `save_config()`.
+- **PDF preview** ([#4](https://github.com/catduckgnaf/hermes-drive-pane/issues/4)): PDFs are drawn with bundled pdf.js instead of a sandboxed frame, which showed a blank page. A PDF that cannot be drawn offers the original on this computer (or its path).
+- Text files (Markdown, YAML, JSON, plain text) open in the viewer.
+
 - **Named Drive.** The visible name is now **Drive** (page title, empty states, settings page, plugin label). The plugin ID stays `advanced-drive`, so the route, backend URL and `plugins.entries.advanced-drive` settings do not change.
 - **Collapsible drive sections.** Each drive's header folds it down to just the header; the open drives share the room.
 - **Split view.** Put drives in a second column on the right (Split in the Drives header, or Right/Left in a drive's header), with a draggable vertical divider. Folds, sides and sizes are remembered.

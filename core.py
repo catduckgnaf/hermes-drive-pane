@@ -1,10 +1,13 @@
-"""advanced-drive core: read-only listings of folders ("drives") configured per profile.
+"""advanced-drive core: settings, drives and the read side (listings and previews).
 
 A drive is a folder on the gateway host (a Google Drive mirror, an SMB or sshfs mount, any local folder)
 named in the active profile's ``plugins.entries.advanced-drive.settings.roots``. Requests name a drive by
 key and a path inside it; every path is resolved and confined to that drive's real folder, so ``..``,
-absolute paths and symlinks that lead elsewhere never escape it. Nothing here writes. The only file contents
-read are a .pdf, .docx or .xlsx the user asks to preview (at most ``MAX_PREVIEW_BYTES``).
+absolute paths and symlinks that lead elsewhere never escape it. Nothing in this module writes: writes live in
+``fsops`` and are refused unless the drive says ``mode: write``.
+
+A drive has a ``type``: ``files`` (the default), ``vault`` (an Obsidian vault, rendered by ``vault``) or
+``hermes-config`` (the active profile's own YAML and JSON files, filtered and masked by ``configdrive``).
 
 Settings are per profile, read on every call through ``get_hermes_home()`` / ``load_config_readonly``.
 ``shared_settings: true`` in a profile opts it into the root home's drive list instead (read-only).
@@ -30,7 +33,15 @@ PREVIEW_TYPES = {
     ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 }
-DEFAULTS: dict[str, Any] = {"roots": [], "max_entries": DEFAULT_MAX_ENTRIES, "shared_settings": False}
+DEFAULT_TRASH_DAYS = 30
+DEFAULTS: dict[str, Any] = {"roots": [], "max_entries": DEFAULT_MAX_ENTRIES, "shared_settings": False,
+                            "trash_days": DEFAULT_TRASH_DAYS, "generated_files": {}}
+MODES = ("read", "write")
+TYPES = ("files", "vault", "hermes-config")
+TYPE_ALIASES = {"": "files", "folder": "files", "obsidian": "vault", "config": "hermes-config",
+                "hermes_config": "hermes-config"}
+TRASH = ".advanced-drive-trash"
+WIKI_ENV = "WIKI_PATH"
 
 logger = logging.getLogger(__name__)
 
@@ -49,6 +60,13 @@ class Root(NamedTuple):
     label: str
     path: Path
     local: dict[str, dict[str, str]]
+    mode: str = "read"          # "write" only when the drive's settings say so
+    kind: str = "files"         # files | vault | hermes-config
+    ignore: tuple = ()          # vault drives: fnmatch patterns left out
+
+    @property
+    def writable(self) -> bool:
+        return self.mode == "write"
 
 
 # --------------------------------------------------------------------------- settings
@@ -115,7 +133,7 @@ def settings() -> dict:
         except Exception as exc:
             logger.warning("advanced-drive: cannot read the root home's settings: %s", exc)
             shared = {}
-        for k in ("roots", "max_entries"):
+        for k in ("roots", "max_entries", "trash_days"):
             if shared.get(k) is not None:
                 out[k] = shared[k]
     return out
@@ -155,8 +173,25 @@ def _parse_local(raw: Any, i: int) -> dict[str, dict[str, str]]:
     return out
 
 
+def _kind(raw: Any) -> Optional[str]:
+    kind = str(raw or "").strip().lower()
+    kind = TYPE_ALIASES.get(kind, kind)
+    return kind if kind in TYPES else None
+
+
+def active_wiki_path() -> str:
+    """``WIKI_PATH`` for the active profile, through Hermes' scoped secret lookup (as Advanced Vault reads it)."""
+    try:
+        from agent.secret_scope import get_secret
+        return (get_secret(WIKI_ENV) or "").strip()
+    except Exception:
+        return ""
+
+
 def parse_roots(raw: Any) -> list[Root]:
-    """Validated drives from the ``roots`` setting. Invalid entries are skipped and logged."""
+    """Validated drives from the ``roots`` setting. Invalid entries are skipped and logged. ``mode`` is
+    ``read`` unless the entry says exactly ``write``. A ``hermes-config`` drive needs no path (it is always the
+    active profile's home); a ``vault`` drive without one uses the profile's ``WIKI_PATH``."""
     if not isinstance(raw, list):
         return []
     roots: list[Root] = []
@@ -167,18 +202,40 @@ def parse_roots(raw: Any) -> list[Root]:
         if not isinstance(item, dict):
             logger.warning("advanced-drive: roots[%d] is not a mapping; skipped", i)
             continue
+        kind = _kind(item.get("type"))
+        if kind is None:
+            logger.warning("advanced-drive: roots[%d] type %r is not one of %s; skipped", i, item.get("type"), TYPES)
+            continue
         path = str(item.get("path") or "").strip()
+        if kind == "hermes-config":
+            path = profile_home().as_posix()
+        elif kind == "vault" and not path:
+            path = active_wiki_path()
         if not path.startswith("/") or "\x00" in path or ".." in PurePosixPath(path).parts:
             logger.warning("advanced-drive: roots[%d] path %r is not a plain absolute path; skipped", i, path)
             continue
-        label = str(item.get("label") or PurePosixPath(path).name or path).strip()[:80]
+        default_label = "Hermes config" if kind == "hermes-config" else (PurePosixPath(path).name or path)
+        label = str(item.get("label") or default_label).strip()[:80]
         key = _slug(str(item.get("key") or label))[:40]
         base, n = key, 2
         while key in seen:
             key, n = f"{base}-{n}", n + 1
         seen.add(key)
-        roots.append(Root(key, label, Path(path), _parse_local(item.get("local"), i)))
+        mode = "write" if str(item.get("mode") or "").strip().lower() == "write" else "read"
+        ignore = item.get("ignore") or []
+        if isinstance(ignore, str):
+            ignore = re.split(r"[\n;]", ignore)
+        ignore = tuple(str(p).strip().strip("/") for p in ignore if isinstance(p, (str, int)) and str(p).strip().strip("/"))
+        roots.append(Root(key, label, Path(path), _parse_local(item.get("local"), i), mode, kind, ignore))
     return roots
+
+
+def trash_days() -> int:
+    try:
+        days = int(settings().get("trash_days") or DEFAULT_TRASH_DAYS)
+    except (TypeError, ValueError):
+        days = DEFAULT_TRASH_DAYS
+    return max(1, min(days, 365))
 
 
 def config() -> tuple[list[Root], int]:
@@ -216,8 +273,15 @@ def _inside(real_root: Path, target: Path) -> bool:
 
 def resolve(root: Root, rel: str) -> tuple[Path, str]:
     """The real folder for ``rel`` inside ``root``, and the cleaned ``rel``. Symlinks are followed and the
-    result must still be inside the drive's real folder."""
+    result must still be inside the drive's real folder. The drive's trash and, on the Hermes config drive,
+    anything that is not a listed config file are refused as if they were not there."""
     rel = clean_rel(rel)
+    if rel.split("/", 1)[0] == TRASH:
+        raise DriveError(404, "not found")
+    if root.kind == "hermes-config":
+        from . import configdrive
+        if rel and not configdrive.visible_path(rel):
+            raise DriveError(404, "not found")
     real_root = Path(os.path.realpath(root.path))
     target = Path(os.path.realpath(real_root / rel)) if rel else real_root
     if not _inside(real_root, target):
@@ -225,12 +289,39 @@ def resolve(root: Root, rel: str) -> tuple[Path, str]:
     return target, rel
 
 
+def locate(key: str, rel: Any) -> tuple[Root, Path, str]:
+    """``(drive, real path, cleaned rel)`` for a request naming drive ``key``."""
+    roots, _cap = config()
+    root = find_root(roots, key)
+    target, rel = resolve(root, rel)
+    return root, target, rel
+
+
+def _shown(root: Root, rel: str, name: str, is_dir: bool) -> bool:
+    """Whether a listing shows ``name`` in folder ``rel``: never the trash, on a vault drive nothing its
+    ``ignore`` patterns name, on the Hermes config drive only config files and the folders that hold them."""
+    child = f"{rel}/{name}" if rel else name
+    if not rel and name == TRASH:
+        return False
+    if root.kind == "vault" and root.ignore:
+        import fnmatch
+        if any(fnmatch.fnmatch(child, p) or fnmatch.fnmatch(name, p) for p in root.ignore):
+            return False
+    if root.kind == "hermes-config":
+        from . import configdrive
+        return configdrive.visible(child, is_dir)
+    return True
+
+
 # --------------------------------------------------------------------------- answers
 
 def roots_payload() -> dict:
     roots, _cap = config()
-    return {"roots": [{"key": r.key, "label": r.label, "root": r.path.as_posix(), "local": r.local}
-                      for r in roots]}
+    from . import fsops
+    return {"roots": [{"key": r.key, "label": r.label, "root": r.path.as_posix(), "local": r.local,
+                       "type": r.kind, "mode": r.mode, "writable": r.writable and fsops.CAN_WRITE}
+                      for r in roots],
+            "trash_days": trash_days(), "can_write": fsops.CAN_WRITE}
 
 
 def root_status(key: str) -> dict:
@@ -251,6 +342,8 @@ def list_dir(key: str, rel: str = "", hidden: bool = False) -> dict:
     roots, cap = config()
     root = find_root(roots, key)
     target, rel = resolve(root, rel)
+    if root.kind == "hermes-config":
+        hidden = False   # never dotfiles (.env) on the config drive
     if not target.is_dir():
         raise DriveError(404, "not a folder")
     real_root = Path(os.path.realpath(root.path))
@@ -260,6 +353,8 @@ def list_dir(key: str, rel: str = "", hidden: bool = False) -> dict:
         with os.scandir(target) as it:
             for e in it:
                 if not hidden and e.name.startswith("."):
+                    continue
+                if not rel and e.name == TRASH:
                     continue
                 link = None
                 try:
@@ -272,12 +367,15 @@ def list_dir(key: str, rel: str = "", hidden: bool = False) -> dict:
                 except OSError:
                     link = "broken"
                 if link:
-                    files.append((e, link))
+                    if root.kind != "hermes-config":
+                        files.append((e, link))
                     continue
                 try:
                     is_dir = e.is_dir()
                 except OSError:
                     is_dir = False
+                if not _shown(root, rel, e.name, is_dir):
+                    continue
                 if is_dir:
                     dirs.append({"name": e.name, "dir": True, "size": None, "mtime": None})
                 else:
@@ -311,6 +409,8 @@ def list_dir(key: str, rel: str = "", hidden: bool = False) -> dict:
         "abs": f"{base.rstrip('/')}/{rel}" if rel else base,
         "entries": entries,
         "truncated": truncated,
+        "type": root.kind,
+        "mode": root.mode,
     }
 
 
@@ -323,8 +423,7 @@ def preview(key: str, rel: str) -> dict:
     suffix = PurePosixPath(rel).suffix.lower()
     if not rel or suffix not in PREVIEW_TYPES:
         raise DriveError(415, "only .pdf, .docx and .xlsx files preview")
-    roots, _cap = config()
-    target, rel = resolve(find_root(roots, key), rel)
+    _root, target, rel = locate(key, rel)
     try:
         info = target.stat()
     except OSError:
@@ -343,3 +442,44 @@ def preview(key: str, rel: str) -> dict:
     if len(content) > MAX_PREVIEW_BYTES:
         raise DriveError(413, "file exceeds the 20 MiB preview limit")
     return {"content": base64.b64encode(content).decode("ascii"), "media_type": PREVIEW_TYPES[suffix]}
+
+
+# --------------------------------------------------------------------------- vault drives
+
+def open_vault(key: str):
+    """The ``vault.Vault`` for a drive with ``type: vault``."""
+    from . import vault
+    roots, _cap = config()
+    root = find_root(roots, key)
+    if root.kind != "vault":
+        raise DriveError(415, "notes render on vault drives only")
+    try:
+        return vault.Vault(str(root.path), ignore=list(root.ignore), vault_id=root.key)
+    except vault.VaultError as exc:
+        raise DriveError(404, str(exc))
+
+
+def _vault_call(key: str, fn) -> dict:
+    from . import vault
+    v = open_vault(key)
+    try:
+        return {"root": key, **fn(v)}
+    except vault.VaultError as exc:
+        raise DriveError(400, str(exc))
+
+
+def note(key: str, rel: str) -> dict:
+    """A rendered note: properties, blocks (wikilinks resolved), backlinks, an Open in Obsidian link."""
+    return _vault_call(key, lambda v: v.note(rel))
+
+
+def image(key: str, rel: str) -> dict:
+    return _vault_call(key, lambda v: v.image(rel))
+
+
+def search(key: str, query: str) -> dict:
+    return _vault_call(key, lambda v: v.search(query))
+
+
+def resolve_link(key: str, target: str, source: str = "") -> dict:
+    return _vault_call(key, lambda v: {"path": v.link_target(target, source)})

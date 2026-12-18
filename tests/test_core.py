@@ -128,7 +128,7 @@ def test_local_string_maps_every_os():
 
 def test_no_settings_means_no_drives(monkeypatch):
     monkeypatch.setattr(core, "_profile_config", lambda: {})
-    assert core.roots_payload() == {"roots": []}
+    assert core.roots_payload()["roots"] == []
 
 
 def test_settings_survive_a_config_error(monkeypatch):

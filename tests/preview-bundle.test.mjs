@@ -36,3 +36,40 @@ test('range bounding caps a full-sheet reference without constructing an unbound
   assert.deepEqual({ startRow: b.startRow, endRow: b.endRow, startColumn: b.startColumn, endColumn: b.endColumn, truncated: b.truncated },
     { startRow: 0, endRow: 999, startColumn: 0, endColumn: 199, truncated: true })
 })
+
+test('PDFs render with the bundled pdf.js on the page thread, not a sandboxed frame', async () => {
+  const source = await readFile(new URL('../desktop/plugin.src.js', import.meta.url), 'utf8')
+  assert.match(source, /from 'pdfjs-dist\/build\/pdf\.min\.mjs'/)
+  assert.match(source, /globalThis\.pdfjsWorker = pdfWorker/)
+  assert.ok(!/iframe', \{[^}]*application\/pdf|sandbox: ''/.test(source), 'no sandboxed PDF frame (it drew a blank page)')
+  const bundle = await readFile(new URL('../desktop/plugin.js', import.meta.url), 'utf8')
+  assert.ok(!bundle.includes("from 'pdfjs-dist"), 'pdf.js is bundled, not imported at runtime')
+  assert.match(bundle, /WorkerMessageHandler/)
+})
+
+async function loadFallback() {
+  const source = await readFile(new URL('../desktop/plugin.src.js', import.meta.url), 'utf8')
+  const fnText = source.slice(source.indexOf('function pdfFallback'), source.indexOf('\nfunction readFile'))
+  const { default: vm } = await import('node:vm')
+  return vm.runInNewContext(`(${fnText.replace('function pdfFallback', 'function')})`)
+}
+
+test('a PDF that cannot be drawn falls back to the original on this computer', async () => {
+  const pdfFallback = await loadFallback()
+  assert.equal(pdfFallback('', 3, 'C:\\share\\a.pdf'), null)
+  const opened = pdfFallback('Invalid PDF structure.', 0, 'C:\\share\\a.pdf')
+  assert.equal(opened.action, 'open')
+  assert.equal(opened.target, 'C:\\share\\a.pdf')
+  assert.match(opened.message, /Invalid PDF structure/)
+  const empty = pdfFallback('', 0, '/Volumes/share/a.pdf')
+  assert.equal(empty.action, 'open')
+  assert.match(empty.message, /no pages/)
+})
+
+test('without a local path the fallback offers the path instead', async () => {
+  const pdfFallback = await loadFallback()
+  const copy = pdfFallback('Password required', 0, null)
+  assert.equal(copy.action, 'copy')
+  assert.equal(copy.target, undefined)
+  assert.match(copy.message, /no local path/)
+})
