@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **The Desktop bundle stays inside the plugin SDK surface** (Hermes plugin catalog rule 8). The bundled preview libraries carried fallbacks this page never runs: jszip's script-tag timer and string-to-function `setImmediate`, and pdf.js's dynamic imports of a separate worker file and of its no-WebAssembly image decoders. The build now removes them (`scripts/sdk-surface.mjs`) and fails when a dependency upgrade moves one. Previews are unchanged: PDFs were already drawn with the bundled worker on the page thread, and no worker or decoder URL was ever set. `hermes plugins validate` passes its `desktop surface` check, and a new `Catalog validate` workflow runs it on every pull request.
+- Drive settings and vault files are read with Hermes' own YAML loader first, as the config drive already did; PyYAML is only the fallback.
 
 ## 0.2.2
 

@@ -99,11 +99,11 @@ def _profile_config() -> dict:
 
 def yaml_load(path: Path) -> dict:
     """A YAML mapping from ``path``, read-only; ``{}`` when the file is missing or not a mapping. Uses
-    Hermes' own YAML policy module when PyYAML is not installed (Hermes 1.0 ships without it)."""
+    the loader Hermes reads its own config with (Hermes 1.0 ships without PyYAML)."""
     try:
-        import yaml
-    except ImportError:
         import hermes_yaml as yaml
+    except ImportError:
+        import yaml
     try:
         with open(path, encoding="utf-8") as fh:
             data = yaml.safe_load(fh)
