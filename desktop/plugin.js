@@ -1112,12 +1112,7 @@ var require_jszip_min = __commonJS({
             s3.observe(a3, { characterData: true }), r3 = function() {
               a3.data = i3 = ++i3 % 2;
             };
-          } else if (t4.setImmediate || void 0 === t4.MessageChannel) r3 = "document" in t4 && "onreadystatechange" in t4.document.createElement("script") ? function() {
-            var e5 = t4.document.createElement("script");
-            e5.onreadystatechange = function() {
-              u3(), e5.onreadystatechange = null, e5.parentNode.removeChild(e5), e5 = null;
-            }, t4.document.documentElement.appendChild(e5);
-          } : function() {
+          } else if (t4.setImmediate || void 0 === t4.MessageChannel) r3 = function() {
             setTimeout(u3, 0);
           };
           else {
@@ -2347,15 +2342,10 @@ var require_jszip_min = __commonJS({
                 c3(e6.data);
               }, function(e6) {
                 t4.port2.postMessage(e6);
-              }) : l3 && "onreadystatechange" in l3.createElement("script") ? (s3 = l3.documentElement, function(e6) {
-                var t5 = l3.createElement("script");
-                t5.onreadystatechange = function() {
-                  c3(e6), t5.onreadystatechange = null, s3.removeChild(t5), t5 = null;
-                }, s3.appendChild(t5);
               }) : function(e6) {
                 setTimeout(c3, 0, e6);
               }, e5.setImmediate = function(e6) {
-                "function" != typeof e6 && (e6 = new Function("" + e6));
+                if ("function" != typeof e6) throw new TypeError("setImmediate needs a function");
                 for (var t5 = new Array(arguments.length - 1), r5 = 0; r5 < t5.length; r5++) t5[r5] = arguments[r5 + 1];
                 var n4 = { callback: e6, args: t5 };
                 return h4[o3] = n4, i3(o3), o3++;
@@ -37909,8 +37899,7 @@ function getWorkerSrc(t3) {
     const n3 = new URL(e3, i3);
     return i3.origin === n3.origin;
   })(window.location, t3)) {
-    const e3 = `await import("${new URL(t3, window.location).href}");`;
-    return URL.createObjectURL(new Blob([e3], { type: "text/javascript" }));
+    throw new Error("Drive draws PDFs with its bundled pdf.js worker; no worker file is loaded.");
   }
   return t3;
 }
@@ -44671,11 +44660,7 @@ var PDFWorker = class _PDFWorker {
   static get _setupFakeWorkerGlobal() {
     return shadow(this, "_setupFakeWorkerGlobal", (async () => {
       if (this.#Ua) return this.#Ua;
-      return (await import(
-        /*webpackIgnore: true*/
-        /*@vite-ignore*/
-        this.workerSrc
-      )).WorkerMessageHandler;
+      throw new Error("Drive draws PDFs with its bundled pdf.js worker; no worker file is loaded.");
     })());
   }
 };
@@ -58282,12 +58267,7 @@ var WasmImage = class _WasmImage {
     e3 && _WasmImage.#Z.add(this);
   }
   async #ne(e3) {
-    const { default: t3 } = await import(
-      /*webpackIgnore: true*/
-      /*@vite-ignore*/
-      `${_WasmImage.#R}${this._noWasmFilename}`
-    );
-    return { exports: t3(e3) };
+    throw new Error("Drive loads no separate pdf.js image decoder.");
   }
   async #se(e3) {
     this.#te || (_WasmImage.#ee ? this.#te = await fetchBinaryData(`${_WasmImage.#R}${this._filename}`) : this.#te = await _WasmImage.#Q().sendWithPromise("FetchBinaryData", { kind: "wasmUrl", filename: this._filename }));

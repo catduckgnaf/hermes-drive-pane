@@ -1,8 +1,12 @@
+import { readFile, writeFile } from 'node:fs/promises'
 import { build } from 'esbuild'
+import { applySdkSurface } from './sdk-surface.mjs'
+
+const outfile = 'desktop/plugin.js'
 
 await build({
   entryPoints: ['desktop/plugin.src.js'],
-  outfile: 'desktop/plugin.js',
+  outfile,
   bundle: true,
   format: 'esm',
   platform: 'browser',
@@ -12,4 +16,6 @@ await build({
   sourcemap: false,
   minify: false,
 })
+// Drop the bundled libraries' script-tag, string-eval and dynamic-import fallbacks (catalog rule 8).
+await writeFile(outfile, applySdkSurface(await readFile(outfile, 'utf8')))
 console.log('Built desktop/plugin.js with pinned local renderer dependencies')

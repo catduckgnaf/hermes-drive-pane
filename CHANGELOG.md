@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The Desktop bundle stays inside the plugin SDK surface** (Hermes plugin catalog rule 8). The bundled preview libraries carried fallbacks this page never runs: jszip's script-tag timer and string-to-function `setImmediate`, and pdf.js's dynamic imports of a separate worker file and of its no-WebAssembly image decoders. The build now removes them (`scripts/sdk-surface.mjs`) and fails when a dependency upgrade moves one. Previews are unchanged: PDFs were already drawn with the bundled worker on the page thread, and no worker or decoder URL was ever set. `hermes plugins validate` passes its `desktop surface` check, and a new `Catalog validate` workflow runs it on every pull request.
+
 ## 0.2.2
 
 - **Read and write** ([#7](https://github.com/catduckgnaf/hermes-drive-pane/issues/7)). Each drive gets `mode: read | write`; drives without one stay read-only, and the backend refuses every write to them. Write drives get new file and folder, rename, move, copy, upload (button or drop), in-place text editing and delete to a per-drive trash with restore (`trash_days`, default 30). Writes are atomic (temp file, fsync, rename), never overwrite a name, never pass through a symlink or into another filesystem, and a save is refused with a diff when the file changed since it was opened.
