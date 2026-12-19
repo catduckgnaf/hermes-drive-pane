@@ -6,11 +6,12 @@ author: catduck
 homepage: https://github.com/catduckgnaf/hermes-drive-pane
 image: https://raw.githubusercontent.com/catduckgnaf/hermes-drive-pane/main/assets/catalog-banner.png
 description: >
-  Your drives as their own page in Hermes Desktop: a Google Drive mirror, a NAS share, any folder on the
-  gateway host. Pick drives from the list on the left and browse them side by side in resizable sections.
-  Previews PDF, Word and Excel files in place. Read-only: it lists folders, reads a file only to preview it, and
-  never writes. Right-click to open a file on this computer, show it in Explorer or Finder, insert its path in
-  chat or copy it. No tools, no hooks.
+  Your drives as their own page in Hermes Desktop: a Google Drive mirror, a NAS share, an Obsidian vault, any
+  folder on the gateway host, and the active profile's Hermes config files. Pick drives from the list on the
+  left and browse them side by side. Previews PDF, Word, Excel, text and Markdown (vault drives render
+  wikilinks and backlinks). Read-only by default; a drive set to mode write gets new file and folder, rename,
+  move, copy, upload, delete to a per-drive trash with restore, and in-place text editing with conflict checks.
+  The Hermes config drive masks secrets and validates YAML and JSON before saving. No tools, no hooks.
 requires_hermes: ">=1.0.0"
 provides_tools: []
 hooks: []
@@ -21,17 +22,31 @@ config_schema:
     label: Drives
     description: >-
       The drives listed on the page, top to bottom (up to 12). Each entry is {"label": "...", "path":
-      "/absolute/folder/on/the/gateway"}, optionally with a "key" (keeps the remembered folder across renames)
-      and a "local" map of where the same files appear on desktop computers, per OS: {"windows": {"":
-      "\\\\server\\share"}, "macos": {"": "/Volumes/share"}}. A "local" key is a subfolder prefix ("" = the
-      whole drive; the longest match wins); it enables "Open on this computer" and "Show in Explorer/Finder".
-      A bare path string also works.
+      "/absolute/folder/on/the/gateway"}, optionally with "mode": "write" (default "read"; only write drives
+      change files), "type" ("files", the default; "vault" for an Obsidian vault, path defaulting to this
+      profile's WIKI_PATH, with an optional "ignore" list; "hermes-config" for this profile's own YAML and JSON
+      files, no path), a "key" (keeps the remembered folder across renames) and a "local" map of where the same
+      files appear on desktop computers, per OS: {"windows": {"": "\\\\server\\share"}, "macos": {"":
+      "/Volumes/share"}}. A "local" key is a subfolder prefix ("" = the whole drive; the longest match wins); it
+      enables "Open on this computer" and "Show in Explorer/Finder". A bare path string also works.
     default: []
   max_entries:
     type: integer
     label: Max entries per folder
     description: Folders list first; files past this count are cut off (50 to 20000).
     default: 2000
+  trash_days:
+    type: integer
+    label: Days in the trash
+    description: Deleted items wait this many days (1 to 365) in the drive's own trash folder, restorable, before they are removed for good.
+    default: 30
+  generated_files:
+    type: dict
+    label: Generated config files
+    description: >-
+      Extra files the Hermes config drive opens read-only, as {"file name": "what to edit instead"}. SOUL.md and
+      a profile's model-fleet-policy.yaml are always read-only there.
+    default: {}
   shared_settings:
     type: boolean
     label: Use the root profile's drives

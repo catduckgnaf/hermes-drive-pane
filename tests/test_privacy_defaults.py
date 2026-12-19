@@ -26,7 +26,8 @@ def test_no_built_in_drives():
 
 
 def test_public_files_are_generic():
-    for rel in ("README.md", "CHANGELOG.md", "plugin.yaml", "core.py", "dashboard/plugin_api.py",
+    for rel in ("README.md", "CHANGELOG.md", "plugin.yaml", "core.py", "fsops.py", "configdrive.py", "vault.py",
+                "dashboard/plugin_api.py",
                 "desktop/plugin.src.js", "tools/make_screenshot.py", "tools/make_banner.py"):
         assert SITE_SPECIFIC.search((ROOT / rel).read_text(encoding="utf-8")) is None, rel
 

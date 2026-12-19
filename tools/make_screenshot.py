@@ -8,13 +8,31 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 EDGE = os.environ.get("EDGE", r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 W, H = 1600, 860
 
-DRIVES = [("Google Drive", "/srv/google-drive", True, "ok"), ("NAS", "/srv/nas", True, "ok"),
-          ("Media", "/srv/media", False, "ok"), ("Backups", "/srv/backups", False, "missing")]
+DRIVES = [("Google Drive", "/srv/google-drive", True, "ok", "write"), ("Garden", "/srv/notes/Garden", True, "ok", "vault · read"),
+          ("Hermes config", "/srv/hermes/profiles/work", True, "ok", "config · write"),
+          ("Backups", "/srv/backups", False, "missing", "read")]
 TOP = [("d", "Clients", "", ""), ("d", "Photos", "", ""), ("d", "Taxes", "", ""),
        ("f", "Lease final.pdf", "2.4 MB", "2 hr. ago"), ("f", "Budget 2026.xlsx", "88 KB", "yesterday"),
        ("f", "Notes.md", "4 KB", "12/02/2026")]
-BOTTOM = [("d", "appdata", "", ""), ("d", "isos", "", ""), ("d", "media", "", ""),
-          ("l", "system", "link", ""), ("f", "README.txt", "1 KB", "11/20/2026")]
+BOTTOM = [("d", "beds", "", ""), ("d", "plants", "", ""), ("f", "index.md", "1 KB", "3 days ago"),
+          ("f", "Seed order.md", "2 KB", "12/01/2026")]
+CONFIG = """# work profile
+model:
+  default: sample-model
+  api_key: <span class=hid>__hidden_1__</span>
+  max_tokens: <span class=ed>8192</span>
+telegram:
+  bot_token: <span class=hid>__hidden_2__</span>
+  allowed_users: [1001]
+plugins:
+  entries:
+    advanced-drive:
+      settings:
+        roots:
+          - {label: Google Drive, path: /srv/google-drive, mode: write}
+          - {label: Garden, type: vault, path: /srv/notes/Garden}
+          - {type: hermes-config, mode: write}
+        trash_days: 30"""
 
 
 def rows(items, sel=None):
@@ -29,8 +47,9 @@ def rows(items, sel=None):
 
 rail = "".join(
     f'<div class="drv{" on" if on else ""}"><span class="cb">{"&#10003;" if on else ""}</span><div>'
-    f'<div class="lb"><span class="dot {st}"></span>{label}</div><div class="pt">{path}</div></div></div>'
-    for label, path, on, st in DRIVES)
+    f'<div class="lb"><span class="dot {st}"></span>{label}<span class="md{" w" if "write" in mode else ""}">{mode}</span></div>'
+    f'<div class="pt">{path}</div></div></div>'
+    for label, path, on, st, mode in DRIVES)
 
 HTML = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 *{{box-sizing:border-box;margin:0;padding:0}}
@@ -66,19 +85,32 @@ body{{width:{W}px;height:{H}px;background:#0d0d10;color:#e8e6ef;font-family:'Seg
 .sp{{flex:1;color:#8d8b98;font-family:Consolas,monospace;font-size:11.5px}}
 .b{{padding:3px 9px;color:#c9c7d3;font-weight:600}}.b.o{{border:1px solid #34343d;border-radius:5px;color:#fff}}
 .dv{{height:7px;display:flex;align-items:center}}.dv div{{height:1px;width:100%;background:#26262d}}
+.md{{white-space:nowrap;font-size:10px;font-weight:500;padding:0 5px;border-radius:4px;border:1px solid #34343d;color:#8d8b98}}.md.w{{color:#d9a441;border-color:#d9a441}}
+.tl{{font-size:11.5px;color:#c9c7d3;padding:2px 6px}}
+.work{{flex:1;display:flex;min-width:0}}
+.prev{{width:560px;border-left:1px solid #1e1e24;display:flex;flex-direction:column}}
+.ph{{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid #1e1e24}}.ph strong{{flex:1;font-size:12.5px}}
+.bn{{padding:6px 14px;font-size:12px;color:#a9a7b4;background:#17171c;border-bottom:1px solid #1e1e24}}
+.code{{margin:0;padding:12px 14px;font:12.5px/1.6 Consolas,monospace;white-space:pre;color:#d9d7e0}}
+.code .hid{{color:#d9a441}}.code .ed{{background:#23301f;color:#bfe3a8;border-radius:3px;padding:0 2px}}
 </style></head><body>
 <div class="side"><div class="brand">Hermes Agent</div><div class="nav">
 <div>Chats</div><div>Agents</div><div>Connections</div><div>Hermes Market</div><div>Library</div><div>Routines</div><hr>
 <div>Kanban</div><div>Advanced Inbox 2</div><div>GitHub 5</div><div class="on">Drive</div></div></div>
 <div class="rail"><h2>Drives</h2>{rail}<div class="foot">Show all drives</div></div>
-<div class="main">
- <div class="sec" style="flex:1.1 1 0"><div class="sh"><div class="cr"><b>Google Drive</b> / Clients / 2026</div><span class="flt">Filter</span><span class="tg">.*</span><span class="tg">&#8635;</span></div>
+<div class="main"><div class="work"><div style="flex:1;display:flex;flex-direction:column;min-width:0">
+ <div class="sec" style="flex:1.1 1 0"><div class="sh"><div class="cr"><b>Google Drive</b> / Clients / 2026</div><span class="md w">write</span><span class="tl">+ File</span><span class="tl">+ Folder</span><span class="tl">Upload</span><span class="tl">Trash</span><span class="flt">Filter</span><span class="tg">.*</span><span class="tg">&#8635;</span></div>
   <div style="flex:1">{rows(TOP, "Lease final.pdf")}</div>
-  <div class="sel-bar"><span class="sp">/srv/google-drive/Clients/2026/Lease final.pdf</span><span class="b">Open on this computer</span><span class="b">Show in Explorer</span><span class="b o">Insert in chat</span><span class="b">Copy path</span></div></div>
+  <div class="sel-bar"><span class="sp">/srv/google-drive/Clients/2026/Lease final.pdf</span><span class="b">Open on this computer</span><span class="b o">Insert in chat</span><span class="b">Rename</span><span class="b">Delete</span></div></div>
  <div class="dv"><div></div></div>
- <div class="sec" style="flex:.9 1 0"><div class="sh"><div class="cr"><b>NAS</b></div><span class="flt">Filter</span><span class="tg">.*</span><span class="tg">&#8635;</span></div>
+ <div class="sec" style="flex:.9 1 0"><div class="sh"><div class="cr"><b>Garden</b></div><span class="md">vault · read</span><span class="flt">Filter or search</span><span class="tg">.*</span><span class="tg">&#8635;</span></div>
   <div>{rows(BOTTOM)}</div></div>
-</div></body></html>"""
+ <div class="dv"><div></div></div>
+ <div class="sec"><div class="sh"><div class="cr">&#9656; <b>Hermes config</b></div><span class="md w">config · write</span></div></div></div>
+ <div class="prev"><div class="ph"><strong>config.yaml</strong><span class="b o">Save</span><span class="b">Done</span><span class="b">Close</span></div>
+  <div class="bn">2 secret values are hidden as __hidden_N__. Leave a placeholder as it is to keep its value, or type a new value to replace it.</div>
+  <pre class="code">{CONFIG}</pre></div>
+</div></div></body></html>"""
 
 html = pathlib.Path(tempfile.mkdtemp(prefix="shot-")) / "page.html"
 html.write_text(HTML, encoding="utf-8")
