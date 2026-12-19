@@ -1,7 +1,7 @@
 name: advanced-drive
 label: Drive
 kind: standalone
-version: 0.2.2
+version: 0.2.3
 author: catduck
 homepage: https://github.com/catduckgnaf/hermes-drive-pane
 image: https://raw.githubusercontent.com/catduckgnaf/hermes-drive-pane/main/assets/catalog-banner.png
