@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.2
 
 - **Read and write** ([#7](https://github.com/catduckgnaf/hermes-drive-pane/issues/7)). Each drive gets `mode: read | write`; drives without one stay read-only, and the backend refuses every write to them. Write drives get new file and folder, rename, move, copy, upload (button or drop), in-place text editing and delete to a per-drive trash with restore (`trash_days`, default 30). Writes are atomic (temp file, fsync, rename), never overwrite a name, never pass through a symlink or into another filesystem, and a save is refused with a diff when the file changed since it was opened.
 - **Vault drives** (`type: vault`) replace Advanced Vault: Obsidian notes render with properties, wikilinks, embeds, backlinks, search and Open in Obsidian. The reader is ported from Advanced Vault and its tests run against it here.
