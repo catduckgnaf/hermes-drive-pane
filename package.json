@@ -1,7 +1,7 @@
 {
   "name": "advanced-drive-desktop-bundle",
   "private": true,
-  "version": "0.2.1",
+  "version": "0.1.0",
   "scripts": {
     "build": "node scripts/build-preview.mjs",
     "test:bundle": "node --test tests/preview-bundle.test.mjs tests/layout.test.mjs"
