@@ -2541,8 +2541,8 @@ function mergeDeep(target, ...sources) {
   if (isObject(target) && isObject(source)) {
     for (const key in source) {
       if (isObject(source[key])) {
-        const val = target[key] ?? (target[key] = {});
-        mergeDeep(val, source[key]);
+        const val2 = target[key] ?? (target[key] = {});
+        mergeDeep(val2, source[key]);
       } else {
         target[key] = source[key];
       }
@@ -2550,11 +2550,11 @@ function mergeDeep(target, ...sources) {
   }
   return mergeDeep(target, ...sources);
 }
-function asArray(val) {
-  return Array.isArray(val) ? val : [val];
+function asArray(val2) {
+  return Array.isArray(val2) ? val2 : [val2];
 }
-function clamp(val, min, max) {
-  return min > val ? min : max < val ? max : val;
+function clamp(val2, min, max) {
+  return min > val2 ? min : max < val2 ? max : val2;
 }
 var ns$1 = {
   wordml: "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
@@ -2567,11 +2567,11 @@ var LengthUsage = {
   Point: { mul: 1, unit: "pt" },
   Percent: { mul: 0.02, unit: "%" }
 };
-function convertLength(val, usage = LengthUsage.Dxa) {
-  if (val == null || /.+(p[xt]|[%])$/.test(val)) {
-    return val;
+function convertLength(val2, usage = LengthUsage.Dxa) {
+  if (val2 == null || /.+(p[xt]|[%])$/.test(val2)) {
+    return val2;
   }
-  var num = parseInt(val) * usage.mul;
+  var num = parseInt(val2) * usage.mul;
   if (usage.min && usage.max)
     num = clamp(num, usage.min, usage.max);
   return `${num.toFixed(2)}${usage.unit}`;
@@ -2662,16 +2662,16 @@ var XmlParser = class {
     return null;
   }
   intAttr(node, attrName, defaultValue = null) {
-    var val = this.attr(node, attrName);
-    return val ? parseInt(val) : defaultValue;
+    var val2 = this.attr(node, attrName);
+    return val2 ? parseInt(val2) : defaultValue;
   }
   hexAttr(node, attrName, defaultValue = null) {
-    var val = this.attr(node, attrName);
-    return val ? parseInt(val, 16) : defaultValue;
+    var val2 = this.attr(node, attrName);
+    return val2 ? parseInt(val2, 16) : defaultValue;
   }
   floatAttr(node, attrName, defaultValue = null) {
-    var val = this.attr(node, attrName);
-    return val ? parseFloat(val) : defaultValue;
+    var val2 = this.attr(node, attrName);
+    return val2 ? parseFloat(val2) : defaultValue;
   }
   boolAttr(node, attrName, defaultValue = null) {
     return convertBoolean(this.attr(node, attrName), defaultValue);
@@ -3773,8 +3773,8 @@ function parseStroke(el2) {
 function parseFill(el2) {
   return {};
 }
-function parsePoint(val) {
-  return val.split(",");
+function parsePoint(val2) {
+  return val2.split(",");
 }
 var WmlComment = class extends OpenXmlElementBase {
   constructor() {
@@ -4913,10 +4913,10 @@ var DocumentParser = class {
     return style;
   }
   parseUnderline(node, style) {
-    var val = globalXmlParser.attr(node, "val");
-    if (val == null)
+    var val2 = globalXmlParser.attr(node, "val");
+    if (val2 == null)
       return;
-    switch (val) {
+    switch (val2) {
       case "dash":
       case "dashDotDotHeavy":
       case "dashDotHeavy":
@@ -5069,8 +5069,8 @@ var xmlUtil = class {
 };
 var values = class _values {
   static themeValue(c3, attr) {
-    var val = globalXmlParser.attr(c3, attr);
-    return val ? `var(--docx-${val}-font)` : null;
+    var val2 = globalXmlParser.attr(c3, attr);
+    return val2 ? `var(--docx-${val2}-font)` : null;
   }
   static valueOfSize(c3, attr) {
     var type = LengthUsage.Dxa;
@@ -5160,7 +5160,7 @@ var values = class _values {
     return type == "fixed" ? "fixed" : "auto";
   }
   static classNameOfCnfStyle(c3) {
-    const val = globalXmlParser.attr(c3, "val");
+    const val2 = globalXmlParser.attr(c3, "val");
     const classes = [
       "first-row",
       "last-row",
@@ -5175,8 +5175,8 @@ var values = class _values {
       "se-cell",
       "sw-cell"
     ];
-    if (val)
-      return classes.filter((_3, i3) => val[i3] == "1").join(" ");
+    if (val2)
+      return classes.filter((_3, i3) => val2[i3] == "1").join(" ");
     const attrs = [
       "firstRow",
       "lastRow",
@@ -5242,19 +5242,19 @@ var values = class _values {
     return `calc(${a3} + ${b3})`;
   }
   static classNameOftblLook(c3) {
-    const val = globalXmlParser.hexAttr(c3, "val", 0);
+    const val2 = globalXmlParser.hexAttr(c3, "val", 0);
     let className = "";
-    if (globalXmlParser.boolAttr(c3, "firstRow") || val & 32)
+    if (globalXmlParser.boolAttr(c3, "firstRow") || val2 & 32)
       className += " first-row";
-    if (globalXmlParser.boolAttr(c3, "lastRow") || val & 64)
+    if (globalXmlParser.boolAttr(c3, "lastRow") || val2 & 64)
       className += " last-row";
-    if (globalXmlParser.boolAttr(c3, "firstColumn") || val & 128)
+    if (globalXmlParser.boolAttr(c3, "firstColumn") || val2 & 128)
       className += " first-col";
-    if (globalXmlParser.boolAttr(c3, "lastColumn") || val & 256)
+    if (globalXmlParser.boolAttr(c3, "lastColumn") || val2 & 256)
       className += " last-col";
-    if (globalXmlParser.boolAttr(c3, "noHBand") || val & 512)
+    if (globalXmlParser.boolAttr(c3, "noHBand") || val2 & 512)
       className += " no-hband";
-    if (globalXmlParser.boolAttr(c3, "noVBand") || val & 1024)
+    if (globalXmlParser.boolAttr(c3, "noVBand") || val2 & 1024)
       className += " no-vband";
     return className.trim();
   }
@@ -6462,69 +6462,50 @@ async function renderAsync(data, bodyContainer, styleContainer, userOptions) {
 
 // node_modules/xlsx/xlsx.mjs
 var XLSX = {};
-XLSX.version = "0.18.5";
+XLSX.version = "0.20.3";
 var current_codepage = 1200;
 var current_ansi = 1252;
+var $cptable;
 var VALID_ANSI = [874, 932, 936, 949, 950, 1250, 1251, 1252, 1253, 1254, 1255, 1256, 1257, 1258, 1e4];
 var CS2CP = {
-  /*::[*/
   0: 1252,
   /* ANSI */
-  /*::[*/
   1: 65001,
   /* DEFAULT */
-  /*::[*/
   2: 65001,
   /* SYMBOL */
-  /*::[*/
   77: 1e4,
   /* MAC */
-  /*::[*/
   128: 932,
   /* SHIFTJIS */
-  /*::[*/
   129: 949,
   /* HANGUL */
-  /*::[*/
   130: 1361,
   /* JOHAB */
-  /*::[*/
   134: 936,
   /* GB2312 */
-  /*::[*/
   136: 950,
   /* CHINESEBIG5 */
-  /*::[*/
   161: 1253,
   /* GREEK */
-  /*::[*/
   162: 1254,
   /* TURKISH */
-  /*::[*/
   163: 1258,
   /* VIETNAMESE */
-  /*::[*/
   177: 1255,
   /* HEBREW */
-  /*::[*/
   178: 1256,
   /* ARABIC */
-  /*::[*/
   186: 1257,
   /* BALTIC */
-  /*::[*/
   204: 1251,
   /* RUSSIAN */
-  /*::[*/
   222: 874,
   /* THAI */
-  /*::[*/
   238: 1250,
   /* EASTEUROPE */
-  /*::[*/
   255: 1252,
   /* OEM */
-  /*::[*/
   69: 6969
   /* MISC */
 };
@@ -6553,6 +6534,11 @@ function utf16leread(data) {
   for (var i3 = 0; i3 < data.length >> 1; ++i3) o3[i3] = String.fromCharCode(data.charCodeAt(2 * i3) + (data.charCodeAt(2 * i3 + 1) << 8));
   return o3.join("");
 }
+function utf16lereadu(data) {
+  var o3 = [];
+  for (var i3 = 0; i3 < data.length >> 1; ++i3) o3[i3] = String.fromCharCode(data[2 * i3] + (data[2 * i3 + 1] << 8));
+  return o3.join("");
+}
 function utf16beread(data) {
   var o3 = [];
   for (var i3 = 0; i3 < data.length >> 1; ++i3) o3[i3] = String.fromCharCode(data.charCodeAt(2 * i3 + 1) + (data.charCodeAt(2 * i3) << 8));
@@ -6571,7 +6557,6 @@ var _getchar = function _gc1(x3) {
 var _getansi = function _ga1(x3) {
   return String.fromCharCode(x3);
 };
-var $cptable;
 var DENSE = null;
 var DIF_XL = true;
 var Base64_map = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
@@ -6598,6 +6583,11 @@ function Base64_encode(input) {
 function Base64_decode(input) {
   var o3 = "";
   var c1 = 0, c22 = 0, c3 = 0, e1 = 0, e22 = 0, e3 = 0, e4 = 0;
+  if (input.slice(0, 5) == "data:") {
+    var i3 = input.slice(0, 1024).indexOf(";base64,");
+    if (i3 > -1)
+      input = input.slice(i3 + 8);
+  }
   input = input.replace(/[^\w\+\/\=]/g, "");
   for (var i3 = 0; i3 < input.length; ) {
     e1 = Base64_map.indexOf(input.charAt(i3++));
@@ -6634,6 +6624,13 @@ var Buffer_from = /* @__PURE__ */ (function() {
   }
   return function() {
   };
+})();
+var buf_utf16le = /* @__PURE__ */ (function() {
+  if (typeof Buffer === "undefined") return false;
+  var x3 = Buffer_from([65, 0]);
+  if (!x3) return false;
+  var o3 = x3.toString("utf16le");
+  return o3.length == 1;
 })();
 function new_raw_buf(len) {
   if (has_buf) return Buffer.alloc ? Buffer.alloc(len) : new Buffer(len);
@@ -6677,9 +6674,8 @@ var bconcat = has_buf ? function(bufs) {
     for (i3 = 0, maxlen = 0; i3 < bufs.length; maxlen += len, ++i3) {
       len = bufs[i3].length;
       if (bufs[i3] instanceof Uint8Array) o3.set(bufs[i3], maxlen);
-      else if (typeof bufs[i3] == "string") {
-        throw "wtf";
-      } else o3.set(new Uint8Array(bufs[i3]), maxlen);
+      else if (typeof bufs[i3] == "string") o3.set(new Uint8Array(s2a(bufs[i3])), maxlen);
+      else o3.set(new Uint8Array(bufs[i3]), maxlen);
     }
     return o3;
   }
@@ -6949,8 +6945,19 @@ function SSF_frac(x3, D3, mixed) {
   var q3 = Math.floor(sgn * P3 / Q3);
   return [q3, sgn * P3 - q3 * Q3, Q3];
 }
+function SSF_normalize_xl_unsafe(v3) {
+  var s3 = v3.toPrecision(16);
+  if (s3.indexOf("e") > -1) {
+    var m3 = s3.slice(0, s3.indexOf("e"));
+    m3 = m3.indexOf(".") > -1 ? m3.slice(0, m3.slice(0, 2) == "0." ? 17 : 16) : m3.slice(0, 15) + fill("0", m3.length - 15);
+    return m3 + s3.slice(s3.indexOf("e"));
+  }
+  var n3 = s3.indexOf(".") > -1 ? s3.slice(0, s3.slice(0, 2) == "0." ? 17 : 16) : s3.slice(0, 15) + fill("0", s3.length - 15);
+  return Number(n3);
+}
 function SSF_parse_date_code(v3, opts, b22) {
   if (v3 > 2958465 || v3 < 0) return null;
+  v3 = SSF_normalize_xl_unsafe(v3);
   var date = v3 | 0, time = Math.floor(86400 * (v3 - date)), dow = 0;
   var dout = [];
   var out = { D: date, T: time, u: 86400 * (v3 - date) - time, y: 0, m: 0, d: 0, H: 0, M: 0, S: 0, q: 0 };
@@ -6990,15 +6997,6 @@ function SSF_parse_date_code(v3, opts, b22) {
   out.q = dow;
   return out;
 }
-var SSFbasedate = /* @__PURE__ */ new Date(1899, 11, 31, 0, 0, 0);
-var SSFdnthresh = /* @__PURE__ */ SSFbasedate.getTime();
-var SSFbase1904 = /* @__PURE__ */ new Date(1900, 2, 1, 0, 0, 0);
-function datenum_local(v3, date1904) {
-  var epoch = /* @__PURE__ */ v3.getTime();
-  if (date1904) epoch -= 1461 * 24 * 60 * 60 * 1e3;
-  else if (v3 >= SSFbase1904) epoch += 24 * 60 * 60 * 1e3;
-  return (epoch - (SSFdnthresh + (/* @__PURE__ */ v3.getTimezoneOffset() - /* @__PURE__ */ SSFbasedate.getTimezoneOffset()) * 6e4)) / (24 * 60 * 60 * 1e3);
-}
 function SSF_strip_decimal(o3) {
   return o3.indexOf(".") == -1 ? o3 : o3.replace(/(?:\.0*|(\.\d*[1-9])0+)$/, "$1");
 }
@@ -7019,6 +7017,7 @@ function SSF_large_exp(v3) {
   return o3.length > (v3 < 0 ? 12 : 11) || o3 === "0" || o3 === "-0" ? v3.toPrecision(6) : o3;
 }
 function SSF_general_num(v3) {
+  if (!isFinite(v3)) return isNaN(v3) ? "#NUM!" : "#DIV/0!";
   var V3 = Math.floor(Math.log(Math.abs(v3)) * Math.LOG10E), o3;
   if (V3 >= -4 && V3 <= -1) o3 = v3.toPrecision(10 + V3);
   else if (Math.abs(V3) <= 9) o3 = SSF_small_exp(v3);
@@ -7038,7 +7037,7 @@ function SSF_general(v3, opts) {
       return "";
     case "object":
       if (v3 == null) return "";
-      if (v3 instanceof Date) return SSF_format(14, datenum_local(v3, opts && opts.date1904), opts);
+      if (v3 instanceof Date) return SSF_format(14, datenum(v3, opts && opts.date1904), opts);
   }
   throw new Error("unsupported value in General format: " + v3);
 }
@@ -7048,11 +7047,11 @@ function SSF_fix_hijri(date, o3) {
   if (date < 60) dow = (dow + 6) % 7;
   return dow;
 }
-function SSF_write_date(type, fmt, val, ss0) {
-  var o3 = "", ss2 = 0, tt3 = 0, y3 = val.y, out, outl = 0;
+function SSF_write_date(type, fmt, val2, ss0) {
+  var o3 = "", ss2 = 0, tt3 = 0, y3 = val2.y, out, outl = 0;
   switch (type) {
     case 98:
-      y3 = val.y + 543;
+      y3 = val2.y + 543;
     /* falls through */
     case 121:
       switch (fmt.length) {
@@ -7071,35 +7070,35 @@ function SSF_write_date(type, fmt, val, ss0) {
       switch (fmt.length) {
         case 1:
         case 2:
-          out = val.m;
+          out = val2.m;
           outl = fmt.length;
           break;
         case 3:
-          return months[val.m - 1][1];
+          return months[val2.m - 1][1];
         case 5:
-          return months[val.m - 1][0];
+          return months[val2.m - 1][0];
         default:
-          return months[val.m - 1][2];
+          return months[val2.m - 1][2];
       }
       break;
     case 100:
       switch (fmt.length) {
         case 1:
         case 2:
-          out = val.d;
+          out = val2.d;
           outl = fmt.length;
           break;
         case 3:
-          return days[val.q][0];
+          return days[val2.q][0];
         default:
-          return days[val.q][1];
+          return days[val2.q][1];
       }
       break;
     case 104:
       switch (fmt.length) {
         case 1:
         case 2:
-          out = 1 + (val.H + 11) % 12;
+          out = 1 + (val2.H + 11) % 12;
           outl = fmt.length;
           break;
         default:
@@ -7110,7 +7109,7 @@ function SSF_write_date(type, fmt, val, ss0) {
       switch (fmt.length) {
         case 1:
         case 2:
-          out = val.H;
+          out = val2.H;
           outl = fmt.length;
           break;
         default:
@@ -7121,7 +7120,7 @@ function SSF_write_date(type, fmt, val, ss0) {
       switch (fmt.length) {
         case 1:
         case 2:
-          out = val.M;
+          out = val2.M;
           outl = fmt.length;
           break;
         default:
@@ -7130,10 +7129,10 @@ function SSF_write_date(type, fmt, val, ss0) {
       break;
     case 115:
       if (fmt != "s" && fmt != "ss" && fmt != ".0" && fmt != ".00" && fmt != ".000") throw "bad second format: " + fmt;
-      if (val.u === 0 && (fmt == "s" || fmt == "ss")) return pad0(val.S, fmt.length);
+      if (val2.u === 0 && (fmt == "s" || fmt == "ss")) return pad0(val2.S, fmt.length);
       if (ss0 >= 2) tt3 = ss0 === 3 ? 1e3 : 100;
       else tt3 = ss0 === 1 ? 10 : 1;
-      ss2 = Math.round(tt3 * (val.S + val.u));
+      ss2 = Math.round(tt3 * (val2.S + val2.u));
       if (ss2 >= 60 * tt3) ss2 = 0;
       if (fmt === "s") return ss2 === 0 ? "0" : "" + ss2 / tt3;
       o3 = pad0(ss2, 2 + ss0);
@@ -7143,15 +7142,15 @@ function SSF_write_date(type, fmt, val, ss0) {
       switch (fmt) {
         case "[h]":
         case "[hh]":
-          out = val.D * 24 + val.H;
+          out = val2.D * 24 + val2.H;
           break;
         case "[m]":
         case "[mm]":
-          out = (val.D * 24 + val.H) * 60 + val.M;
+          out = (val2.D * 24 + val2.H) * 60 + val2.M;
           break;
         case "[s]":
         case "[ss]":
-          out = ((val.D * 24 + val.H) * 60 + val.M) * 60 + Math.round(val.S + val.u);
+          out = ((val2.D * 24 + val2.H) * 60 + val2.M) * 60 + (ss0 == 0 ? Math.round(val2.S + val2.u) : val2.S);
           break;
         default:
           throw "bad abstime format: " + fmt;
@@ -7174,28 +7173,28 @@ function commaify(s3) {
   return o3;
 }
 var pct1 = /%/g;
-function write_num_pct(type, fmt, val) {
+function write_num_pct(type, fmt, val2) {
   var sfmt = fmt.replace(pct1, ""), mul = fmt.length - sfmt.length;
-  return write_num(type, sfmt, val * Math.pow(10, 2 * mul)) + fill("%", mul);
+  return write_num(type, sfmt, val2 * Math.pow(10, 2 * mul)) + fill("%", mul);
 }
-function write_num_cm(type, fmt, val) {
+function write_num_cm(type, fmt, val2) {
   var idx = fmt.length - 1;
   while (fmt.charCodeAt(idx - 1) === 44) --idx;
-  return write_num(type, fmt.substr(0, idx), val / Math.pow(10, 3 * (fmt.length - idx)));
+  return write_num(type, fmt.substr(0, idx), val2 / Math.pow(10, 3 * (fmt.length - idx)));
 }
-function write_num_exp(fmt, val) {
+function write_num_exp(fmt, val2) {
   var o3;
   var idx = fmt.indexOf("E") - fmt.indexOf(".") - 1;
   if (fmt.match(/^#+0.0E\+0$/)) {
-    if (val == 0) return "0.0E+0";
-    else if (val < 0) return "-" + write_num_exp(fmt, -val);
+    if (val2 == 0) return "0.0E+0";
+    else if (val2 < 0) return "-" + write_num_exp(fmt, -val2);
     var period = fmt.indexOf(".");
     if (period === -1) period = fmt.indexOf("E");
-    var ee2 = Math.floor(Math.log(val) * Math.LOG10E) % period;
+    var ee2 = Math.floor(Math.log(val2) * Math.LOG10E) % period;
     if (ee2 < 0) ee2 += period;
-    o3 = (val / Math.pow(10, ee2)).toPrecision(idx + 1 + (period + ee2) % period);
+    o3 = (val2 / Math.pow(10, ee2)).toPrecision(idx + 1 + (period + ee2) % period);
     if (o3.indexOf("e") === -1) {
-      var fakee = Math.floor(Math.log(val) * Math.LOG10E);
+      var fakee = Math.floor(Math.log(val2) * Math.LOG10E);
       if (o3.indexOf(".") === -1) o3 = o3.charAt(0) + "." + o3.substr(1) + "E+" + (fakee - o3.length + ee2);
       else o3 += "E+" + (fakee - ee2);
       while (o3.substr(0, 2) === "0.") {
@@ -7207,7 +7206,7 @@ function write_num_exp(fmt, val) {
     o3 = o3.replace(/^([+-]?)(\d*)\.(\d*)[Ee]/, function($$, $1, $22, $32) {
       return $1 + $22 + $32.substr(0, (period + ee2) % period) + "." + $32.substr(ee2) + "E";
     });
-  } else o3 = val.toExponential(idx);
+  } else o3 = val2.toExponential(idx);
   if (fmt.match(/E\+00$/) && o3.match(/e[+-]\d$/)) o3 = o3.substr(0, o3.length - 1) + "0" + o3.charAt(o3.length - 1);
   if (fmt.match(/E\-/) && o3.match(/e\+/)) o3 = o3.replace(/e\+/, "e");
   return o3.replace("e", "E");
@@ -7222,7 +7221,7 @@ function write_num_f2(r3, aval, sign) {
   return sign + (aval === 0 ? "" : "" + aval) + fill(" ", r3[1].length + 2 + r3[4].length);
 }
 var dec1 = /^#*0*\.([0#]+)/;
-var closeparen = /\).*[0#]/;
+var closeparen = /\)[^)]*[0#]/;
 var phone = /\(###\) ###\\?-####/;
 function hashq(str) {
   var o3 = "", cc2;
@@ -7240,47 +7239,47 @@ function hashq(str) {
   }
   return o3;
 }
-function rnd(val, d3) {
+function rnd(val2, d3) {
   var dd = Math.pow(10, d3);
-  return "" + Math.round(val * dd) / dd;
+  return "" + Math.round(val2 * dd) / dd;
 }
-function dec(val, d3) {
-  var _frac = val - Math.floor(val), dd = Math.pow(10, d3);
+function dec(val2, d3) {
+  var _frac = val2 - Math.floor(val2), dd = Math.pow(10, d3);
   if (d3 < ("" + Math.round(_frac * dd)).length) return 0;
   return Math.round(_frac * dd);
 }
-function carry(val, d3) {
-  if (d3 < ("" + Math.round((val - Math.floor(val)) * Math.pow(10, d3))).length) {
+function carry(val2, d3) {
+  if (d3 < ("" + Math.round((val2 - Math.floor(val2)) * Math.pow(10, d3))).length) {
     return 1;
   }
   return 0;
 }
-function flr(val) {
-  if (val < 2147483647 && val > -2147483648) return "" + (val >= 0 ? val | 0 : val - 1 | 0);
-  return "" + Math.floor(val);
+function flr(val2) {
+  if (val2 < 2147483647 && val2 > -2147483648) return "" + (val2 >= 0 ? val2 | 0 : val2 - 1 | 0);
+  return "" + Math.floor(val2);
 }
-function write_num_flt(type, fmt, val) {
+function write_num_flt(type, fmt, val2) {
   if (type.charCodeAt(0) === 40 && !fmt.match(closeparen)) {
     var ffmt = fmt.replace(/\( */, "").replace(/ \)/, "").replace(/\)/, "");
-    if (val >= 0) return write_num_flt("n", ffmt, val);
-    return "(" + write_num_flt("n", ffmt, -val) + ")";
+    if (val2 >= 0) return write_num_flt("n", ffmt, val2);
+    return "(" + write_num_flt("n", ffmt, -val2) + ")";
   }
-  if (fmt.charCodeAt(fmt.length - 1) === 44) return write_num_cm(type, fmt, val);
-  if (fmt.indexOf("%") !== -1) return write_num_pct(type, fmt, val);
-  if (fmt.indexOf("E") !== -1) return write_num_exp(fmt, val);
-  if (fmt.charCodeAt(0) === 36) return "$" + write_num_flt(type, fmt.substr(fmt.charAt(1) == " " ? 2 : 1), val);
+  if (fmt.charCodeAt(fmt.length - 1) === 44) return write_num_cm(type, fmt, val2);
+  if (fmt.indexOf("%") !== -1) return write_num_pct(type, fmt, val2);
+  if (fmt.indexOf("E") !== -1) return write_num_exp(fmt, val2);
+  if (fmt.charCodeAt(0) === 36) return "$" + write_num_flt(type, fmt.substr(fmt.charAt(1) == " " ? 2 : 1), val2);
   var o3;
-  var r3, ri2, ff2, aval = Math.abs(val), sign = val < 0 ? "-" : "";
+  var r3, ri2, ff2, aval = Math.abs(val2), sign = val2 < 0 ? "-" : "";
   if (fmt.match(/^00+$/)) return sign + pad0r(aval, fmt.length);
   if (fmt.match(/^[#?]+$/)) {
-    o3 = pad0r(val, 0);
+    o3 = pad0r(val2, 0);
     if (o3 === "0") o3 = "";
     return o3.length > fmt.length ? o3 : hashq(fmt.substr(0, fmt.length - o3.length)) + o3;
   }
   if (r3 = fmt.match(frac1)) return write_num_f1(r3, aval, sign);
   if (fmt.match(/^#+0+$/)) return sign + pad0r(aval, fmt.length - fmt.indexOf("0"));
   if (r3 = fmt.match(dec1)) {
-    o3 = rnd(val, r3[1].length).replace(/^([^\.]+)$/, "$1." + hashq(r3[1])).replace(/\.$/, "." + hashq(r3[1])).replace(/\.(\d*)$/, function($$, $1) {
+    o3 = rnd(val2, r3[1].length).replace(/^([^\.]+)$/, "$1." + hashq(r3[1])).replace(/\.$/, "." + hashq(r3[1])).replace(/\.(\d*)$/, function($$, $1) {
       return "." + $1 + fill("0", hashq(
         /*::(*/
         r3[1]
@@ -7294,18 +7293,18 @@ function write_num_flt(type, fmt, val) {
   }
   if (r3 = fmt.match(/^#{1,3},##0(\.?)$/)) return sign + commaify(pad0r(aval, 0));
   if (r3 = fmt.match(/^#,##0\.([#0]*0)$/)) {
-    return val < 0 ? "-" + write_num_flt(type, fmt, -val) : commaify("" + (Math.floor(val) + carry(val, r3[1].length))) + "." + pad0(dec(val, r3[1].length), r3[1].length);
+    return val2 < 0 ? "-" + write_num_flt(type, fmt, -val2) : commaify("" + (Math.floor(val2) + carry(val2, r3[1].length))) + "." + pad0(dec(val2, r3[1].length), r3[1].length);
   }
-  if (r3 = fmt.match(/^#,#*,#0/)) return write_num_flt(type, fmt.replace(/^#,#*,/, ""), val);
+  if (r3 = fmt.match(/^#,#*,#0/)) return write_num_flt(type, fmt.replace(/^#,#*,/, ""), val2);
   if (r3 = fmt.match(/^([0#]+)(\\?-([0#]+))+$/)) {
-    o3 = _strrev(write_num_flt(type, fmt.replace(/[\\-]/g, ""), val));
+    o3 = _strrev(write_num_flt(type, fmt.replace(/[\\-]/g, ""), val2));
     ri2 = 0;
     return _strrev(_strrev(fmt.replace(/\\/g, "")).replace(/[0#]/g, function(x4) {
       return ri2 < o3.length ? o3.charAt(ri2++) : x4 === "0" ? "0" : "";
     }));
   }
   if (fmt.match(phone)) {
-    o3 = write_num_flt(type, "##########", val);
+    o3 = write_num_flt(type, "##########", val2);
     return "(" + o3.substr(0, 3) + ") " + o3.substr(3, 3) + "-" + o3.substr(6);
   }
   var oa2 = "";
@@ -7338,60 +7337,60 @@ function write_num_flt(type, fmt, val) {
     return sign + (ff2[0] || (ff2[1] ? "" : "0")) + " " + (ff2[1] ? pad_(ff2[1], ri2) + r3[2] + "/" + r3[3] + rpad_(ff2[2], ri2) : fill(" ", 2 * ri2 + 1 + r3[2].length + r3[3].length));
   }
   if (r3 = fmt.match(/^[#0?]+$/)) {
-    o3 = pad0r(val, 0);
+    o3 = pad0r(val2, 0);
     if (fmt.length <= o3.length) return o3;
     return hashq(fmt.substr(0, fmt.length - o3.length)) + o3;
   }
   if (r3 = fmt.match(/^([#0?]+)\.([#0]+)$/)) {
-    o3 = "" + val.toFixed(Math.min(r3[2].length, 10)).replace(/([^0])0+$/, "$1");
+    o3 = "" + val2.toFixed(Math.min(r3[2].length, 10)).replace(/([^0])0+$/, "$1");
     ri2 = o3.indexOf(".");
     var lres = fmt.indexOf(".") - ri2, rres = fmt.length - o3.length - lres;
     return hashq(fmt.substr(0, lres) + o3 + fmt.substr(fmt.length - rres));
   }
   if (r3 = fmt.match(/^00,000\.([#0]*0)$/)) {
-    ri2 = dec(val, r3[1].length);
-    return val < 0 ? "-" + write_num_flt(type, fmt, -val) : commaify(flr(val)).replace(/^\d,\d{3}$/, "0$&").replace(/^\d*$/, function($$) {
+    ri2 = dec(val2, r3[1].length);
+    return val2 < 0 ? "-" + write_num_flt(type, fmt, -val2) : commaify(flr(val2)).replace(/^\d,\d{3}$/, "0$&").replace(/^\d*$/, function($$) {
       return "00," + ($$.length < 3 ? pad0(0, 3 - $$.length) : "") + $$;
     }) + "." + pad0(ri2, r3[1].length);
   }
   switch (fmt) {
     case "###,##0.00":
-      return write_num_flt(type, "#,##0.00", val);
+      return write_num_flt(type, "#,##0.00", val2);
     case "###,###":
     case "##,###":
     case "#,###":
       var x3 = commaify(pad0r(aval, 0));
       return x3 !== "0" ? sign + x3 : "";
     case "###,###.00":
-      return write_num_flt(type, "###,##0.00", val).replace(/^0\./, ".");
+      return write_num_flt(type, "###,##0.00", val2).replace(/^0\./, ".");
     case "#,###.00":
-      return write_num_flt(type, "#,##0.00", val).replace(/^0\./, ".");
+      return write_num_flt(type, "#,##0.00", val2).replace(/^0\./, ".");
     default:
   }
   throw new Error("unsupported format |" + fmt + "|");
 }
-function write_num_cm2(type, fmt, val) {
+function write_num_cm2(type, fmt, val2) {
   var idx = fmt.length - 1;
   while (fmt.charCodeAt(idx - 1) === 44) --idx;
-  return write_num(type, fmt.substr(0, idx), val / Math.pow(10, 3 * (fmt.length - idx)));
+  return write_num(type, fmt.substr(0, idx), val2 / Math.pow(10, 3 * (fmt.length - idx)));
 }
-function write_num_pct2(type, fmt, val) {
+function write_num_pct2(type, fmt, val2) {
   var sfmt = fmt.replace(pct1, ""), mul = fmt.length - sfmt.length;
-  return write_num(type, sfmt, val * Math.pow(10, 2 * mul)) + fill("%", mul);
+  return write_num(type, sfmt, val2 * Math.pow(10, 2 * mul)) + fill("%", mul);
 }
-function write_num_exp2(fmt, val) {
+function write_num_exp2(fmt, val2) {
   var o3;
   var idx = fmt.indexOf("E") - fmt.indexOf(".") - 1;
   if (fmt.match(/^#+0.0E\+0$/)) {
-    if (val == 0) return "0.0E+0";
-    else if (val < 0) return "-" + write_num_exp2(fmt, -val);
+    if (val2 == 0) return "0.0E+0";
+    else if (val2 < 0) return "-" + write_num_exp2(fmt, -val2);
     var period = fmt.indexOf(".");
     if (period === -1) period = fmt.indexOf("E");
-    var ee2 = Math.floor(Math.log(val) * Math.LOG10E) % period;
+    var ee2 = Math.floor(Math.log(val2) * Math.LOG10E) % period;
     if (ee2 < 0) ee2 += period;
-    o3 = (val / Math.pow(10, ee2)).toPrecision(idx + 1 + (period + ee2) % period);
+    o3 = (val2 / Math.pow(10, ee2)).toPrecision(idx + 1 + (period + ee2) % period);
     if (!o3.match(/[Ee]/)) {
-      var fakee = Math.floor(Math.log(val) * Math.LOG10E);
+      var fakee = Math.floor(Math.log(val2) * Math.LOG10E);
       if (o3.indexOf(".") === -1) o3 = o3.charAt(0) + "." + o3.substr(1) + "E+" + (fakee - o3.length + ee2);
       else o3 += "E+" + (fakee - ee2);
       o3 = o3.replace(/\+-/, "-");
@@ -7399,33 +7398,33 @@ function write_num_exp2(fmt, val) {
     o3 = o3.replace(/^([+-]?)(\d*)\.(\d*)[Ee]/, function($$, $1, $22, $32) {
       return $1 + $22 + $32.substr(0, (period + ee2) % period) + "." + $32.substr(ee2) + "E";
     });
-  } else o3 = val.toExponential(idx);
+  } else o3 = val2.toExponential(idx);
   if (fmt.match(/E\+00$/) && o3.match(/e[+-]\d$/)) o3 = o3.substr(0, o3.length - 1) + "0" + o3.charAt(o3.length - 1);
   if (fmt.match(/E\-/) && o3.match(/e\+/)) o3 = o3.replace(/e\+/, "e");
   return o3.replace("e", "E");
 }
-function write_num_int(type, fmt, val) {
+function write_num_int(type, fmt, val2) {
   if (type.charCodeAt(0) === 40 && !fmt.match(closeparen)) {
     var ffmt = fmt.replace(/\( */, "").replace(/ \)/, "").replace(/\)/, "");
-    if (val >= 0) return write_num_int("n", ffmt, val);
-    return "(" + write_num_int("n", ffmt, -val) + ")";
+    if (val2 >= 0) return write_num_int("n", ffmt, val2);
+    return "(" + write_num_int("n", ffmt, -val2) + ")";
   }
-  if (fmt.charCodeAt(fmt.length - 1) === 44) return write_num_cm2(type, fmt, val);
-  if (fmt.indexOf("%") !== -1) return write_num_pct2(type, fmt, val);
-  if (fmt.indexOf("E") !== -1) return write_num_exp2(fmt, val);
-  if (fmt.charCodeAt(0) === 36) return "$" + write_num_int(type, fmt.substr(fmt.charAt(1) == " " ? 2 : 1), val);
+  if (fmt.charCodeAt(fmt.length - 1) === 44) return write_num_cm2(type, fmt, val2);
+  if (fmt.indexOf("%") !== -1) return write_num_pct2(type, fmt, val2);
+  if (fmt.indexOf("E") !== -1) return write_num_exp2(fmt, val2);
+  if (fmt.charCodeAt(0) === 36) return "$" + write_num_int(type, fmt.substr(fmt.charAt(1) == " " ? 2 : 1), val2);
   var o3;
-  var r3, ri2, ff2, aval = Math.abs(val), sign = val < 0 ? "-" : "";
+  var r3, ri2, ff2, aval = Math.abs(val2), sign = val2 < 0 ? "-" : "";
   if (fmt.match(/^00+$/)) return sign + pad0(aval, fmt.length);
   if (fmt.match(/^[#?]+$/)) {
-    o3 = "" + val;
-    if (val === 0) o3 = "";
+    o3 = "" + val2;
+    if (val2 === 0) o3 = "";
     return o3.length > fmt.length ? o3 : hashq(fmt.substr(0, fmt.length - o3.length)) + o3;
   }
   if (r3 = fmt.match(frac1)) return write_num_f2(r3, aval, sign);
   if (fmt.match(/^#+0+$/)) return sign + pad0(aval, fmt.length - fmt.indexOf("0"));
   if (r3 = fmt.match(dec1)) {
-    o3 = ("" + val).replace(/^([^\.]+)$/, "$1." + hashq(r3[1])).replace(/\.$/, "." + hashq(r3[1]));
+    o3 = ("" + val2).replace(/^([^\.]+)$/, "$1." + hashq(r3[1])).replace(/\.$/, "." + hashq(r3[1]));
     o3 = o3.replace(/\.(\d*)$/, function($$, $1) {
       return "." + $1 + fill("0", hashq(r3[1]).length - $1.length);
     });
@@ -7437,18 +7436,18 @@ function write_num_int(type, fmt, val) {
   }
   if (r3 = fmt.match(/^#{1,3},##0(\.?)$/)) return sign + commaify("" + aval);
   if (r3 = fmt.match(/^#,##0\.([#0]*0)$/)) {
-    return val < 0 ? "-" + write_num_int(type, fmt, -val) : commaify("" + val) + "." + fill("0", r3[1].length);
+    return val2 < 0 ? "-" + write_num_int(type, fmt, -val2) : commaify("" + val2) + "." + fill("0", r3[1].length);
   }
-  if (r3 = fmt.match(/^#,#*,#0/)) return write_num_int(type, fmt.replace(/^#,#*,/, ""), val);
+  if (r3 = fmt.match(/^#,#*,#0/)) return write_num_int(type, fmt.replace(/^#,#*,/, ""), val2);
   if (r3 = fmt.match(/^([0#]+)(\\?-([0#]+))+$/)) {
-    o3 = _strrev(write_num_int(type, fmt.replace(/[\\-]/g, ""), val));
+    o3 = _strrev(write_num_int(type, fmt.replace(/[\\-]/g, ""), val2));
     ri2 = 0;
     return _strrev(_strrev(fmt.replace(/\\/g, "")).replace(/[0#]/g, function(x4) {
       return ri2 < o3.length ? o3.charAt(ri2++) : x4 === "0" ? "0" : "";
     }));
   }
   if (fmt.match(phone)) {
-    o3 = write_num_int(type, "##########", val);
+    o3 = write_num_int(type, "##########", val2);
     return "(" + o3.substr(0, 3) + ") " + o3.substr(3, 3) + "-" + o3.substr(6);
   }
   var oa2 = "";
@@ -7481,18 +7480,18 @@ function write_num_int(type, fmt, val) {
     return sign + (ff2[0] || (ff2[1] ? "" : "0")) + " " + (ff2[1] ? pad_(ff2[1], ri2) + r3[2] + "/" + r3[3] + rpad_(ff2[2], ri2) : fill(" ", 2 * ri2 + 1 + r3[2].length + r3[3].length));
   }
   if (r3 = fmt.match(/^[#0?]+$/)) {
-    o3 = "" + val;
+    o3 = "" + val2;
     if (fmt.length <= o3.length) return o3;
     return hashq(fmt.substr(0, fmt.length - o3.length)) + o3;
   }
   if (r3 = fmt.match(/^([#0]+)\.([#0]+)$/)) {
-    o3 = "" + val.toFixed(Math.min(r3[2].length, 10)).replace(/([^0])0+$/, "$1");
+    o3 = "" + val2.toFixed(Math.min(r3[2].length, 10)).replace(/([^0])0+$/, "$1");
     ri2 = o3.indexOf(".");
     var lres = fmt.indexOf(".") - ri2, rres = fmt.length - o3.length - lres;
     return hashq(fmt.substr(0, lres) + o3 + fmt.substr(fmt.length - rres));
   }
   if (r3 = fmt.match(/^00,000\.([#0]*0)$/)) {
-    return val < 0 ? "-" + write_num_int(type, fmt, -val) : commaify("" + val).replace(/^\d,\d{3}$/, "0$&").replace(/^\d*$/, function($$) {
+    return val2 < 0 ? "-" + write_num_int(type, fmt, -val2) : commaify("" + val2).replace(/^\d,\d{3}$/, "0$&").replace(/^\d*$/, function($$) {
       return "00," + ($$.length < 3 ? pad0(0, 3 - $$.length) : "") + $$;
     }) + "." + pad0(0, r3[1].length);
   }
@@ -7503,12 +7502,12 @@ function write_num_int(type, fmt, val) {
       var x3 = commaify("" + aval);
       return x3 !== "0" ? sign + x3 : "";
     default:
-      if (fmt.match(/\.[0#?]*$/)) return write_num_int(type, fmt.slice(0, fmt.lastIndexOf(".")), val) + hashq(fmt.slice(fmt.lastIndexOf(".")));
+      if (fmt.match(/\.[0#?]*$/)) return write_num_int(type, fmt.slice(0, fmt.lastIndexOf(".")), val2) + hashq(fmt.slice(fmt.lastIndexOf(".")));
   }
   throw new Error("unsupported format |" + fmt + "|");
 }
-function write_num(type, fmt, val) {
-  return (val | 0) === val ? write_num_int(type, fmt, val) : write_num_flt(type, fmt, val);
+function write_num(type, fmt, val2) {
+  return (val2 | 0) === val2 ? write_num_int(type, fmt, val2) : write_num_flt(type, fmt, val2);
 }
 function SSF_split_fmt(fmt) {
   var out = [];
@@ -7707,7 +7706,7 @@ function eval_fmt(fmt, v3, opts, flen) {
         var q3 = { t: c3, v: c3 };
         if (dt3 == null) dt3 = SSF_parse_date_code(v3, opts);
         if (fmt.substr(i3, 3).toUpperCase() === "A/P") {
-          if (dt3 != null) q3.v = dt3.H >= 12 ? "P" : "A";
+          if (dt3 != null) q3.v = dt3.H >= 12 ? fmt.charAt(i3 + 2) : c3;
           q3.t = "T";
           hr2 = "h";
           i3 += 3;
@@ -7814,14 +7813,20 @@ function eval_fmt(fmt, v3, opts, flen) {
         if (bt3 < 1) bt3 = 1;
         break;
       case "s":
-        if (ssm = out[i3].v.match(/\.0+$/)) ss0 = Math.max(ss0, ssm[0].length - 1);
+        if (ssm = out[i3].v.match(/\.0+$/)) {
+          ss0 = Math.max(ss0, ssm[0].length - 1);
+          bt3 = 4;
+        }
         if (bt3 < 3) bt3 = 3;
       /* falls through */
       case "d":
       case "y":
-      case "M":
       case "e":
         lst = out[i3].t;
+        break;
+      case "M":
+        lst = out[i3].t;
+        if (bt3 < 2) bt3 = 2;
         break;
       case "m":
         if (lst === "s") {
@@ -7837,10 +7842,13 @@ function eval_fmt(fmt, v3, opts, flen) {
         if (bt3 < 3 && out[i3].v.match(/[Ss]/)) bt3 = 3;
     }
   }
+  var _dt;
   switch (bt3) {
     case 0:
       break;
     case 1:
+    case 2:
+    case 3:
       if (dt3.u >= 0.5) {
         dt3.u = 0;
         ++dt3.S;
@@ -7853,15 +7861,50 @@ function eval_fmt(fmt, v3, opts, flen) {
         dt3.M = 0;
         ++dt3.H;
       }
+      if (dt3.H >= 24) {
+        dt3.H = 0;
+        ++dt3.D;
+        _dt = SSF_parse_date_code(dt3.D);
+        _dt.u = dt3.u;
+        _dt.S = dt3.S;
+        _dt.M = dt3.M;
+        _dt.H = dt3.H;
+        dt3 = _dt;
+      }
       break;
-    case 2:
-      if (dt3.u >= 0.5) {
+    case 4:
+      switch (ss0) {
+        case 1:
+          dt3.u = Math.round(dt3.u * 10) / 10;
+          break;
+        case 2:
+          dt3.u = Math.round(dt3.u * 100) / 100;
+          break;
+        case 3:
+          dt3.u = Math.round(dt3.u * 1e3) / 1e3;
+          break;
+      }
+      if (dt3.u >= 1) {
         dt3.u = 0;
         ++dt3.S;
       }
       if (dt3.S >= 60) {
         dt3.S = 0;
         ++dt3.M;
+      }
+      if (dt3.M >= 60) {
+        dt3.M = 0;
+        ++dt3.H;
+      }
+      if (dt3.H >= 24) {
+        dt3.H = 0;
+        ++dt3.D;
+        _dt = SSF_parse_date_code(dt3.D);
+        _dt.u = dt3.u;
+        _dt.S = dt3.S;
+        _dt.M = dt3.M;
+        _dt.H = dt3.H;
+        dt3 = _dt;
       }
       break;
   }
@@ -8011,6 +8054,7 @@ function choose_fmt(f3, v3) {
   if (l3 < 4 && lat > -1) --l3;
   if (fmt.length > 4) throw new Error("cannot find right format for |" + fmt.join("|") + "|");
   if (typeof v3 !== "number") return [4, fmt.length === 4 || lat > -1 ? fmt[fmt.length - 1] : "@"];
+  if (typeof v3 === "number" && !isFinite(v3)) v3 = 0;
   switch (fmt.length) {
     case 1:
       fmt = lat > -1 ? ["General", "General", "General", fmt[0]] : [fmt[0], fmt[0], fmt[0], "@"];
@@ -8049,12 +8093,14 @@ function SSF_format(fmt, v3, o3) {
       break;
   }
   if (SSF_isgeneral(sfmt, 0)) return SSF_general(v3, o3);
-  if (v3 instanceof Date) v3 = datenum_local(v3, o3.date1904);
+  if (v3 instanceof Date) v3 = datenum(v3, o3.date1904);
   var f3 = choose_fmt(sfmt, v3);
   if (SSF_isgeneral(f3[1])) return SSF_general(v3, o3);
   if (v3 === true) v3 = "TRUE";
   else if (v3 === false) v3 = "FALSE";
   else if (v3 === "" || v3 == null) return "";
+  else if (isNaN(v3) && f3[1].indexOf("0") > -1) return "#NUM!";
+  else if (!isFinite(v3) && f3[1].indexOf("0") > -1) return "#DIV/0!";
   return eval_fmt(f3[1], v3, o3, f3[0]);
 }
 function SSF_load(fmt, idx) {
@@ -8138,6 +8184,7 @@ var dateNFregex = /[dD]+|[mM]+|[yYeE]+|[Hh]+|[Ss]+/g;
 function dateNF_regex(dateNF) {
   var fmt = typeof dateNF == "number" ? table_fmt[dateNF] : dateNF;
   fmt = fmt.replace(dateNFregex, "(\\d+)");
+  dateNFregex.lastIndex = 0;
   return new RegExp("^" + fmt + "$");
 }
 function dateNF_fix(str, dateNF, match) {
@@ -8163,6 +8210,7 @@ function dateNF_fix(str, dateNF, match) {
         break;
     }
   });
+  dateNFregex.lastIndex = 0;
   if (S3 >= 0 && M3 == -1 && m3 >= 0) {
     M3 = m3;
     m3 = -1;
@@ -8174,6 +8222,13 @@ function dateNF_fix(str, dateNF, match) {
   if (H3 == -1 && M3 == -1 && S3 == -1) return datestr;
   if (Y3 == -1 && m3 == -1 && d3 == -1) return timestr;
   return datestr + "T" + timestr;
+}
+var bad_formats = {
+  "d.m": "d\\.m"
+  // Issue #2571 Google Sheets writes invalid format 'd.m', correct format is 'd"."m' or 'd\\.m'
+};
+function SSF__load(fmt, idx) {
+  return SSF_load(bad_formats[fmt] || fmt, idx);
 }
 var CRC32 = /* @__PURE__ */ (function() {
   var CRC322 = {};
@@ -8203,7 +8258,7 @@ var CRC32 = /* @__PURE__ */ (function() {
       for (c3 = 256 + n3; c3 < 4096; c3 += 256) v3 = table[c3] = v3 >>> 8 ^ T10[v3 & 255];
     }
     var out = [];
-    for (n3 = 1; n3 != 16; ++n3) out[n3 - 1] = typeof Int32Array !== "undefined" ? table.subarray(n3 * 256, n3 * 256 + 256) : table.slice(n3 * 256, n3 * 256 + 256);
+    for (n3 = 1; n3 != 16; ++n3) out[n3 - 1] = typeof Int32Array !== "undefined" && typeof table.subarray == "function" ? table.subarray(n3 * 256, n3 * 256 + 256) : table.slice(n3 * 256, n3 * 256 + 256);
     return out;
   }
   var TT = slice_by_16_tables(T0);
@@ -8253,8 +8308,11 @@ var CRC32 = /* @__PURE__ */ (function() {
   return CRC322;
 })();
 var CFB = /* @__PURE__ */ (function _CFB() {
-  var exports = {};
-  exports.version = "1.2.1";
+  var exports = (
+    /*::(*/
+    {}
+  );
+  exports.version = "1.2.2";
   function namecmp(l3, r3) {
     var L3 = l3.split("/"), R3 = r3.split("/");
     for (var i4 = 0, c3 = 0, Z3 = Math.min(L3.length, R3.length); i4 < Z3; ++i4) {
@@ -8287,23 +8345,23 @@ var CFB = /* @__PURE__ */ (function _CFB() {
   function parse_dos_date(buf) {
     var hms = buf.read_shift(2) & 65535;
     var ymd = buf.read_shift(2) & 65535;
-    var val = /* @__PURE__ */ new Date();
+    var val2 = /* @__PURE__ */ new Date();
     var d3 = ymd & 31;
     ymd >>>= 5;
     var m3 = ymd & 15;
     ymd >>>= 4;
-    val.setMilliseconds(0);
-    val.setFullYear(ymd + 1980);
-    val.setMonth(m3 - 1);
-    val.setDate(d3);
+    val2.setMilliseconds(0);
+    val2.setFullYear(ymd + 1980);
+    val2.setMonth(m3 - 1);
+    val2.setDate(d3);
     var S3 = hms & 31;
     hms >>>= 5;
     var M3 = hms & 63;
     hms >>>= 6;
-    val.setHours(hms);
-    val.setMinutes(M3);
-    val.setSeconds(S3 << 1);
-    return val;
+    val2.setHours(hms);
+    val2.setMinutes(M3);
+    val2.setSeconds(S3 << 1);
+    return val2;
   }
   function parse_extra_field(blob) {
     prep_blob(blob, 0);
@@ -8329,6 +8387,16 @@ var CFB = /* @__PURE__ */ (function _CFB() {
             if (p2.mtime) p2.mt = new Date(p2.mtime * 1e3);
           }
           break;
+        /* ZIP64 Extended Information Field */
+        case 1:
+          {
+            var sz1 = blob.read_shift(4), sz2 = blob.read_shift(4);
+            p2.usz = sz2 * Math.pow(2, 32) + sz1;
+            sz1 = blob.read_shift(4);
+            sz2 = blob.read_shift(4);
+            p2.csz = sz2 * Math.pow(2, 32) + sz1;
+          }
+          break;
       }
       blob.l = tgt;
       o3[type] = p2;
@@ -8337,7 +8405,7 @@ var CFB = /* @__PURE__ */ (function _CFB() {
   }
   var fs2;
   function get_fs() {
-    return fs2 || (fs2 = {});
+    return fs2 || (fs2 = _fs);
   }
   function parse(file, options) {
     if (file[0] == 80 && file[1] == 75) return parse_zip2(file, options);
@@ -8400,7 +8468,7 @@ var CFB = /* @__PURE__ */ (function _CFB() {
     var sectors = sectorify(file, ssz);
     sleuth_fat(difat_start, difat_sec_cnt, sectors, ssz, fat_addrs);
     var sector_list = make_sector_list(sectors, dir_start, fat_addrs, ssz);
-    sector_list[dir_start].name = "!Directory";
+    if (dir_start < sector_list.length) sector_list[dir_start].name = "!Directory";
     if (nmfs > 0 && minifat_start !== ENDOFCHAIN) sector_list[minifat_start].name = "!MiniFAT";
     sector_list[fat_addrs[0]].name = "!FAT";
     sector_list.fat_addrs = fat_addrs;
@@ -8513,7 +8581,7 @@ var CFB = /* @__PURE__ */ (function _CFB() {
         if ((q4 = __readInt32LE(sector, i4 * 4)) === ENDOFCHAIN) break;
         fat_addrs.push(q4);
       }
-      sleuth_fat(__readInt32LE(sector, ssz - 4), cnt - 1, sectors, ssz, fat_addrs);
+      if (cnt >= 1) sleuth_fat(__readInt32LE(sector, ssz - 4), cnt - 1, sectors, ssz, fat_addrs);
     }
   }
   function get_sector_list(sectors, start, fat_addrs, ssz, chkd) {
@@ -8701,7 +8769,8 @@ var CFB = /* @__PURE__ */ (function _CFB() {
     for (i4 = 0; i4 < data.length; ++i4) {
       var dad = dirname(data[i4][0]);
       s3 = fullPaths[dad];
-      if (!s3) {
+      while (!s3) {
+        while (dirname(dad) && !fullPaths[dirname(dad)]) dad = dirname(dad);
         data.push([dad, {
           name: filename(dad).replace("/", ""),
           type: 1,
@@ -8711,6 +8780,8 @@ var CFB = /* @__PURE__ */ (function _CFB() {
           content: null
         }]);
         fullPaths[dad] = true;
+        dad = dirname(data[i4][0]);
+        s3 = fullPaths[dad];
       }
     }
     data.sort(function(x3, y3) {
@@ -8850,6 +8921,10 @@ var CFB = /* @__PURE__ */ (function _CFB() {
       file = cfb.FileIndex[i4];
       if (i4 === 0) file.start = file.size ? file.start - 1 : ENDOFCHAIN;
       var _nm = i4 === 0 && _opts.root || file.name;
+      if (_nm.length > 31) {
+        console.error("Name " + _nm + " will be truncated to " + _nm.slice(0, 31));
+        _nm = _nm.slice(0, 31);
+      }
       flen = 2 * (_nm.length + 1);
       o3.write_shift(64, _nm, "utf16le");
       o3.write_shift(2, flen);
@@ -9453,6 +9528,10 @@ var CFB = /* @__PURE__ */ (function _CFB() {
       blob.l += namelen + efsz + fcsz;
       var L3 = blob.l;
       blob.l = offset + 4;
+      if (EF && EF[1]) {
+        if ((EF[1] || {}).usz) usz = EF[1].usz;
+        if ((EF[1] || {}).csz) csz = EF[1].csz;
+      }
       parse_local_file(blob, csz, usz, o3, EF);
       blob.l = L3;
     }
@@ -9478,7 +9557,13 @@ var CFB = /* @__PURE__ */ (function _CFB() {
         /*:: :any)*/
       );
       if ((ef2[21589] || {}).mt) date = ef2[21589].mt;
-      if (((EF || {})[21589] || {}).mt) date = EF[21589].mt;
+      if ((ef2[1] || {}).usz) _usz = ef2[1].usz;
+      if ((ef2[1] || {}).csz) _csz = ef2[1].csz;
+      if (EF) {
+        if ((EF[21589] || {}).mt) date = EF[21589].mt;
+        if ((EF[1] || {}).usz) _usz = EF[1].usz;
+        if ((EF[1] || {}).csz) _csz = EF[1].csz;
+      }
     }
     blob.l += efsz;
     var data = blob.slice(blob.l, blob.l + _csz);
@@ -9487,6 +9572,7 @@ var CFB = /* @__PURE__ */ (function _CFB() {
         data = _inflateRawSync(blob, _usz);
         break;
       case 0:
+        blob.l += _csz;
         break;
       // TODO: scan for magic number
       default:
@@ -9521,17 +9607,17 @@ var CFB = /* @__PURE__ */ (function _CFB() {
     for (i4 = 1; i4 < cfb.FullPaths.length; ++i4) {
       fp = cfb.FullPaths[i4].slice(root.length);
       fi2 = cfb.FileIndex[i4];
-      if (!fi2.size || !fi2.content || fp == "Sh33tJ5") continue;
+      if (!fi2.size || !fi2.content || Array.isArray(fi2.content) && fi2.content.length == 0 || fp == "Sh33tJ5") continue;
       var start = start_cd;
       var namebuf = new_buf(fp.length);
       for (j3 = 0; j3 < fp.length; ++j3) namebuf.write_shift(1, fp.charCodeAt(j3) & 127);
       namebuf = namebuf.slice(0, namebuf.l);
-      crcs[fcnt] = CRC32.buf(
+      crcs[fcnt] = typeof fi2.content == "string" ? CRC32.bstr(fi2.content, 0) : CRC32.buf(
         /*::((*/
         fi2.content,
         0
       );
-      var outbuf = fi2.content;
+      var outbuf = typeof fi2.content == "string" ? s2a(fi2.content) : fi2.content;
       if (method == 8) outbuf = _deflateRawSync(outbuf);
       o3 = new_buf(30);
       o3.write_shift(4, 67324752);
@@ -9677,7 +9763,7 @@ var CFB = /* @__PURE__ */ (function _CFB() {
     for (; di2 < 10; ++di2) {
       var line = data[di2];
       if (!line || line.match(/^\s*$/)) break;
-      var m3 = line.match(/^(.*?):\s*([^\s].*)$/);
+      var m3 = line.match(/^([^:]*?):\s*([^\s].*)$/);
       if (m3) switch (m3[1].toLowerCase()) {
         case "content-location":
           fname = m3[2].trim();
@@ -9854,7 +9940,7 @@ var CFB = /* @__PURE__ */ (function _CFB() {
   };
   return exports;
 })();
-var _fs = void 0;
+var _fs;
 function read_binary(path) {
   if (typeof _fs !== "undefined") return _fs.readFileSync(path);
   if (typeof Deno !== "undefined") return Deno.readFileSync(path);
@@ -9866,7 +9952,7 @@ function read_binary(path) {
     infile.close();
     return data;
   } catch (e3) {
-    if (!e3.message || !e3.message.match(/onstruct/)) throw e3;
+    if (!e3.message || e3.message.indexOf("onstruct") == -1) throw e3;
   }
   throw new Error("Cannot access file " + path);
 }
@@ -9880,22 +9966,22 @@ function evert(obj) {
   for (var i3 = 0; i3 !== K3.length; ++i3) o3[obj[K3[i3]]] = K3[i3];
   return o3;
 }
-var basedate = /* @__PURE__ */ new Date(1899, 11, 30, 0, 0, 0);
+var dnthresh = /* @__PURE__ */ Date.UTC(1899, 11, 30, 0, 0, 0);
+var dnthresh1 = /* @__PURE__ */ Date.UTC(1899, 11, 31, 0, 0, 0);
+var dnthresh2 = /* @__PURE__ */ Date.UTC(1904, 0, 1, 0, 0, 0);
 function datenum(v3, date1904) {
   var epoch = /* @__PURE__ */ v3.getTime();
-  if (date1904) epoch -= 1462 * 24 * 60 * 60 * 1e3;
-  var dnthresh2 = /* @__PURE__ */ basedate.getTime() + (/* @__PURE__ */ v3.getTimezoneOffset() - /* @__PURE__ */ basedate.getTimezoneOffset()) * 6e4;
-  return (epoch - dnthresh2) / (24 * 60 * 60 * 1e3);
-}
-var refdate = /* @__PURE__ */ new Date();
-var dnthresh = /* @__PURE__ */ basedate.getTime() + (/* @__PURE__ */ refdate.getTimezoneOffset() - /* @__PURE__ */ basedate.getTimezoneOffset()) * 6e4;
-var refoffset = /* @__PURE__ */ refdate.getTimezoneOffset();
-function numdate(v3) {
-  var out = /* @__PURE__ */ new Date();
-  out.setTime(v3 * 24 * 60 * 60 * 1e3 + dnthresh);
-  if (out.getTimezoneOffset() !== refoffset) {
-    out.setTime(out.getTime() + (out.getTimezoneOffset() - refoffset) * 6e4);
+  var res = (epoch - dnthresh) / (24 * 60 * 60 * 1e3);
+  if (date1904) {
+    res -= 1462;
+    return res < -1402 ? res - 1 : res;
   }
+  return res < 60 ? res - 1 : res;
+}
+function numdate(v3) {
+  if (v3 >= 60 && v3 < 61) return v3;
+  var out = /* @__PURE__ */ new Date();
+  out.setTime((v3 > 60 ? v3 : v3 + 1) * 24 * 60 * 60 * 1e3 + dnthresh);
   return out;
 }
 function parse_isodur(s3) {
@@ -9926,31 +10012,23 @@ function parse_isodur(s3) {
   }
   return sec;
 }
-var good_pd_date_1 = /* @__PURE__ */ new Date("2017-02-19T19:06:09.000Z");
-var good_pd_date = /* @__PURE__ */ isNaN(/* @__PURE__ */ good_pd_date_1.getFullYear()) ? /* @__PURE__ */ new Date("2/19/17") : good_pd_date_1;
-var good_pd = /* @__PURE__ */ good_pd_date.getFullYear() == 2017;
-function parseDate(str, fixdate) {
-  var d3 = new Date(str);
-  if (good_pd) {
-    if (fixdate > 0) d3.setTime(d3.getTime() + d3.getTimezoneOffset() * 60 * 1e3);
-    else if (fixdate < 0) d3.setTime(d3.getTime() - d3.getTimezoneOffset() * 60 * 1e3);
-    return d3;
-  }
+var pdre1 = /^(\d+):(\d+)(:\d+)?(\.\d+)?$/;
+var pdre2 = /^(\d+)-(\d+)-(\d+)$/;
+var pdre3 = /^(\d+)-(\d+)-(\d+)[T ](\d+):(\d+)(:\d+)?(\.\d+)?$/;
+function parseDate(str, date1904) {
   if (str instanceof Date) return str;
-  if (good_pd_date.getFullYear() == 1917 && !isNaN(d3.getFullYear())) {
-    var s3 = d3.getFullYear();
-    if (str.indexOf("" + s3) > -1) return d3;
-    d3.setFullYear(d3.getFullYear() + 100);
-    return d3;
-  }
-  var n3 = str.match(/\d+/g) || ["2017", "2", "19", "0", "0", "0"];
-  var out = new Date(+n3[0], +n3[1] - 1, +n3[2], +n3[3] || 0, +n3[4] || 0, +n3[5] || 0);
-  if (str.indexOf("Z") > -1) out = new Date(out.getTime() - out.getTimezoneOffset() * 60 * 1e3);
-  return out;
+  var m3 = str.match(pdre1);
+  if (m3) return new Date((date1904 ? dnthresh2 : dnthresh1) + ((parseInt(m3[1], 10) * 60 + parseInt(m3[2], 10)) * 60 + (m3[3] ? parseInt(m3[3].slice(1), 10) : 0)) * 1e3 + (m3[4] ? parseInt((m3[4] + "000").slice(1, 4), 10) : 0));
+  m3 = str.match(pdre2);
+  if (m3) return new Date(Date.UTC(+m3[1], +m3[2] - 1, +m3[3], 0, 0, 0, 0));
+  m3 = str.match(pdre3);
+  if (m3) return new Date(Date.UTC(+m3[1], +m3[2] - 1, +m3[3], +m3[4], +m3[5], m3[6] && parseInt(m3[6].slice(1), 10) || 0, m3[7] && parseInt((m3[7] + "0000").slice(1, 4), 10) || 0));
+  var d3 = new Date(str);
+  return d3;
 }
 function cc2str(arr, debomit) {
   if (has_buf && Buffer.isBuffer(arr)) {
-    if (debomit) {
+    if (debomit && buf_utf16le) {
       if (arr[0] == 255 && arr[1] == 254) return utf8write(arr.slice(2).toString("utf16le"));
       if (arr[1] == 254 && arr[2] == 255) return utf8write(utf16beread(arr.slice(2).toString("binary")));
     }
@@ -9996,8 +10074,18 @@ function cc2str(arr, debomit) {
     });
   } catch (e3) {
   }
-  var o3 = [];
-  for (var i3 = 0; i3 != arr.length; ++i3) o3.push(String.fromCharCode(arr[i3]));
+  var o3 = [], i3 = 0;
+  try {
+    for (i3 = 0; i3 < arr.length - 65536; i3 += 65536) o3.push(String.fromCharCode.apply(0, arr.slice(i3, i3 + 65536)));
+    o3.push(String.fromCharCode.apply(0, arr.slice(i3)));
+  } catch (e3) {
+    try {
+      for (; i3 < arr.length - 16384; i3 += 16384) o3.push(String.fromCharCode.apply(0, arr.slice(i3, i3 + 16384)));
+      o3.push(String.fromCharCode.apply(0, arr.slice(i3)));
+    } catch (e4) {
+      for (; i3 != arr.length; ++i3) o3.push(String.fromCharCode(arr[i3]));
+    }
+  }
   return o3.join("");
 }
 function dup(o3) {
@@ -10023,26 +10111,52 @@ function fuzzynum(s3) {
     return "";
   });
   if (!isNaN(v3 = Number(ss2))) return v3 / wt3;
-  ss2 = ss2.replace(/[(](.*)[)]/, function($$, $1) {
+  ss2 = ss2.replace(/[(]([^()]*)[)]/, function($$, $1) {
     wt3 = -wt3;
     return $1;
   });
   if (!isNaN(v3 = Number(ss2))) return v3 / wt3;
   return v3;
 }
+var FDRE1 = /^(0?\d|1[0-2])(?:|:([0-5]?\d)(?:|(\.\d+)(?:|:([0-5]?\d))|:([0-5]?\d)(|\.\d+)))\s+([ap])m?$/;
+var FDRE2 = /^([01]?\d|2[0-3])(?:|:([0-5]?\d)(?:|(\.\d+)(?:|:([0-5]?\d))|:([0-5]?\d)(|\.\d+)))$/;
+var FDISO = /^(\d+)-(\d+)-(\d+)[T ](\d+):(\d+)(:\d+)(\.\d+)?[Z]?$/;
+var utc_append_works = (/* @__PURE__ */ new Date("6/9/69 00:00 UTC")).valueOf() == -177984e5;
+function fuzzytime1(M3) {
+  if (!M3[2]) return new Date(Date.UTC(1899, 11, 31, +M3[1] % 12 + (M3[7] == "p" ? 12 : 0), 0, 0, 0));
+  if (M3[3]) {
+    if (M3[4]) return new Date(Date.UTC(1899, 11, 31, +M3[1] % 12 + (M3[7] == "p" ? 12 : 0), +M3[2], +M3[4], parseFloat(M3[3]) * 1e3));
+    else return new Date(Date.UTC(1899, 11, 31, M3[7] == "p" ? 12 : 0, +M3[1], +M3[2], parseFloat(M3[3]) * 1e3));
+  } else if (M3[5]) return new Date(Date.UTC(1899, 11, 31, +M3[1] % 12 + (M3[7] == "p" ? 12 : 0), +M3[2], +M3[5], M3[6] ? parseFloat(M3[6]) * 1e3 : 0));
+  else return new Date(Date.UTC(1899, 11, 31, +M3[1] % 12 + (M3[7] == "p" ? 12 : 0), +M3[2], 0, 0));
+}
+function fuzzytime2(M3) {
+  if (!M3[2]) return new Date(Date.UTC(1899, 11, 31, +M3[1], 0, 0, 0));
+  if (M3[3]) {
+    if (M3[4]) return new Date(Date.UTC(1899, 11, 31, +M3[1], +M3[2], +M3[4], parseFloat(M3[3]) * 1e3));
+    else return new Date(Date.UTC(1899, 11, 31, 0, +M3[1], +M3[2], parseFloat(M3[3]) * 1e3));
+  } else if (M3[5]) return new Date(Date.UTC(1899, 11, 31, +M3[1], +M3[2], +M3[5], M3[6] ? parseFloat(M3[6]) * 1e3 : 0));
+  else return new Date(Date.UTC(1899, 11, 31, +M3[1], +M3[2], 0, 0));
+}
 var lower_months = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 function fuzzydate(s3) {
-  var o3 = new Date(s3), n3 = /* @__PURE__ */ new Date(NaN);
+  if (FDISO.test(s3)) return s3.indexOf("Z") == -1 ? local_to_utc(new Date(s3)) : new Date(s3);
+  var lower = s3.toLowerCase();
+  var lnos = lower.replace(/\s+/g, " ").trim();
+  var M3 = lnos.match(FDRE1);
+  if (M3) return fuzzytime1(M3);
+  M3 = lnos.match(FDRE2);
+  if (M3) return fuzzytime2(M3);
+  M3 = lnos.match(pdre3);
+  if (M3) return new Date(Date.UTC(+M3[1], +M3[2] - 1, +M3[3], +M3[4], +M3[5], M3[6] && parseInt(M3[6].slice(1), 10) || 0, M3[7] && parseInt((M3[7] + "0000").slice(1, 4), 10) || 0));
+  var o3 = new Date(utc_append_works && s3.indexOf("UTC") == -1 ? s3 + " UTC" : s3), n3 = /* @__PURE__ */ new Date(NaN);
   var y3 = o3.getYear(), m3 = o3.getMonth(), d3 = o3.getDate();
   if (isNaN(d3)) return n3;
-  var lower = s3.toLowerCase();
   if (lower.match(/jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/)) {
     lower = lower.replace(/[^a-z]/g, "").replace(/([^a-z]|^)[ap]m?([^a-z]|$)/, "");
     if (lower.length > 3 && lower_months.indexOf(lower) == -1) return n3;
-  } else if (lower.match(/[a-z]/)) return n3;
-  if (y3 < 0 || y3 > 8099) return n3;
-  if ((m3 > 0 || d3 > 1) && y3 != 101) return o3;
-  if (s3.match(/[^-0-9:,\/\\]/)) return n3;
+  } else if (lower.replace(/[ap]m?/, "").match(/[a-z]/)) return n3;
+  if (y3 < 0 || y3 > 8099 || s3.match(/[^-0-9:,\/\\\ ]/)) return n3;
   return o3;
 }
 var split_regex = /* @__PURE__ */ (function() {
@@ -10055,6 +10169,148 @@ var split_regex = /* @__PURE__ */ (function() {
       o3.push(p2[i3]);
     }
     return o3;
+  };
+})();
+function utc_to_local(utc) {
+  return new Date(utc.getUTCFullYear(), utc.getUTCMonth(), utc.getUTCDate(), utc.getUTCHours(), utc.getUTCMinutes(), utc.getUTCSeconds(), utc.getUTCMilliseconds());
+}
+function local_to_utc(local) {
+  return new Date(Date.UTC(local.getFullYear(), local.getMonth(), local.getDate(), local.getHours(), local.getMinutes(), local.getSeconds(), local.getMilliseconds()));
+}
+function remove_doctype(str) {
+  var preamble = str.slice(0, 1024);
+  var si2 = preamble.indexOf("<!DOCTYPE");
+  if (si2 == -1) return str;
+  var m3 = str.match(/<[\w]/);
+  if (!m3) return str;
+  return str.slice(0, si2) + str.slice(m3.index);
+}
+function str_match_ng(str, s3, e3) {
+  var out = [];
+  var si2 = str.indexOf(s3);
+  while (si2 > -1) {
+    var ei2 = str.indexOf(e3, si2 + s3.length);
+    if (ei2 == -1) break;
+    out.push(str.slice(si2, ei2 + e3.length));
+    si2 = str.indexOf(s3, ei2 + e3.length);
+  }
+  return out.length > 0 ? out : null;
+}
+function str_remove_ng(str, s3, e3) {
+  var out = [], last = 0;
+  var si2 = str.indexOf(s3);
+  if (si2 == -1) return str;
+  while (si2 > -1) {
+    out.push(str.slice(last, si2));
+    var ei2 = str.indexOf(e3, si2 + s3.length);
+    if (ei2 == -1) break;
+    if ((si2 = str.indexOf(s3, last = ei2 + e3.length)) == -1) out.push(str.slice(last));
+  }
+  return out.join("");
+}
+var xml_boundary = { " ": 1, "	": 1, "\r": 1, "\n": 1, ">": 1 };
+function str_match_xml(str, tag) {
+  var si2 = str.indexOf("<" + tag), w3 = tag.length + 1, L3 = str.length;
+  while (si2 >= 0 && si2 <= L3 - w3 && !xml_boundary[str.charAt(si2 + w3)]) si2 = str.indexOf("<" + tag, si2 + 1);
+  if (si2 === -1) return null;
+  var sf2 = str.indexOf(">", si2 + tag.length);
+  if (sf2 === -1) return null;
+  var et3 = "</" + tag + ">";
+  var ei2 = str.indexOf(et3, sf2);
+  if (ei2 == -1) return null;
+  return [str.slice(si2, ei2 + et3.length), str.slice(sf2 + 1, ei2)];
+}
+var str_match_xml_ns = /* @__PURE__ */ (function() {
+  var str_match_xml_ns_cache = {};
+  return function str_match_xml_ns2(str, tag) {
+    var res = str_match_xml_ns_cache[tag];
+    if (!res) str_match_xml_ns_cache[tag] = res = [
+      new RegExp("<(?:\\w+:)?" + tag + "\\b[^<>]*>", "g"),
+      new RegExp("</(?:\\w+:)?" + tag + ">", "g")
+    ];
+    res[0].lastIndex = res[1].lastIndex = 0;
+    var m3 = res[0].exec(str);
+    if (!m3) return null;
+    var si2 = m3.index;
+    var sf2 = res[0].lastIndex;
+    res[1].lastIndex = res[0].lastIndex;
+    m3 = res[1].exec(str);
+    if (!m3) return null;
+    var ei2 = m3.index;
+    var ef2 = res[1].lastIndex;
+    return [str.slice(si2, ef2), str.slice(sf2, ei2)];
+  };
+})();
+var str_match_xml_ns_g = /* @__PURE__ */ (function() {
+  var str_match_xml_ns_cache = {};
+  return function str_match_xml_ns2(str, tag) {
+    var out = [];
+    var res = str_match_xml_ns_cache[tag];
+    if (!res) str_match_xml_ns_cache[tag] = res = [
+      new RegExp("<(?:\\w+:)?" + tag + "\\b[^<>]*>", "g"),
+      new RegExp("</(?:\\w+:)?" + tag + ">", "g")
+    ];
+    res[0].lastIndex = res[1].lastIndex = 0;
+    var m3;
+    while (m3 = res[0].exec(str)) {
+      var si2 = m3.index;
+      res[1].lastIndex = res[0].lastIndex;
+      m3 = res[1].exec(str);
+      if (!m3) return null;
+      var ef2 = res[1].lastIndex;
+      out.push(str.slice(si2, ef2));
+      res[0].lastIndex = res[1].lastIndex;
+    }
+    return out.length == 0 ? null : out;
+  };
+})();
+var str_remove_xml_ns_g = /* @__PURE__ */ (function() {
+  var str_remove_xml_ns_cache = {};
+  return function str_remove_xml_ns_g2(str, tag) {
+    var out = [];
+    var res = str_remove_xml_ns_cache[tag];
+    if (!res) str_remove_xml_ns_cache[tag] = res = [
+      new RegExp("<(?:\\w+:)?" + tag + "\\b[^<>]*>", "g"),
+      new RegExp("</(?:\\w+:)?" + tag + ">", "g")
+    ];
+    res[0].lastIndex = res[1].lastIndex = 0;
+    var m3;
+    var si2 = 0, ef2 = 0;
+    while (m3 = res[0].exec(str)) {
+      si2 = m3.index;
+      out.push(str.slice(ef2, si2));
+      ef2 = si2;
+      res[1].lastIndex = res[0].lastIndex;
+      m3 = res[1].exec(str);
+      if (!m3) return null;
+      ef2 = res[1].lastIndex;
+      res[0].lastIndex = res[1].lastIndex;
+    }
+    out.push(str.slice(ef2));
+    return out.length == 0 ? "" : out.join("");
+  };
+})();
+var str_match_xml_ig = /* @__PURE__ */ (function() {
+  var str_match_xml_ns_cache = {};
+  return function str_match_xml_ns2(str, tag) {
+    var out = [];
+    var res = str_match_xml_ns_cache[tag];
+    if (!res) str_match_xml_ns_cache[tag] = res = [
+      new RegExp("<" + tag + "\\b[^<>]*>", "ig"),
+      new RegExp("</" + tag + ">", "ig")
+    ];
+    res[0].lastIndex = res[1].lastIndex = 0;
+    var m3;
+    while (m3 = res[0].exec(str)) {
+      var si2 = m3.index;
+      res[1].lastIndex = res[0].lastIndex;
+      m3 = res[1].exec(str);
+      if (!m3) return null;
+      var ef2 = res[1].lastIndex;
+      out.push(str.slice(si2, ef2));
+      res[0].lastIndex = res[1].lastIndex;
+    }
+    return out.length == 0 ? null : out;
   };
 })();
 function getdatastr(data) {
@@ -10129,6 +10385,9 @@ function zipentries(zip) {
 }
 function zip_add_file(zip, path, content) {
   if (zip.FullPaths) {
+    if (Array.isArray(content) && typeof content[0] == "string") {
+      content = content.join("");
+    }
     if (typeof content == "string") {
       var res;
       if (has_buf) res = Buffer_from(content);
@@ -10163,9 +10422,9 @@ function resolve_path(path, base) {
   return result.join("/");
 }
 var XML_HEADER = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n';
-var attregexg = /([^"\s?>\/]+)\s*=\s*((?:")([^"]*)(?:")|(?:')([^']*)(?:')|([^'">\s]+))/g;
-var tagregex1 = /<[\/\?]?[a-zA-Z0-9:_-]+(?:\s+[^"\s?>\/]+\s*=\s*(?:"[^"]*"|'[^']*'|[^'">\s=]+))*\s*[\/\?]?>/mg;
-var tagregex2 = /<[^>]*>/g;
+var attregexg = /\s([^"\s?>\/]+)\s*=\s*((?:")([^"]*)(?:")|(?:')([^']*)(?:')|([^'">\s]+))/g;
+var tagregex1 = /<[\/\?]?[a-zA-Z0-9:_-]+(?:\s+[^"\s?<>\/]+\s*=\s*(?:"[^"]*"|'[^']*'|[^'"<>\s=]+))*\s*[\/\?]?>/mg;
+var tagregex2 = /<[^<>]*>/g;
 var tagregex = /* @__PURE__ */ XML_HEADER.match(tagregex1) ? tagregex1 : tagregex2;
 var nsregex = /<\w*:/;
 var nsregex2 = /<(\/?)\w+:/;
@@ -10177,7 +10436,7 @@ function parsexmltag(tag, skip_root, skip_LC) {
   if (eq === tag.length) return z3;
   var m3 = tag.match(attregexg), j3 = 0, v3 = "", i3 = 0, q3 = "", cc2 = "", quot = 1;
   if (m3) for (i3 = 0; i3 != m3.length; ++i3) {
-    cc2 = m3[i3];
+    cc2 = m3[i3].slice(1);
     for (c3 = 0; c3 != cc2.length; ++c3) if (cc2.charCodeAt(c3) === 61) break;
     q3 = cc2.slice(0, c3).trim();
     while (cc2.charCodeAt(c3 + 1) == 32) ++c3;
@@ -10197,6 +10456,26 @@ function parsexmltag(tag, skip_root, skip_LC) {
   }
   return z3;
 }
+function parsexmltagraw(tag, skip_root, skip_LC) {
+  var z3 = {};
+  var eq = 0, c3 = 0;
+  for (; eq !== tag.length; ++eq) if ((c3 = tag.charCodeAt(eq)) === 32 || c3 === 10 || c3 === 13) break;
+  if (!skip_root) z3[0] = tag.slice(0, eq);
+  if (eq === tag.length) return z3;
+  var m3 = tag.match(attregexg), j3 = 0, v3 = "", i3 = 0, q3 = "", cc2 = "", quot = 1;
+  if (m3) for (i3 = 0; i3 != m3.length; ++i3) {
+    cc2 = m3[i3].slice(1);
+    for (c3 = 0; c3 != cc2.length; ++c3) if (cc2.charCodeAt(c3) === 61) break;
+    q3 = cc2.slice(0, c3).trim();
+    while (cc2.charCodeAt(c3 + 1) == 32) ++c3;
+    quot = (eq = cc2.charCodeAt(c3 + 1)) == 34 || eq == 39 ? 1 : 0;
+    v3 = cc2.slice(c3 + 1 + quot, cc2.length - quot);
+    if (q3.indexOf("_") > 0) q3 = q3.slice(0, q3.indexOf("_"));
+    z3[q3] = v3;
+    if (!skip_LC) z3[q3.toLowerCase()] = v3;
+  }
+  return z3;
+}
 function strip_ns(x3) {
   return x3.replace(nsregex2, "<$1");
 }
@@ -10210,7 +10489,7 @@ var encodings = {
 var rencoding = /* @__PURE__ */ evert(encodings);
 var unescapexml = /* @__PURE__ */ (function() {
   var encregex = /&(?:quot|apos|gt|lt|amp|#x?([\da-fA-F]+));/ig, coderegex = /_x([\da-fA-F]{4})_/ig;
-  return function unescapexml2(text) {
+  function raw_unescapexml(text) {
     var s3 = text + "", i3 = s3.indexOf("<![CDATA[");
     if (i3 == -1) return s3.replace(encregex, function($$, $1) {
       return encodings[$$] || String.fromCharCode(parseInt($1, $$.indexOf("x") > -1 ? 16 : 10)) || $$;
@@ -10218,7 +10497,11 @@ var unescapexml = /* @__PURE__ */ (function() {
       return String.fromCharCode(parseInt(c3, 16));
     });
     var j3 = s3.indexOf("]]>");
-    return unescapexml2(s3.slice(0, i3)) + s3.slice(i3 + 9, j3) + unescapexml2(s3.slice(j3 + 3));
+    return raw_unescapexml(s3.slice(0, i3)) + s3.slice(i3 + 9, j3) + raw_unescapexml(s3.slice(j3 + 3));
+  }
+  return function unescapexml2(text, xlsx) {
+    var out = raw_unescapexml(text);
+    return xlsx ? out.replace(/\r\n/g, "\n") : out;
   };
 })();
 var decregex = /[&<>'"]/g;
@@ -10246,12 +10529,14 @@ function parsexmlbool(value) {
     case true:
     case "1":
     case "true":
-    case "TRUE":
       return true;
-    /* case '0': case 'false': case 'FALSE':*/
-    default:
+    case 0:
+    case false:
+    case "0":
+    case "false":
       return false;
   }
+  return false;
 }
 function utf8reada(orig) {
   var out = "", i3 = 0, c3 = 0, d3 = 0, e3 = 0, f3 = 0, w3 = 0;
@@ -10343,14 +10628,6 @@ var utf8write = has_buf ? function(data) {
   }
   return out.join("");
 };
-var matchtag = /* @__PURE__ */ (function() {
-  var mtcache = {};
-  return function matchtag2(f3, g3) {
-    var t3 = f3 + "|" + (g3 || "");
-    if (mtcache[t3]) return mtcache[t3];
-    return mtcache[t3] = new RegExp("<(?:\\w+:)?" + f3 + '(?: xml:space="preserve")?(?:[^>]*)>([\\s\\S]*?)</(?:\\w+:)?' + f3 + ">", g3 || "");
-  };
-})();
 var htmldecode = /* @__PURE__ */ (function() {
   var entities = [
     ["nbsp", " "],
@@ -10364,23 +10641,16 @@ var htmldecode = /* @__PURE__ */ (function() {
     return [new RegExp("&" + x3[0] + ";", "ig"), x3[1]];
   });
   return function htmldecode2(str) {
-    var o3 = str.replace(/^[\t\n\r ]+/, "").replace(/[\t\n\r ]+$/, "").replace(/>\s+/g, ">").replace(/\s+</g, "<").replace(/[\t\n\r ]+/g, " ").replace(/<\s*[bB][rR]\s*\/?>/g, "\n").replace(/<[^>]*>/g, "");
+    var o3 = str.replace(/^[\t\n\r ]+/, "").replace(/(^|[^\t\n\r ])[\t\n\r ]+$/, "$1").replace(/>\s+/g, ">").replace(/\b\s+</g, "<").replace(/[\t\n\r ]+/g, " ").replace(/<\s*[bB][rR]\s*\/?>/g, "\n").replace(/<[^<>]*>/g, "");
     for (var i3 = 0; i3 < entities.length; ++i3) o3 = o3.replace(entities[i3][0], entities[i3][1]);
     return o3;
   };
 })();
-var vtregex = /* @__PURE__ */ (function() {
-  var vt_cache = {};
-  return function vt_regex(bt3) {
-    if (vt_cache[bt3] !== void 0) return vt_cache[bt3];
-    return vt_cache[bt3] = new RegExp("<(?:vt:)?" + bt3 + ">([\\s\\S]*?)</(?:vt:)?" + bt3 + ">", "g");
-  };
-})();
 var vtvregex = /<\/?(?:vt:)?variant>/g;
-var vtmregex = /<(?:vt:)([^>]*)>([\s\S]*)</;
+var vtmregex = /<(?:vt:)([^<"'>]*)>([\s\S]*)</;
 function parseVector(data, opts) {
   var h4 = parsexmltag(data);
-  var matches = data.match(vtregex(h4.baseType)) || [];
+  var matches = str_match_xml_ns_g(data, h4.baseType) || [];
   var res = [];
   if (matches.length != h4.size) {
     if (opts.WTF) throw new Error("unexpected vector length " + matches.length + " != " + h4.size);
@@ -10408,7 +10678,7 @@ function xlml_normalize(d3) {
   if (typeof Uint8Array !== "undefined" && d3 instanceof Uint8Array) return utf8read(a2s(ab2a(d3)));
   throw new Error("Bad input format: expected Buffer or string");
 }
-var xlmlregex = /<(\/?)([^\s?><!\/:]*:|)([^\s?<>:\/]+)(?:[\s?:\/][^>]*)?>/mg;
+var xlmlregex = /<([\/]?)([^\s?><!\/:"]*:|)([^\s?<>:\/"]+)(?:\s+[^<>=?"'\s]+="[^"]*?")*\s*[\/]?>/mg;
 var XMLNS = {
   CORE_PROPS: "http://schemas.openxmlformats.org/package/2006/metadata/core-properties",
   CUST_PROPS: "http://schemas.openxmlformats.org/officeDocument/2006/custom-properties",
@@ -10482,7 +10752,7 @@ var ___utf16le = function(b3, s3, e3) {
   return ss2.join("").replace(chr0, "");
 };
 var __utf16le = has_buf ? function(b3, s3, e3) {
-  if (!Buffer.isBuffer(b3)) return ___utf16le(b3, s3, e3);
+  if (!Buffer.isBuffer(b3) || !buf_utf16le) return ___utf16le(b3, s3, e3);
   return b3.toString("utf16le", s3, e3).replace(chr0, "");
 } : ___utf16le;
 var ___hexlify = function(b3, s3, l3) {
@@ -10545,12 +10815,12 @@ if (has_buf) {
     return len > 0 ? b3.toString("utf8", i3 + 4, i3 + 4 + len - 1) : "";
   };
   __lpwstr = function lpwstr_b(b3, i3) {
-    if (!Buffer.isBuffer(b3)) return ___lpwstr(b3, i3);
+    if (!Buffer.isBuffer(b3) || !buf_utf16le) return ___lpwstr(b3, i3);
     var len = 2 * b3.readUInt32LE(i3);
     return b3.toString("utf16le", i3 + 4, i3 + 4 + len - 1);
   };
   __lpp4 = function lpp4_b(b3, i3) {
-    if (!Buffer.isBuffer(b3)) return ___lpp4(b3, i3);
+    if (!Buffer.isBuffer(b3) || !buf_utf16le) return ___lpp4(b3, i3);
     var len = b3.readUInt32LE(i3);
     return b3.toString("utf16le", i3 + 4, i3 + 4 + len);
   };
@@ -10620,7 +10890,7 @@ function ReadShift(size, t3) {
   switch (t3) {
     case "dbcs":
       loc = this.l;
-      if (has_buf && Buffer.isBuffer(this)) o3 = this.slice(this.l, this.l + 2 * size).toString("utf16le");
+      if (has_buf && Buffer.isBuffer(this) && buf_utf16le) o3 = this.slice(this.l, this.l + 2 * size).toString("utf16le");
       else for (i3 = 0; i3 < size; ++i3) {
         o3 += String.fromCharCode(__readUInt16LE(this, loc));
         loc += 2;
@@ -10757,47 +11027,58 @@ function ReadShift(size, t3) {
   this.l += size;
   return o3;
 }
-var __writeUInt32LE = function(b3, val, idx) {
-  b3[idx] = val & 255;
-  b3[idx + 1] = val >>> 8 & 255;
-  b3[idx + 2] = val >>> 16 & 255;
-  b3[idx + 3] = val >>> 24 & 255;
+var __writeUInt32LE = function(b3, val2, idx) {
+  b3[idx] = val2 & 255;
+  b3[idx + 1] = val2 >>> 8 & 255;
+  b3[idx + 2] = val2 >>> 16 & 255;
+  b3[idx + 3] = val2 >>> 24 & 255;
 };
-var __writeInt32LE = function(b3, val, idx) {
-  b3[idx] = val & 255;
-  b3[idx + 1] = val >> 8 & 255;
-  b3[idx + 2] = val >> 16 & 255;
-  b3[idx + 3] = val >> 24 & 255;
+var __writeInt32LE = function(b3, val2, idx) {
+  b3[idx] = val2 & 255;
+  b3[idx + 1] = val2 >> 8 & 255;
+  b3[idx + 2] = val2 >> 16 & 255;
+  b3[idx + 3] = val2 >> 24 & 255;
 };
-var __writeUInt16LE = function(b3, val, idx) {
-  b3[idx] = val & 255;
-  b3[idx + 1] = val >>> 8 & 255;
+var __writeUInt16LE = function(b3, val2, idx) {
+  b3[idx] = val2 & 255;
+  b3[idx + 1] = val2 >>> 8 & 255;
 };
-function WriteShift(t3, val, f3) {
+function WriteShift(t3, val2, f3) {
   var size = 0, i3 = 0;
   if (f3 === "dbcs") {
-    for (i3 = 0; i3 != val.length; ++i3) __writeUInt16LE(this, val.charCodeAt(i3), this.l + 2 * i3);
-    size = 2 * val.length;
-  } else if (f3 === "sbcs") {
+    for (i3 = 0; i3 != val2.length; ++i3) __writeUInt16LE(this, val2.charCodeAt(i3), this.l + 2 * i3);
+    size = 2 * val2.length;
+  } else if (f3 === "sbcs" || f3 == "cpstr") {
     if (typeof $cptable !== "undefined" && current_ansi == 874) {
-      for (i3 = 0; i3 != val.length; ++i3) {
-        var cppayload = $cptable.utils.encode(current_ansi, val.charAt(i3));
-        this[this.l + i3] = cppayload[0];
+      for (i3 = 0; i3 != val2.length; ++i3) {
+        var cpp = $cptable.utils.encode(current_ansi, val2.charAt(i3));
+        this[this.l + i3] = cpp[0];
       }
+      size = val2.length;
+    } else if (typeof $cptable !== "undefined" && f3 == "cpstr") {
+      cpp = $cptable.utils.encode(current_codepage, val2);
+      if (cpp.length == val2.length) {
+        for (i3 = 0; i3 < val2.length; ++i3) if (cpp[i3] == 0 && val2.charCodeAt(i3) != 0) cpp[i3] = 95;
+      }
+      if (cpp.length == 2 * val2.length) {
+        for (i3 = 0; i3 < val2.length; ++i3) if (cpp[2 * i3] == 0 && cpp[2 * i3 + 1] == 0 && val2.charCodeAt(i3) != 0) cpp[2 * i3] = 95;
+      }
+      for (i3 = 0; i3 < cpp.length; ++i3) this[this.l + i3] = cpp[i3];
+      size = cpp.length;
     } else {
-      val = val.replace(/[^\x00-\x7F]/g, "_");
-      for (i3 = 0; i3 != val.length; ++i3) this[this.l + i3] = val.charCodeAt(i3) & 255;
+      val2 = val2.replace(/[^\x00-\x7F]/g, "_");
+      for (i3 = 0; i3 != val2.length; ++i3) this[this.l + i3] = val2.charCodeAt(i3) & 255;
+      size = val2.length;
     }
-    size = val.length;
   } else if (f3 === "hex") {
     for (; i3 < t3; ++i3) {
-      this[this.l++] = parseInt(val.slice(2 * i3, 2 * i3 + 2), 16) || 0;
+      this[this.l++] = parseInt(val2.slice(2 * i3, 2 * i3 + 2), 16) || 0;
     }
     return this;
   } else if (f3 === "utf16le") {
     var end = Math.min(this.l + t3, this.length);
-    for (i3 = 0; i3 < Math.min(val.length, t3); ++i3) {
-      var cc2 = val.charCodeAt(i3);
+    for (i3 = 0; i3 < Math.min(val2.length, t3); ++i3) {
+      var cc2 = val2.charCodeAt(i3);
       this[this.l++] = cc2 & 255;
       this[this.l++] = cc2 >> 8;
     }
@@ -10806,30 +11087,30 @@ function WriteShift(t3, val, f3) {
   } else switch (t3) {
     case 1:
       size = 1;
-      this[this.l] = val & 255;
+      this[this.l] = val2 & 255;
       break;
     case 2:
       size = 2;
-      this[this.l] = val & 255;
-      val >>>= 8;
-      this[this.l + 1] = val & 255;
+      this[this.l] = val2 & 255;
+      val2 >>>= 8;
+      this[this.l + 1] = val2 & 255;
       break;
     case 3:
       size = 3;
-      this[this.l] = val & 255;
-      val >>>= 8;
-      this[this.l + 1] = val & 255;
-      val >>>= 8;
-      this[this.l + 2] = val & 255;
+      this[this.l] = val2 & 255;
+      val2 >>>= 8;
+      this[this.l + 1] = val2 & 255;
+      val2 >>>= 8;
+      this[this.l + 2] = val2 & 255;
       break;
     case 4:
       size = 4;
-      __writeUInt32LE(this, val, this.l);
+      __writeUInt32LE(this, val2, this.l);
       break;
     case 8:
       size = 8;
       if (f3 === "f") {
-        write_double_le(this, val, this.l);
+        write_double_le(this, val2, this.l);
         break;
       }
     /* falls through */
@@ -10837,7 +11118,7 @@ function WriteShift(t3, val, f3) {
       break;
     case -4:
       size = 4;
-      __writeInt32LE(this, val, this.l);
+      __writeInt32LE(this, val2, this.l);
       break;
   }
   this.l += size;
@@ -10882,7 +11163,8 @@ function recordhopper(data, cb, opts) {
   }
 }
 function buf_array() {
-  var bufs = [], blksz = has_buf ? 256 : 2048;
+  var bufs = [], blksz = has_buf ? 16384 : 2048;
+  var has_buf_copy = has_buf && typeof new_buf(blksz).copy == "function";
   var newblk = function ba_newblk(sz) {
     var o3 = new_buf(sz);
     prep_blob(o3, 0);
@@ -10891,11 +11173,13 @@ function buf_array() {
   var curbuf = newblk(blksz);
   var endbuf = function ba_endbuf() {
     if (!curbuf) return;
-    if (curbuf.length > curbuf.l) {
-      curbuf = curbuf.slice(0, curbuf.l);
-      curbuf.l = curbuf.length;
+    if (curbuf.l) {
+      if (curbuf.length > curbuf.l) {
+        curbuf = curbuf.slice(0, curbuf.l);
+        curbuf.l = curbuf.length;
+      }
+      if (curbuf.length > 0) bufs.push(curbuf);
     }
-    if (curbuf.length > 0) bufs.push(curbuf);
     curbuf = null;
   };
   var next = function ba_next(sz) {
@@ -10907,13 +11191,17 @@ function buf_array() {
     endbuf();
     return bconcat(bufs);
   };
+  var end2 = function() {
+    endbuf();
+    return bufs;
+  };
   var push = function ba_push(buf) {
     endbuf();
     curbuf = buf;
     if (curbuf.l == null) curbuf.l = curbuf.length;
     next(blksz);
   };
-  return { next, push, end, _bufs: bufs };
+  return { next, push, end, _bufs: bufs, end2 };
 }
 function shift_cell_xls(cell, tgt, opts) {
   var out = dup(cell);
@@ -11023,6 +11311,11 @@ function encode_range(cs2, ce2) {
   if (typeof ce2 !== "string") ce2 = encode_cell(ce2);
   return cs2 == ce2 ? cs2 : cs2 + ":" + ce2;
 }
+function formula_quote_sheet_name(sname, opts) {
+  if (!sname && !(opts && opts.biff <= 5 && opts.biff >= 2)) throw new Error("empty sheet name");
+  if (/[^\w\u4E00-\u9FFF\u3040-\u30FF]/.test(sname)) return "'" + sname.replace(/'/g, "''") + "'";
+  return sname;
+}
 function safe_decode_range(range) {
   var o3 = { s: { c: 0, r: 0 }, e: { c: 0, r: 0 } };
   var idx = 0, i3 = 0, cc2 = 0;
@@ -11081,11 +11374,18 @@ function sheet_to_workbook(sheet, opts) {
   sheets[n3] = sheet;
   return { SheetNames: [n3], Sheets: sheets };
 }
+function sheet_new(opts) {
+  var out = {};
+  var o3 = opts || {};
+  if (o3.dense) out["!data"] = [];
+  return out;
+}
 function sheet_add_aoa(_ws, data, opts) {
   var o3 = opts || {};
-  var dense = _ws ? Array.isArray(_ws) : o3.dense;
+  var dense = _ws ? _ws["!data"] != null : o3.dense;
   if (DENSE != null && dense == null) dense = DENSE;
-  var ws2 = _ws || (dense ? [] : {});
+  var ws2 = _ws || (dense ? { "!data": [] } : {});
+  if (dense && !ws2["!data"]) ws2["!data"] = [];
   var _R = 0, _C = 0;
   if (ws2 && o3.origin != null) {
     if (typeof o3.origin == "number") _R = o3.origin;
@@ -11094,7 +11394,6 @@ function sheet_add_aoa(_ws, data, opts) {
       _R = _origin.r;
       _C = _origin.c;
     }
-    if (!ws2["!ref"]) ws2["!ref"] = "A1:A1";
   }
   var range = { s: { c: 1e7, r: 1e7 }, e: { c: 0, r: 0 } };
   if (ws2["!ref"]) {
@@ -11103,23 +11402,33 @@ function sheet_add_aoa(_ws, data, opts) {
     range.s.r = _range.s.r;
     range.e.c = Math.max(range.e.c, _range.e.c);
     range.e.r = Math.max(range.e.r, _range.e.r);
-    if (_R == -1) range.e.r = _R = _range.e.r + 1;
+    if (_R == -1) range.e.r = _R = ws2["!ref"] ? _range.e.r + 1 : 0;
+  } else {
+    range.s.c = range.e.c = range.s.r = range.e.r = 0;
   }
+  var row = [], seen = false;
   for (var R3 = 0; R3 != data.length; ++R3) {
     if (!data[R3]) continue;
     if (!Array.isArray(data[R3])) throw new Error("aoa_to_sheet expects an array of arrays");
-    for (var C3 = 0; C3 != data[R3].length; ++C3) {
-      if (typeof data[R3][C3] === "undefined") continue;
-      var cell = { v: data[R3][C3] };
-      var __R = _R + R3, __C = _C + C3;
+    var __R = _R + R3;
+    if (dense) {
+      if (!ws2["!data"][__R]) ws2["!data"][__R] = [];
+      row = ws2["!data"][__R];
+    }
+    var data_R = data[R3];
+    for (var C3 = 0; C3 != data_R.length; ++C3) {
+      if (typeof data_R[C3] === "undefined") continue;
+      var cell = { v: data_R[C3], t: "" };
+      var __C = _C + C3;
       if (range.s.r > __R) range.s.r = __R;
       if (range.s.c > __C) range.s.c = __C;
       if (range.e.r < __R) range.e.r = __R;
       if (range.e.c < __C) range.e.c = __C;
-      if (data[R3][C3] && typeof data[R3][C3] === "object" && !Array.isArray(data[R3][C3]) && !(data[R3][C3] instanceof Date)) cell = data[R3][C3];
+      seen = true;
+      if (data_R[C3] && typeof data_R[C3] === "object" && !Array.isArray(data_R[C3]) && !(data_R[C3] instanceof Date)) cell = data_R[C3];
       else {
         if (Array.isArray(cell.v)) {
-          cell.f = data[R3][C3][1];
+          cell.f = data_R[C3][1];
           cell.v = cell.v[0];
         }
         if (cell.v === null) {
@@ -11129,32 +11438,40 @@ function sheet_add_aoa(_ws, data, opts) {
             cell.v = 0;
           } else if (!o3.sheetStubs) continue;
           else cell.t = "z";
-        } else if (typeof cell.v === "number") cell.t = "n";
-        else if (typeof cell.v === "boolean") cell.t = "b";
+        } else if (typeof cell.v === "number") {
+          if (isFinite(cell.v)) cell.t = "n";
+          else if (isNaN(cell.v)) {
+            cell.t = "e";
+            cell.v = 15;
+          } else {
+            cell.t = "e";
+            cell.v = 7;
+          }
+        } else if (typeof cell.v === "boolean") cell.t = "b";
         else if (cell.v instanceof Date) {
           cell.z = o3.dateNF || table_fmt[14];
+          if (!o3.UTC) cell.v = local_to_utc(cell.v);
           if (o3.cellDates) {
             cell.t = "d";
-            cell.w = SSF_format(cell.z, datenum(cell.v));
+            cell.w = SSF_format(cell.z, datenum(cell.v, o3.date1904));
           } else {
             cell.t = "n";
-            cell.v = datenum(cell.v);
+            cell.v = datenum(cell.v, o3.date1904);
             cell.w = SSF_format(cell.z, cell.v);
           }
         } else cell.t = "s";
       }
       if (dense) {
-        if (!ws2[__R]) ws2[__R] = [];
-        if (ws2[__R][__C] && ws2[__R][__C].z) cell.z = ws2[__R][__C].z;
-        ws2[__R][__C] = cell;
+        if (row[__C] && row[__C].z) cell.z = row[__C].z;
+        row[__C] = cell;
       } else {
-        var cell_ref = encode_cell({ c: __C, r: __R });
+        var cell_ref = encode_col(__C) + (__R + 1);
         if (ws2[cell_ref] && ws2[cell_ref].z) cell.z = ws2[cell_ref].z;
         ws2[cell_ref] = cell;
       }
     }
   }
-  if (range.s.c < 1e7) ws2["!ref"] = encode_range(range);
+  if (seen && range.s.c < 104e5) ws2["!ref"] = encode_range(range);
   return ws2;
 }
 function aoa_to_sheet(data, opts) {
@@ -11303,272 +11620,170 @@ var VT_STRING = 80;
 var VT_USTR = 81;
 var VT_CUSTOM = [VT_STRING, VT_USTR];
 var DocSummaryPIDDSI = {
-  /*::[*/
   1: { n: "CodePage", t: VT_I2 },
-  /*::[*/
   2: { n: "Category", t: VT_STRING },
-  /*::[*/
   3: { n: "PresentationFormat", t: VT_STRING },
-  /*::[*/
   4: { n: "ByteCount", t: VT_I4 },
-  /*::[*/
   5: { n: "LineCount", t: VT_I4 },
-  /*::[*/
   6: { n: "ParagraphCount", t: VT_I4 },
-  /*::[*/
   7: { n: "SlideCount", t: VT_I4 },
-  /*::[*/
   8: { n: "NoteCount", t: VT_I4 },
-  /*::[*/
   9: { n: "HiddenCount", t: VT_I4 },
-  /*::[*/
   10: { n: "MultimediaClipCount", t: VT_I4 },
-  /*::[*/
   11: { n: "ScaleCrop", t: VT_BOOL },
-  /*::[*/
   12: {
     n: "HeadingPairs",
     t: VT_VECTOR_VARIANT
     /* VT_VECTOR | VT_VARIANT */
   },
-  /*::[*/
   13: {
     n: "TitlesOfParts",
     t: VT_VECTOR_LPSTR
     /* VT_VECTOR | VT_LPSTR */
   },
-  /*::[*/
   14: { n: "Manager", t: VT_STRING },
-  /*::[*/
   15: { n: "Company", t: VT_STRING },
-  /*::[*/
   16: { n: "LinksUpToDate", t: VT_BOOL },
-  /*::[*/
   17: { n: "CharacterCount", t: VT_I4 },
-  /*::[*/
   19: { n: "SharedDoc", t: VT_BOOL },
-  /*::[*/
   22: { n: "HyperlinksChanged", t: VT_BOOL },
-  /*::[*/
   23: { n: "AppVersion", t: VT_I4, p: "version" },
-  /*::[*/
   24: { n: "DigSig", t: VT_BLOB },
-  /*::[*/
   26: { n: "ContentType", t: VT_STRING },
-  /*::[*/
   27: { n: "ContentStatus", t: VT_STRING },
-  /*::[*/
   28: { n: "Language", t: VT_STRING },
-  /*::[*/
   29: { n: "Version", t: VT_STRING },
-  /*::[*/
   255: {},
   /* [MS-OLEPS] 2.18 */
-  /*::[*/
   2147483648: { n: "Locale", t: VT_UI4 },
-  /*::[*/
   2147483651: { n: "Behavior", t: VT_UI4 },
-  /*::[*/
   1919054434: {}
 };
 var SummaryPIDSI = {
-  /*::[*/
   1: { n: "CodePage", t: VT_I2 },
-  /*::[*/
   2: { n: "Title", t: VT_STRING },
-  /*::[*/
   3: { n: "Subject", t: VT_STRING },
-  /*::[*/
   4: { n: "Author", t: VT_STRING },
-  /*::[*/
   5: { n: "Keywords", t: VT_STRING },
-  /*::[*/
   6: { n: "Comments", t: VT_STRING },
-  /*::[*/
   7: { n: "Template", t: VT_STRING },
-  /*::[*/
   8: { n: "LastAuthor", t: VT_STRING },
-  /*::[*/
   9: { n: "RevNumber", t: VT_STRING },
-  /*::[*/
   10: { n: "EditTime", t: VT_FILETIME },
-  /*::[*/
   11: { n: "LastPrinted", t: VT_FILETIME },
-  /*::[*/
   12: { n: "CreatedDate", t: VT_FILETIME },
-  /*::[*/
   13: { n: "ModifiedDate", t: VT_FILETIME },
-  /*::[*/
   14: { n: "PageCount", t: VT_I4 },
-  /*::[*/
   15: { n: "WordCount", t: VT_I4 },
-  /*::[*/
   16: { n: "CharCount", t: VT_I4 },
-  /*::[*/
   17: { n: "Thumbnail", t: VT_CF },
-  /*::[*/
   18: { n: "Application", t: VT_STRING },
-  /*::[*/
   19: { n: "DocSecurity", t: VT_I4 },
-  /*::[*/
   255: {},
   /* [MS-OLEPS] 2.18 */
-  /*::[*/
   2147483648: { n: "Locale", t: VT_UI4 },
-  /*::[*/
   2147483651: { n: "Behavior", t: VT_UI4 },
-  /*::[*/
   1919054434: {}
 };
 var CountryEnum = {
-  /*::[*/
   1: "US",
   // United States
-  /*::[*/
   2: "CA",
   // Canada
-  /*::[*/
   3: "",
   // Latin America (except Brazil)
-  /*::[*/
   7: "RU",
   // Russia
-  /*::[*/
   20: "EG",
   // Egypt
-  /*::[*/
   30: "GR",
   // Greece
-  /*::[*/
   31: "NL",
   // Netherlands
-  /*::[*/
   32: "BE",
   // Belgium
-  /*::[*/
   33: "FR",
   // France
-  /*::[*/
   34: "ES",
   // Spain
-  /*::[*/
   36: "HU",
   // Hungary
-  /*::[*/
   39: "IT",
   // Italy
-  /*::[*/
   41: "CH",
   // Switzerland
-  /*::[*/
   43: "AT",
   // Austria
-  /*::[*/
   44: "GB",
   // United Kingdom
-  /*::[*/
   45: "DK",
   // Denmark
-  /*::[*/
   46: "SE",
   // Sweden
-  /*::[*/
   47: "NO",
   // Norway
-  /*::[*/
   48: "PL",
   // Poland
-  /*::[*/
   49: "DE",
   // Germany
-  /*::[*/
   52: "MX",
   // Mexico
-  /*::[*/
   55: "BR",
   // Brazil
-  /*::[*/
   61: "AU",
   // Australia
-  /*::[*/
   64: "NZ",
   // New Zealand
-  /*::[*/
   66: "TH",
   // Thailand
-  /*::[*/
   81: "JP",
   // Japan
-  /*::[*/
   82: "KR",
   // Korea
-  /*::[*/
   84: "VN",
   // Viet Nam
-  /*::[*/
   86: "CN",
   // China
-  /*::[*/
   90: "TR",
   // Turkey
-  /*::[*/
   105: "JS",
   // Ramastan
-  /*::[*/
   213: "DZ",
   // Algeria
-  /*::[*/
   216: "MA",
   // Morocco
-  /*::[*/
   218: "LY",
   // Libya
-  /*::[*/
   351: "PT",
   // Portugal
-  /*::[*/
   354: "IS",
   // Iceland
-  /*::[*/
   358: "FI",
   // Finland
-  /*::[*/
   420: "CZ",
   // Czech Republic
-  /*::[*/
   886: "TW",
   // Taiwan
-  /*::[*/
   961: "LB",
   // Lebanon
-  /*::[*/
   962: "JO",
   // Jordan
-  /*::[*/
   963: "SY",
   // Syria
-  /*::[*/
   964: "IQ",
   // Iraq
-  /*::[*/
   965: "KW",
   // Kuwait
-  /*::[*/
   966: "SA",
   // Saudi Arabia
-  /*::[*/
   971: "AE",
   // United Arab Emirates
-  /*::[*/
   972: "IL",
   // Israel
-  /*::[*/
   974: "QA",
   // Qatar
-  /*::[*/
   981: "IR",
   // Iran
-  /*::[*/
   65535: "US"
   // United States
 };
@@ -11666,9 +11881,9 @@ var _XLSIcv = /* @__PURE__ */ rgbify([
   3355545,
   3355443,
   /* Other entries to appease BIFF8/12 */
-  16777215,
-  /* 0x40 icvForeground ?? */
   0,
+  /* 0x40 icvForeground ?? */
+  16777215,
   /* 0x41 icvBackground ?? */
   0,
   /* 0x42 icvFrame ?? */
@@ -11705,23 +11920,14 @@ var _XLSIcv = /* @__PURE__ */ rgbify([
 ]);
 var XLSIcv = /* @__PURE__ */ dup(_XLSIcv);
 var BErr = {
-  /*::[*/
   0: "#NULL!",
-  /*::[*/
   7: "#DIV/0!",
-  /*::[*/
   15: "#VALUE!",
-  /*::[*/
   23: "#REF!",
-  /*::[*/
   29: "#NAME?",
-  /*::[*/
   36: "#NUM!",
-  /*::[*/
   42: "#N/A",
-  /*::[*/
   43: "#GETTING_DATA",
-  /*::[*/
   255: "#WTF?"
 };
 var RBErr = {
@@ -11735,6 +11941,22 @@ var RBErr = {
   "#GETTING_DATA": 43,
   "#WTF?": 255
 };
+var XLSLblBuiltIn = [
+  "_xlnm.Consolidate_Area",
+  "_xlnm.Auto_Open",
+  "_xlnm.Auto_Close",
+  "_xlnm.Extract",
+  "_xlnm.Database",
+  "_xlnm.Criteria",
+  "_xlnm.Print_Area",
+  "_xlnm.Print_Titles",
+  "_xlnm.Recorder",
+  "_xlnm.Data_Form",
+  "_xlnm.Auto_Activate",
+  "_xlnm.Auto_Deactivate",
+  "_xlnm.Sheet_Title",
+  "_xlnm._FilterDatabase"
+];
 var ct2type = {
   /* Workbook */
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml": "workbooks",
@@ -11910,7 +12132,7 @@ function parse_ct(data) {
         ct3.xmlns = y3["xmlns" + (y3[0].match(/<(\w+):/) || ["", ""])[1]];
         break;
       case "<Default":
-        ctext[y3.Extension] = y3.ContentType;
+        ctext[y3.Extension.toLowerCase()] = y3.ContentType;
         break;
       case "<Override":
         if (ct3[ct2type[y3.ContentType]] !== void 0) ct3[ct2type[y3.ContentType]].push(y3.PartName);
@@ -11956,6 +12178,7 @@ var RELS = {
   XLMETA: "http://schemas.openxmlformats.org/officeDocument/2006/relationships/sheetMetadata",
   TCMNT: "http://schemas.microsoft.com/office/2017/10/relationships/threadedComment",
   PEOPLE: "http://schemas.microsoft.com/office/2017/10/relationships/person",
+  CONN: "http://schemas.openxmlformats.org/officeDocument/2006/relationships/connections",
   VBA: "http://schemas.microsoft.com/office/2006/relationships/vbaProject"
 };
 function get_rels_path(file) {
@@ -11974,7 +12197,7 @@ function parse_rels(data, currentFilePath) {
     if (y3[0] === "<Relationship") {
       var rel = {};
       rel.Type = y3.Type;
-      rel.Target = y3.Target;
+      rel.Target = unescapexml(y3.Target);
       rel.Id = y3.Id;
       if (y3.TargetMode) rel.TargetMode = y3.TargetMode;
       var canonictarget = y3.TargetMode === "External" ? y3.Target : resolve_path(y3.Target, currentFilePath);
@@ -11990,25 +12213,24 @@ function parse_manifest(d3, opts) {
   var str = xlml_normalize(d3);
   var Rn2;
   var FEtag;
-  while (Rn2 = xlmlregex.exec(str)) switch (Rn2[3]) {
-    case "manifest":
-      break;
-    // 4.2 <manifest:manifest>
-    case "file-entry":
-      FEtag = parsexmltag(Rn2[0], false);
-      if (FEtag.path == "/" && FEtag.type !== CT_ODS) throw new Error("This OpenDocument is not a spreadsheet");
-      break;
-    case "encryption-data":
-    // 4.4 <manifest:encryption-data>
-    case "algorithm":
-    // 4.5 <manifest:algorithm>
-    case "start-key-generation":
-    // 4.6 <manifest:start-key-generation>
-    case "key-derivation":
-      throw new Error("Unsupported ODS Encryption");
-    default:
-      if (opts && opts.WTF) throw Rn2;
-  }
+  while (Rn2 = xlmlregex.exec(str))
+    switch (Rn2[3]) {
+      case "manifest":
+        break;
+      case "file-entry":
+        FEtag = parsexmltag(Rn2[0], false);
+        if (FEtag.path == "/" && FEtag.type !== CT_ODS)
+          throw new Error("This OpenDocument is not a spreadsheet");
+        break;
+      case "encryption-data":
+      case "algorithm":
+      case "start-key-generation":
+      case "key-derivation":
+        throw new Error("Unsupported ODS Encryption");
+      default:
+        if (opts && opts.WTF)
+          throw Rn2;
+    }
 }
 var CORE_PROPS = [
   ["cp:category", "Category"],
@@ -12027,20 +12249,11 @@ var CORE_PROPS = [
   ["dcterms:created", "CreatedDate", "date"],
   ["dcterms:modified", "ModifiedDate", "date"]
 ];
-var CORE_PROPS_REGEX = /* @__PURE__ */ (function() {
-  var r3 = new Array(CORE_PROPS.length);
-  for (var i3 = 0; i3 < CORE_PROPS.length; ++i3) {
-    var f3 = CORE_PROPS[i3];
-    var g3 = "(?:" + f3[0].slice(0, f3[0].indexOf(":")) + ":)" + f3[0].slice(f3[0].indexOf(":") + 1);
-    r3[i3] = new RegExp("<" + g3 + "[^>]*>([\\s\\S]*?)</" + g3 + ">");
-  }
-  return r3;
-})();
 function parse_core_props(data) {
   var p2 = {};
   data = utf8read(data);
   for (var i3 = 0; i3 < CORE_PROPS.length; ++i3) {
-    var f3 = CORE_PROPS[i3], cur = data.match(CORE_PROPS_REGEX[i3]);
+    var f3 = CORE_PROPS[i3], cur = str_match_xml(data, f3[0]);
     if (cur != null && cur.length > 0) p2[f3[1]] = unescapexml(cur[1]);
     if (f3[2] === "date" && p2[f3[1]]) p2[f3[1]] = parseDate(p2[f3[1]]);
   }
@@ -12112,7 +12325,7 @@ function parse_ext_props(data, p2, opts) {
   if (!p2) p2 = {};
   data = utf8read(data);
   EXT_PROPS.forEach(function(f3) {
-    var xml = (data.match(matchtag(f3[0])) || [])[1];
+    var xml = (str_match_xml_ns(data, f3[0]) || [])[1];
     switch (f3[2]) {
       case "string":
         if (xml) p2[f3[1]] = unescapexml(xml);
@@ -12121,7 +12334,7 @@ function parse_ext_props(data, p2, opts) {
         p2[f3[1]] = xml === "true";
         break;
       case "raw":
-        var cur = data.match(new RegExp("<" + f3[0] + "[^>]*>([\\s\\S]*?)</" + f3[0] + ">"));
+        var cur = str_match_xml(data, f3[0]);
         if (cur && cur.length > 0) q3[f3[1]] = cur[1];
         break;
     }
@@ -12129,13 +12342,13 @@ function parse_ext_props(data, p2, opts) {
   if (q3.HeadingPairs && q3.TitlesOfParts) load_props_pairs(q3.HeadingPairs, q3.TitlesOfParts, p2, opts);
   return p2;
 }
-var custregex = /<[^>]+>[^<]*/g;
+var custregex = /<[^<>]+>[^<]*/g;
 function parse_cust_props(data, opts) {
   var p2 = {}, name = "";
   var m3 = data.match(custregex);
   if (m3) for (var i3 = 0; i3 != m3.length; ++i3) {
     var x3 = m3[i3], y3 = parsexmltag(x3);
-    switch (y3[0]) {
+    switch (strip_ns(y3[0])) {
       case "<?xml":
         break;
       case "<Properties":
@@ -12225,10 +12438,10 @@ var XLMLDocPropsMap = {
   /* NOTE: missing from schema */
 };
 var evert_XLMLDPM;
-function xlml_set_prop(Props, tag, val) {
+function xlml_set_prop(Props, tag, val2) {
   if (!evert_XLMLDPM) evert_XLMLDPM = evert(XLMLDocPropsMap);
   tag = evert_XLMLDPM[tag] || tag;
-  Props[tag] = val;
+  Props[tag] = val2;
 }
 function parse_FILETIME(blob) {
   var dwLowDateTime = blob.read_shift(4), dwHighDateTime = blob.read_shift(4);
@@ -12330,9 +12543,13 @@ function parse_TypedPropertyValue(blob, type, _opts) {
       ret = blob.read_shift(4);
       return ret;
     case 30:
-      return parse_lpstr(blob, t3, 4).replace(chr0, "");
+      blob.l += 4;
+      val = parse_VtString(blob, blob[blob.l - 4]).replace(/(^|[^\u0000])\u0000+$/, "$1");
+      break;
     case 31:
-      return parse_lpwstr(blob);
+      blob.l += 4;
+      val = parse_VtString(blob, blob[blob.l - 4]).replace(/(^|[^\u0000])\u0000+$/, "$1");
+      break;
     case 64:
       return parse_FILETIME(blob);
     case 65:
@@ -12402,6 +12619,7 @@ function parse_PropertySet(blob, PIDSI) {
       if (fail) throw new Error("Read Error: Expected address " + Props[i3][1] + " at " + blob.l + " :" + i3);
     }
     if (PIDSI) {
+      if (Props[i3][0] == 0 && Props.length > i3 + 1 && Props[i3][1] == Props[i3 + 1][1]) continue;
       var piddsi = PIDSI[Props[i3][0]];
       PropH[piddsi.n] = parse_TypedPropertyValue(blob, piddsi.t, { raw: true });
       if (piddsi.p === "version") PropH[piddsi.n] = String(PropH[piddsi.n] >> 16) + "." + ("0000" + String(PropH[piddsi.n] & 65535)).slice(-4);
@@ -12454,44 +12672,44 @@ function parse_PropertySet(blob, PIDSI) {
         DictObj = parse_dictionary(blob, CodePage);
       } else {
         var name = DictObj[Props[i3][0]];
-        var val;
+        var val2;
         switch (blob[blob.l]) {
           case 65:
             blob.l += 4;
-            val = parse_BLOB(blob);
+            val2 = parse_BLOB(blob);
             break;
           case 30:
             blob.l += 4;
-            val = parse_VtString(blob, blob[blob.l - 4]).replace(/\u0000+$/, "");
+            val2 = parse_VtString(blob, blob[blob.l - 4]).replace(/(^|[^\u0000])\u0000+$/, "$1");
             break;
           case 31:
             blob.l += 4;
-            val = parse_VtString(blob, blob[blob.l - 4]).replace(/\u0000+$/, "");
+            val2 = parse_VtString(blob, blob[blob.l - 4]).replace(/(^|[^\u0000])\u0000+$/, "$1");
             break;
           case 3:
             blob.l += 4;
-            val = blob.read_shift(4, "i");
+            val2 = blob.read_shift(4, "i");
             break;
           case 19:
             blob.l += 4;
-            val = blob.read_shift(4);
+            val2 = blob.read_shift(4);
             break;
           case 5:
             blob.l += 4;
-            val = blob.read_shift(8, "f");
+            val2 = blob.read_shift(8, "f");
             break;
           case 11:
             blob.l += 4;
-            val = parsebool(blob, 4);
+            val2 = parsebool(blob, 4);
             break;
           case 64:
             blob.l += 4;
-            val = parseDate(parse_FILETIME(blob));
+            val2 = parseDate(parse_FILETIME(blob));
             break;
           default:
             throw new Error("unparsed value: " + blob[blob.l]);
         }
-        PropH[name] = val;
+        PropH[name] = val2;
       }
     }
   }
@@ -12714,11 +12932,16 @@ function parse_LongRGB(blob, length) {
   x3[3] = 0;
   return x3;
 }
-function parse_XLSCell(blob) {
+function parse_XLSCell(blob, length, opts) {
   var rw = blob.read_shift(2);
   var col = blob.read_shift(2);
-  var ixfe = blob.read_shift(2);
-  return { r: rw, c: col, ixfe };
+  var ret = { r: rw, c: col, ixfe: 0 };
+  if (opts && opts.biff == 2 || length == 7) {
+    var flags = blob.read_shift(1);
+    ret.ixfe = flags & 63;
+    blob.l += 2;
+  } else ret.ixfe = blob.read_shift(2);
+  return ret;
 }
 function parse_frtHeader(blob) {
   var rt3 = blob.read_shift(2);
@@ -12792,61 +13015,42 @@ function parse_FtSkip(blob) {
   blob.l += blob.read_shift(2);
 }
 var FtTab = {
-  /*::[*/
   0: parse_FtSkip,
   /* FtEnd */
-  /*::[*/
   4: parse_FtSkip,
   /* FtMacro */
-  /*::[*/
   5: parse_FtSkip,
   /* FtButton */
-  /*::[*/
   6: parse_FtSkip,
   /* FtGmo */
-  /*::[*/
   7: parse_FtCf,
   /* FtCf */
-  /*::[*/
   8: parse_FtSkip,
   /* FtPioGrbit */
-  /*::[*/
   9: parse_FtSkip,
   /* FtPictFmla */
-  /*::[*/
   10: parse_FtSkip,
   /* FtCbls */
-  /*::[*/
   11: parse_FtSkip,
   /* FtRbo */
-  /*::[*/
   12: parse_FtSkip,
   /* FtSbs */
-  /*::[*/
   13: parse_FtNts,
   /* FtNts */
-  /*::[*/
   14: parse_FtSkip,
   /* FtSbsFmla */
-  /*::[*/
   15: parse_FtSkip,
   /* FtGboData */
-  /*::[*/
   16: parse_FtSkip,
   /* FtEdoData */
-  /*::[*/
   17: parse_FtSkip,
   /* FtRboData */
-  /*::[*/
   18: parse_FtSkip,
   /* FtCblsData */
-  /*::[*/
   19: parse_FtSkip,
   /* FtLbsData */
-  /*::[*/
   20: parse_FtSkip,
   /* FtCblsFmla */
-  /*::[*/
   21: parse_FtCmo
 };
 function parse_FtArray(blob, length) {
@@ -12856,7 +13060,7 @@ function parse_FtArray(blob, length) {
     var ft3 = blob.read_shift(2);
     blob.l -= 2;
     try {
-      fts.push(FtTab[ft3](blob, tgt - blob.l));
+      fts[ft3] = FtTab[ft3](blob, tgt - blob.l);
     } catch (e3) {
       blob.l = tgt;
       return fts;
@@ -12914,6 +13118,12 @@ function parse_WsBool(blob, length, opts) {
   return { fDialog: flags & 16, fBelow: flags & 64, fRight: flags & 128 };
 }
 function parse_BoundSheet8(blob, length, opts) {
+  var name = "";
+  if (opts.biff == 4) {
+    name = parse_ShortXLUnicodeString(blob, 0, opts);
+    if (name.length === 0) name = "Sheet1";
+    return { name };
+  }
   var pos = blob.read_shift(4);
   var hidden = blob.read_shift(1) & 3;
   var dt3 = blob.read_shift(1);
@@ -12931,7 +13141,7 @@ function parse_BoundSheet8(blob, length, opts) {
       dt3 = "VBAModule";
       break;
   }
-  var name = parse_ShortXLUnicodeString(blob, 0, opts);
+  name = parse_ShortXLUnicodeString(blob, 0, opts);
   if (name.length === 0) name = "Sheet1";
   return { pos, hs: hidden, dt: dt3, name };
 }
@@ -13030,16 +13240,15 @@ function parse_Font(blob, length, opts) {
   o3.name = parse_ShortXLUnicodeString(blob, 0, opts);
   return o3;
 }
-function parse_LabelSst(blob) {
-  var cell = parse_XLSCell(blob);
+function parse_LabelSst(blob, length, opts) {
+  var cell = parse_XLSCell(blob, length, opts);
   cell.isst = blob.read_shift(4);
   return cell;
 }
 function parse_Label(blob, length, opts) {
   if (opts.biffguess && opts.biff == 2) opts.biff = 5;
   var target = blob.l + length;
-  var cell = parse_XLSCell(blob, 6);
-  if (opts.biff == 2) blob.l++;
+  var cell = parse_XLSCell(blob, length, opts);
   var str = parse_XLUnicodeString(blob, target - blob.l, opts);
   cell.val = str;
   return cell;
@@ -13129,6 +13338,35 @@ function parse_XF(blob, length, opts) {
   o3.data = parse_CellStyleXF(blob, length, o3.fStyle, opts);
   return o3;
 }
+function parse_BIFF2XF(blob) {
+  var o3 = {};
+  o3.ifnt = blob.read_shift(1);
+  blob.l++;
+  o3.flags = blob.read_shift(1);
+  o3.numFmtId = o3.flags & 63;
+  o3.flags >>= 6;
+  o3.fStyle = 0;
+  o3.data = {};
+  return o3;
+}
+function parse_BIFF3XF(blob) {
+  var o3 = {};
+  o3.ifnt = blob.read_shift(1);
+  o3.numFmtId = blob.read_shift(1);
+  o3.flags = blob.read_shift(2);
+  o3.fStyle = o3.flags >> 2 & 1;
+  o3.data = {};
+  return o3;
+}
+function parse_BIFF4XF(blob) {
+  var o3 = {};
+  o3.ifnt = blob.read_shift(1);
+  o3.numFmtId = blob.read_shift(1);
+  o3.flags = blob.read_shift(2);
+  o3.fStyle = o3.flags >> 2 & 1;
+  o3.data = {};
+  return o3;
+}
 function parse_Guts(blob) {
   blob.l += 4;
   var out = [blob.read_shift(2), blob.read_shift(2)];
@@ -13138,16 +13376,15 @@ function parse_Guts(blob) {
   return out;
 }
 function parse_BoolErr(blob, length, opts) {
-  var cell = parse_XLSCell(blob, 6);
-  if (opts.biff == 2 || length == 9) ++blob.l;
-  var val = parse_Bes(blob, 2);
-  cell.val = val;
-  cell.t = val === true || val === false ? "b" : "e";
+  var cell = parse_XLSCell(blob, 6, opts);
+  var val2 = parse_Bes(blob, 2);
+  cell.val = val2;
+  cell.t = val2 === true || val2 === false ? "b" : "e";
   return cell;
 }
 function parse_Number(blob, length, opts) {
   if (opts.biffguess && opts.biff == 2) opts.biff = 5;
-  var cell = parse_XLSCell(blob, 6);
+  var cell = parse_XLSCell(blob, 6, opts);
   var xnum = parse_Xnum(blob, 8);
   cell.val = xnum;
   return cell;
@@ -13182,22 +13419,6 @@ function parse_ExternName(blob, length, opts) {
   if (typeof body === "string") o3.Name = body;
   return o3;
 }
-var XLSLblBuiltIn = [
-  "_xlnm.Consolidate_Area",
-  "_xlnm.Auto_Open",
-  "_xlnm.Auto_Close",
-  "_xlnm.Extract",
-  "_xlnm.Database",
-  "_xlnm.Criteria",
-  "_xlnm.Print_Area",
-  "_xlnm.Print_Titles",
-  "_xlnm.Recorder",
-  "_xlnm.Data_Form",
-  "_xlnm.Auto_Activate",
-  "_xlnm.Auto_Deactivate",
-  "_xlnm.Sheet_Title",
-  "_xlnm._FilterDatabase"
-];
 function parse_Lbl(blob, length, opts) {
   var target = blob.l + length;
   var flags = blob.read_shift(2);
@@ -13225,6 +13446,7 @@ function parse_Lbl(blob, length, opts) {
 }
 function parse_ExternSheet(blob, length, opts) {
   if (opts.biff < 8) return parse_BIFF5ExternSheet(blob, length, opts);
+  if (!(opts.biff > 8) && length == blob[blob.l] + (blob[blob.l + 1] == 3 ? 1 : 0) + 1) return parse_BIFF5ExternSheet(blob, length, opts);
   var o3 = [], target = blob.l + length, len = blob.read_shift(opts.biff > 8 ? 4 : 2);
   while (len-- !== 0) o3.push(parse_XTI(blob, opts.biff > 8 ? 12 : 6, opts));
   if (blob.l != target) throw new Error("Bad ExternSheet: " + blob.l + " != " + target);
@@ -13278,14 +13500,19 @@ function parse_MTRSettings(blob) {
   return [fMTREnabled, fUserSetThreadCount, cUserThreadCount];
 }
 function parse_NoteSh(blob, length, opts) {
-  if (opts.biff < 8) return;
   var row = blob.read_shift(2), col = blob.read_shift(2);
   var flags = blob.read_shift(2), idObj = blob.read_shift(2);
   var stAuthor = parse_XLUnicodeString2(blob, 0, opts);
-  if (opts.biff < 8) blob.read_shift(1);
   return [{ r: row, c: col }, stAuthor, idObj, flags];
 }
 function parse_Note(blob, length, opts) {
+  if (opts && opts.biff < 8) {
+    var row = blob.read_shift(2), col = blob.read_shift(2);
+    if (row == 65535 || row == -1) return;
+    var cch = blob.read_shift(2);
+    var cmnt = blob.read_shift(Math.min(cch, 2048), "cpstr");
+    return [{ r: row, c: col }, cmnt];
+  }
   return parse_NoteSh(blob, length, opts);
 }
 function parse_MergeCells(blob, length) {
@@ -13453,24 +13680,21 @@ function parse_ImData(blob) {
 }
 function parse_BIFF2STR(blob, length, opts) {
   if (opts.biffguess && opts.biff == 5) opts.biff = 2;
-  var cell = parse_XLSCell(blob, 6);
-  ++blob.l;
+  var cell = parse_XLSCell(blob, 7, opts);
   var str = parse_XLUnicodeString2(blob, length - 7, opts);
   cell.t = "str";
   cell.val = str;
   return cell;
 }
-function parse_BIFF2NUM(blob) {
-  var cell = parse_XLSCell(blob, 6);
-  ++blob.l;
+function parse_BIFF2NUM(blob, length, opts) {
+  var cell = parse_XLSCell(blob, 7, opts);
   var num = parse_Xnum(blob, 8);
   cell.t = "n";
   cell.val = num;
   return cell;
 }
-function parse_BIFF2INT(blob) {
-  var cell = parse_XLSCell(blob, 6);
-  ++blob.l;
+function parse_BIFF2INT(blob, length, opts) {
+  var cell = parse_XLSCell(blob, 7, opts);
   var num = blob.read_shift(2);
   cell.t = "n";
   cell.val = num;
@@ -13484,6 +13708,15 @@ function parse_BIFF2STRING(blob) {
   }
   return blob.read_shift(cch, "sbcs-cont");
 }
+function parse_BIFF2BOOLERR(blob, length, opts) {
+  var bestart = blob.l + 7;
+  var cell = parse_XLSCell(blob, 6, opts);
+  blob.l = bestart;
+  var val2 = parse_Bes(blob, 2);
+  cell.val = val2;
+  cell.t = val2 === true || val2 === false ? "b" : "e";
+  return cell;
+}
 function parse_BIFF2FONTXTRA(blob, length) {
   blob.l += 6;
   blob.l += 2;
@@ -13494,7 +13727,7 @@ function parse_BIFF2FONTXTRA(blob, length) {
 }
 function parse_RString(blob, length, opts) {
   var end = blob.l + length;
-  var cell = parse_XLSCell(blob, 6);
+  var cell = parse_XLSCell(blob, 6, opts);
   var cch = blob.read_shift(2);
   var str = parse_XLUnicodeStringNoCch(blob, cch, opts);
   blob.l = end;
@@ -13502,204 +13735,114 @@ function parse_RString(blob, length, opts) {
   cell.val = str;
   return cell;
 }
+function parse_BIFF4SheetInfo(blob) {
+  var flags = blob.read_shift(4);
+  var cch = blob.read_shift(1), name = blob.read_shift(cch, "sbcs");
+  if (name.length === 0) name = "Sheet1";
+  return { flags, name };
+}
 var DBF_SUPPORTED_VERSIONS = [2, 3, 48, 49, 131, 139, 140, 245];
 var DBF = /* @__PURE__ */ (function() {
   var dbf_codepage_map = {
     /* Code Pages Supported by Visual FoxPro */
-    /*::[*/
     1: 437,
-    /*::[*/
     2: 850,
-    /*::[*/
     3: 1252,
-    /*::[*/
     4: 1e4,
-    /*::[*/
     100: 852,
-    /*::[*/
     101: 866,
-    /*::[*/
     102: 865,
-    /*::[*/
     103: 861,
-    /*::[*/
     104: 895,
-    /*::[*/
     105: 620,
-    /*::[*/
     106: 737,
-    /*::[*/
     107: 857,
-    /*::[*/
     120: 950,
-    /*::[*/
     121: 949,
-    /*::[*/
     122: 936,
-    /*::[*/
     123: 932,
-    /*::[*/
     124: 874,
-    /*::[*/
     125: 1255,
-    /*::[*/
     126: 1256,
-    /*::[*/
     150: 10007,
-    /*::[*/
     151: 10029,
-    /*::[*/
     152: 10006,
-    /*::[*/
     200: 1250,
-    /*::[*/
     201: 1251,
-    /*::[*/
     202: 1254,
-    /*::[*/
     203: 1253,
     /* shapefile DBF extension */
-    /*::[*/
     0: 20127,
-    /*::[*/
     8: 865,
-    /*::[*/
     9: 437,
-    /*::[*/
     10: 850,
-    /*::[*/
     11: 437,
-    /*::[*/
     13: 437,
-    /*::[*/
     14: 850,
-    /*::[*/
     15: 437,
-    /*::[*/
     16: 850,
-    /*::[*/
     17: 437,
-    /*::[*/
     18: 850,
-    /*::[*/
     19: 932,
-    /*::[*/
     20: 850,
-    /*::[*/
     21: 437,
-    /*::[*/
     22: 850,
-    /*::[*/
     23: 865,
-    /*::[*/
     24: 437,
-    /*::[*/
     25: 437,
-    /*::[*/
     26: 850,
-    /*::[*/
     27: 437,
-    /*::[*/
     28: 863,
-    /*::[*/
     29: 850,
-    /*::[*/
     31: 852,
-    /*::[*/
     34: 852,
-    /*::[*/
     35: 852,
-    /*::[*/
     36: 860,
-    /*::[*/
     37: 850,
-    /*::[*/
     38: 866,
-    /*::[*/
     55: 850,
-    /*::[*/
     64: 852,
-    /*::[*/
     77: 936,
-    /*::[*/
     78: 949,
-    /*::[*/
     79: 950,
-    /*::[*/
     80: 874,
-    /*::[*/
     87: 1252,
-    /*::[*/
     88: 1252,
-    /*::[*/
     89: 1252,
-    /*::[*/
     108: 863,
-    /*::[*/
     134: 737,
-    /*::[*/
     135: 852,
-    /*::[*/
     136: 857,
-    /*::[*/
     204: 1257,
-    /*::[*/
     255: 16969
   };
   var dbf_reverse_map = evert({
-    /*::[*/
     1: 437,
-    /*::[*/
     2: 850,
-    /*::[*/
     3: 1252,
-    /*::[*/
     4: 1e4,
-    /*::[*/
     100: 852,
-    /*::[*/
     101: 866,
-    /*::[*/
     102: 865,
-    /*::[*/
     103: 861,
-    /*::[*/
     104: 895,
-    /*::[*/
     105: 620,
-    /*::[*/
     106: 737,
-    /*::[*/
     107: 857,
-    /*::[*/
     120: 950,
-    /*::[*/
     121: 949,
-    /*::[*/
     122: 936,
-    /*::[*/
     123: 932,
-    /*::[*/
     124: 874,
-    /*::[*/
     125: 1255,
-    /*::[*/
     126: 1256,
-    /*::[*/
     150: 10007,
-    /*::[*/
     151: 10029,
-    /*::[*/
     152: 10006,
-    /*::[*/
     200: 1250,
-    /*::[*/
     201: 1251,
-    /*::[*/
     202: 1254,
-    /*::[*/
     203: 1253,
-    /*::[*/
     0: 20127
   });
   function dbf_to_aoa(buf, opts) {
@@ -13779,7 +13922,7 @@ var DBF = /* @__PURE__ */ (function() {
     var ww = l7 ? 32 : 11;
     while (d3.l < hend && d3[d3.l] != 13) {
       field = {};
-      field.name = $cptable.utils.decode(current_cp, d3.slice(d3.l, d3.l + ww)).replace(/[\u0000\r\n].*$/g, "");
+      field.name = (typeof $cptable !== "undefined" ? $cptable.utils.decode(current_cp, d3.slice(d3.l, d3.l + ww)) : a2s(d3.slice(d3.l, d3.l + ww))).replace(/[\u0000\r\n][\S\s]*$/g, "");
       d3.l += ww;
       field.type = String.fromCharCode(d3.read_shift(1));
       if (ft3 != 2 && !l7) field.offset = d3.read_shift(4);
@@ -13845,14 +13988,18 @@ var DBF = /* @__PURE__ */ (function() {
         var dd = d3.slice(d3.l, d3.l + fields[C3].len);
         d3.l += fields[C3].len;
         prep_blob(dd, 0);
-        var s3 = $cptable.utils.decode(current_cp, dd);
+        var s3 = typeof $cptable !== "undefined" ? $cptable.utils.decode(current_cp, dd) : a2s(dd);
         switch (fields[C3].type) {
           case "C":
-            if (s3.trim().length) out[R3][C3] = s3.replace(/\s+$/, "");
+            if (s3.trim().length) out[R3][C3] = s3.replace(/([^\s])\s+$/, "$1");
             break;
           case "D":
-            if (s3.length === 8) out[R3][C3] = new Date(+s3.slice(0, 4), +s3.slice(4, 6) - 1, +s3.slice(6, 8));
-            else out[R3][C3] = s3;
+            if (s3.length === 8) {
+              out[R3][C3] = new Date(Date.UTC(+s3.slice(0, 4), +s3.slice(4, 6) - 1, +s3.slice(6, 8), 0, 0, 0, 0));
+              if (!(opts && opts.UTC)) {
+                out[R3][C3] = utc_to_local(out[R3][C3]);
+              }
+            } else out[R3][C3] = s3;
             break;
           case "F":
             out[R3][C3] = parseFloat(s3.trim());
@@ -13872,6 +14019,7 @@ var DBF = /* @__PURE__ */ (function() {
                 out[R3][C3] = false;
                 break;
               case "":
+              case "\0":
               case "?":
                 break;
               default:
@@ -13890,7 +14038,12 @@ var DBF = /* @__PURE__ */ (function() {
             out[R3][C3] = new Date(dd.read_shift(-8, "f") - 621356832e5);
             break;
           case "T":
-            out[R3][C3] = new Date((dd.read_shift(4) - 2440588) * 864e5 + dd.read_shift(4));
+            {
+              var hi2 = dd.read_shift(4), lo2 = dd.read_shift(4);
+              if (hi2 == 0 && lo2 == 0) break;
+              out[R3][C3] = new Date((hi2 - 2440588) * 864e5 + lo2);
+              if (!(opts && opts.UTC)) out[R3][C3] = utc_to_local(out[R3][C3]);
+            }
             break;
           case "Y":
             out[R3][C3] = dd.read_shift(4, "i") / 1e4 + dd.read_shift(4, "i") / 1e4 * Math.pow(2, 32);
@@ -13938,7 +14091,9 @@ var DBF = /* @__PURE__ */ (function() {
   }
   function dbf_to_workbook(buf, opts) {
     try {
-      return sheet_to_workbook(dbf_to_sheet(buf, opts), opts);
+      var o3 = sheet_to_workbook(dbf_to_sheet(buf, opts), opts);
+      o3.bookType = "dbf";
+      return o3;
     } catch (e3) {
       if (opts && opts.WTF) throw e3;
     }
@@ -13946,7 +14101,9 @@ var DBF = /* @__PURE__ */ (function() {
   }
   var _RLEN = { "B": 8, "C": 250, "L": 1, "D": 8, "?": 0, "": 0 };
   function sheet_to_dbf(ws2, opts) {
+    if (!ws2["!ref"]) throw new Error("Cannot export empty sheet to DBF");
     var o3 = opts || {};
+    var old_cp = current_codepage;
     if (+o3.codepage >= 0) set_cp(+o3.codepage);
     if (o3.type == "string") throw new Error("Cannot write DBF to JS string");
     var ba2 = buf_array();
@@ -14003,7 +14160,7 @@ var DBF = /* @__PURE__ */ (function() {
           default:
             _guess = "C";
         }
-        maxlen = Math.max(maxlen, String(col[j3]).length);
+        maxlen = Math.max(maxlen, (typeof $cptable !== "undefined" && typeof col[j3] == "string" ? $cptable.utils.encode(current_ansi, col[j3]) : String(col[j3])).length);
         guess = guess && guess != _guess ? "C" : _guess;
       }
       if (maxlen > 250) maxlen = 250;
@@ -14026,11 +14183,16 @@ var DBF = /* @__PURE__ */ (function() {
     h4.write_shift(2, 296 + 32 * hcnt);
     h4.write_shift(2, rlen);
     for (i3 = 0; i3 < 4; ++i3) h4.write_shift(4, 0);
-    h4.write_shift(4, 0 | (+dbf_reverse_map[
+    var cp = +dbf_reverse_map[
       /*::String(*/
-      current_ansi
+      current_codepage
       /*::)*/
-    ] || 3) << 8);
+    ] || 3;
+    h4.write_shift(4, 0 | cp << 8);
+    if (dbf_codepage_map[cp] != +o3.codepage) {
+      if (o3.codepage) console.error("DBF Unsupported codepage " + current_codepage + ", using 1252");
+      current_codepage = 1252;
+    }
     for (i3 = 0, j3 = 0; i3 < headers.length; ++i3) {
       if (headers[i3] == null) continue;
       var hf2 = ba2.next(32);
@@ -14065,6 +14227,7 @@ var DBF = /* @__PURE__ */ (function() {
           case "N":
             var _n2 = "0";
             if (typeof data[i3][j3] == "number") _n2 = data[i3][j3].toFixed(coldecimals[j3] || 0);
+            if (_n2.length > colwidths[j3]) _n2 = _n2.slice(0, colwidths[j3]);
             for (hcnt = 0; hcnt < colwidths[j3] - _n2.length; ++hcnt) rout.write_shift(1, 32);
             rout.write_shift(1, _n2, "sbcs");
             break;
@@ -14077,13 +14240,16 @@ var DBF = /* @__PURE__ */ (function() {
             }
             break;
           case "C":
+            var _l2 = rout.l;
             var _s2 = String(data[i3][j3] != null ? data[i3][j3] : "").slice(0, colwidths[j3]);
-            rout.write_shift(1, _s2, "sbcs");
-            for (hcnt = 0; hcnt < colwidths[j3] - _s2.length; ++hcnt) rout.write_shift(1, 32);
+            rout.write_shift(1, _s2, "cpstr");
+            _l2 += colwidths[j3] - rout.l;
+            for (hcnt = 0; hcnt < _l2; ++hcnt) rout.write_shift(1, 32);
             break;
         }
       }
     }
+    current_codepage = old_cp;
     ba2.next(1).write_shift(1, 26);
     return ba2.end();
   }
@@ -14154,19 +14320,12 @@ var SYLK = /* @__PURE__ */ (function() {
     c: 170,
     R: 174,
     "B ": 180,
-    /*::[*/
     0: 176,
-    /*::[*/
     1: 177,
-    /*::[*/
     2: 178,
-    /*::[*/
     3: 179,
-    /*::[*/
     5: 181,
-    /*::[*/
     6: 182,
-    /*::[*/
     7: 183,
     Q: 185,
     k: 186,
@@ -14190,7 +14349,11 @@ var SYLK = /* @__PURE__ */ (function() {
     "?": 191,
     "{": 223
   };
-  var sylk_char_regex = new RegExp("\x1BN(" + keys(sylk_escapes).join("|").replace(/\|\|\|/, "|\\||").replace(/([?()+])/g, "\\$1") + "|\\|)", "gm");
+  var sylk_char_regex = new RegExp("\x1BN(" + keys(sylk_escapes).join("|").replace(/\|\|\|/, "|\\||").replace(/([?()+])/g, "\\$1").replace("{", "\\{") + "|\\|)", "gm");
+  try {
+    sylk_char_regex = new RegExp("\x1BN(" + keys(sylk_escapes).join("|").replace(/\|\|\|/, "|\\||").replace(/([?()+])/g, "\\$1") + "|\\|)", "gm");
+  } catch (e3) {
+  }
   var sylk_char_fn = function(_3, $1) {
     var o3 = sylk_escapes[$1];
     return typeof o3 == "number" ? _getansi(o3) : o3;
@@ -14200,6 +14363,9 @@ var SYLK = /* @__PURE__ */ (function() {
     return newcc == 59 ? $$ : _getansi(newcc);
   };
   sylk_escapes["|"] = 254;
+  var encode_sylk_str = function($$) {
+    return $$.replace(/\n/g, "\x1B :").replace(/\r/g, "\x1B =");
+  };
   function sylk_to_aoa(d3, opts) {
     switch (opts.type) {
       case "base64":
@@ -14219,6 +14385,7 @@ var SYLK = /* @__PURE__ */ (function() {
     var next_cell_format = null;
     var sht = {}, rowinfo = [], colinfo = [], cw = [];
     var Mval = 0, j3;
+    var wb = { Workbook: { WBProps: {}, Names: [] } };
     if (+opts.codepage >= 0) set_cp(+opts.codepage);
     for (; ri2 !== records.length; ++ri2) {
       Mval = 0;
@@ -14226,7 +14393,7 @@ var SYLK = /* @__PURE__ */ (function() {
       var record = rstr.replace(/;;/g, "\0").split(";").map(function(x3) {
         return x3.replace(/\u0000/g, ";");
       });
-      var RT = record[0], val;
+      var RT = record[0], val2;
       if (rstr.length > 0) switch (RT) {
         case "ID":
           break;
@@ -14238,90 +14405,139 @@ var SYLK = /* @__PURE__ */ (function() {
           break;
         /* dimensions */
         case "O":
+          for (rj = 1; rj < record.length; ++rj) switch (record[rj].charAt(0)) {
+            case "V":
+              {
+                var d1904 = parseInt(record[rj].slice(1), 10);
+                if (d1904 >= 1 && d1904 <= 4) wb.Workbook.WBProps.date1904 = true;
+              }
+              break;
+          }
           break;
-        /* options? */
         case "W":
           break;
-        /* window? */
+        /* window */
         case "P":
-          if (record[1].charAt(0) == "P")
-            formats.push(rstr.slice(3).replace(/;;/g, ";"));
+          switch (record[1].charAt(0)) {
+            case "P":
+              formats.push(rstr.slice(3).replace(/;;/g, ";"));
+              break;
+          }
           break;
+        case "NN":
+          {
+            var nn2 = { Sheet: 0 };
+            for (rj = 1; rj < record.length; ++rj) switch (record[rj].charAt(0)) {
+              case "N":
+                nn2.Name = record[rj].slice(1);
+                break;
+              case "E":
+                nn2.Ref = (opts && opts.sheet || "Sheet1") + "!" + rc_to_a1(record[rj].slice(1));
+                break;
+            }
+            wb.Workbook.Names.push(nn2);
+          }
+          break;
+        // case 'NE': // ??
+        // case 'NU': // ??
         case "C":
-          var C_seen_K = false, C_seen_X = false, C_seen_S = false, C_seen_E = false, _R = -1, _C = -1;
+          var C_seen_K = false, C_seen_X = false, C_seen_S = false, C_seen_E = false, _R = -1, _C = -1, formula = "", cell_t = "z";
+          var cmnt = "";
           for (rj = 1; rj < record.length; ++rj) switch (record[rj].charAt(0)) {
             case "A":
+              cmnt = record[rj].slice(1);
               break;
             // TODO: comment
             case "X":
-              C3 = parseInt(record[rj].slice(1)) - 1;
+              C3 = parseInt(record[rj].slice(1), 10) - 1;
               C_seen_X = true;
               break;
             case "Y":
-              R3 = parseInt(record[rj].slice(1)) - 1;
+              R3 = parseInt(record[rj].slice(1), 10) - 1;
               if (!C_seen_X) C3 = 0;
               for (j3 = arr.length; j3 <= R3; ++j3) arr[j3] = [];
               break;
             case "K":
-              val = record[rj].slice(1);
-              if (val.charAt(0) === '"') val = val.slice(1, val.length - 1);
-              else if (val === "TRUE") val = true;
-              else if (val === "FALSE") val = false;
-              else if (!isNaN(fuzzynum(val))) {
-                val = fuzzynum(val);
-                if (next_cell_format !== null && fmt_is_date(next_cell_format)) val = numdate(val);
-              } else if (!isNaN(fuzzydate(val).getDate())) {
-                val = parseDate(val);
+              val2 = record[rj].slice(1);
+              if (val2.charAt(0) === '"') {
+                val2 = val2.slice(1, val2.length - 1);
+                cell_t = "s";
+              } else if (val2 === "TRUE" || val2 === "FALSE") {
+                val2 = val2 === "TRUE";
+                cell_t = "b";
+              } else if (val2.charAt(0) == "#" && RBErr[val2] != null) {
+                cell_t = "e";
+                val2 = RBErr[val2];
+              } else if (!isNaN(fuzzynum(val2))) {
+                val2 = fuzzynum(val2);
+                cell_t = "n";
+                if (next_cell_format !== null && fmt_is_date(next_cell_format) && opts.cellDates) {
+                  val2 = numdate(wb.Workbook.WBProps.date1904 ? val2 + 1462 : val2);
+                  cell_t = typeof val2 == "number" ? "n" : "d";
+                }
               }
-              if (typeof $cptable !== "undefined" && typeof val == "string" && (opts || {}).type != "string" && (opts || {}).codepage) val = $cptable.utils.decode(opts.codepage, val);
+              if (typeof $cptable !== "undefined" && typeof val2 == "string" && (opts || {}).type != "string" && (opts || {}).codepage) val2 = $cptable.utils.decode(opts.codepage, val2);
               C_seen_K = true;
               break;
             case "E":
               C_seen_E = true;
-              var formula = rc_to_a1(record[rj].slice(1), { r: R3, c: C3 });
-              arr[R3][C3] = [arr[R3][C3], formula];
+              formula = rc_to_a1(record[rj].slice(1), { r: R3, c: C3 });
               break;
             case "S":
               C_seen_S = true;
-              arr[R3][C3] = [arr[R3][C3], "S5S"];
               break;
             case "G":
               break;
             // unknown
             case "R":
-              _R = parseInt(record[rj].slice(1)) - 1;
+              _R = parseInt(record[rj].slice(1), 10) - 1;
               break;
             case "C":
-              _C = parseInt(record[rj].slice(1)) - 1;
+              _C = parseInt(record[rj].slice(1), 10) - 1;
               break;
+            // case 'P': // ??
+            // case 'D': // ??
             default:
               if (opts && opts.WTF) throw new Error("SYLK bad record " + rstr);
           }
           if (C_seen_K) {
-            if (arr[R3][C3] && arr[R3][C3].length == 2) arr[R3][C3][0] = val;
-            else arr[R3][C3] = val;
+            if (!arr[R3][C3]) arr[R3][C3] = { t: cell_t, v: val2 };
+            else {
+              arr[R3][C3].t = cell_t;
+              arr[R3][C3].v = val2;
+            }
+            if (next_cell_format) arr[R3][C3].z = next_cell_format;
+            if (opts.cellText !== false && next_cell_format) arr[R3][C3].w = SSF_format(arr[R3][C3].z, arr[R3][C3].v, { date1904: wb.Workbook.WBProps.date1904 });
             next_cell_format = null;
           }
           if (C_seen_S) {
             if (C_seen_E) throw new Error("SYLK shared formula cannot have own formula");
             var shrbase = _R > -1 && arr[_R][_C];
             if (!shrbase || !shrbase[1]) throw new Error("SYLK shared formula cannot find base");
-            arr[R3][C3][1] = shift_formula_str(shrbase[1], { r: R3 - _R, c: C3 - _C });
+            formula = shift_formula_str(shrbase[1], { r: R3 - _R, c: C3 - _C });
+          }
+          if (formula) {
+            if (!arr[R3][C3]) arr[R3][C3] = { t: "n", f: formula };
+            else arr[R3][C3].f = formula;
+          }
+          if (cmnt) {
+            if (!arr[R3][C3]) arr[R3][C3] = { t: "z" };
+            arr[R3][C3].c = [{ a: "SheetJSYLK", t: cmnt }];
           }
           break;
         case "F":
           var F_seen = 0;
           for (rj = 1; rj < record.length; ++rj) switch (record[rj].charAt(0)) {
             case "X":
-              C3 = parseInt(record[rj].slice(1)) - 1;
+              C3 = parseInt(record[rj].slice(1), 10) - 1;
               ++F_seen;
               break;
             case "Y":
-              R3 = parseInt(record[rj].slice(1)) - 1;
+              R3 = parseInt(record[rj].slice(1), 10) - 1;
               for (j3 = arr.length; j3 <= R3; ++j3) arr[j3] = [];
               break;
             case "M":
-              Mval = parseInt(record[rj].slice(1)) / 20;
+              Mval = parseInt(record[rj].slice(1), 10) / 20;
               break;
             case "F":
               break;
@@ -14330,7 +14546,7 @@ var SYLK = /* @__PURE__ */ (function() {
               break;
             /* hide grid */
             case "P":
-              next_cell_format = formats[parseInt(record[rj].slice(1))];
+              next_cell_format = formats[parseInt(record[rj].slice(1), 10)];
               break;
             case "S":
               break;
@@ -14346,21 +14562,22 @@ var SYLK = /* @__PURE__ */ (function() {
               for (j3 = parseInt(cw[0], 10); j3 <= parseInt(cw[1], 10); ++j3) {
                 Mval = parseInt(cw[2], 10);
                 colinfo[j3 - 1] = Mval === 0 ? { hidden: true } : { wch: Mval };
-                process_col(colinfo[j3 - 1]);
               }
               break;
             case "C":
-              C3 = parseInt(record[rj].slice(1)) - 1;
+              C3 = parseInt(record[rj].slice(1), 10) - 1;
               if (!colinfo[C3]) colinfo[C3] = {};
               break;
             case "R":
-              R3 = parseInt(record[rj].slice(1)) - 1;
+              R3 = parseInt(record[rj].slice(1), 10) - 1;
               if (!rowinfo[R3]) rowinfo[R3] = {};
               if (Mval > 0) {
                 rowinfo[R3].hpt = Mval;
                 rowinfo[R3].hpx = pt2px(Mval);
               } else if (Mval === 0) rowinfo[R3].hidden = true;
               break;
+            // case 'K': // ??
+            // case 'E': // ??
             default:
               if (opts && opts.WTF) throw new Error("SYLK bad record " + rstr);
           }
@@ -14372,41 +14589,55 @@ var SYLK = /* @__PURE__ */ (function() {
     }
     if (rowinfo.length > 0) sht["!rows"] = rowinfo;
     if (colinfo.length > 0) sht["!cols"] = colinfo;
+    colinfo.forEach(function(col) {
+      process_col(col);
+    });
     if (opts && opts.sheetRows) arr = arr.slice(0, opts.sheetRows);
-    return [arr, sht];
+    return [arr, sht, wb];
   }
-  function sylk_to_sheet(d3, opts) {
+  function sylk_to_workbook(d3, opts) {
     var aoasht = sylk_to_aoa(d3, opts);
-    var aoa = aoasht[0], ws2 = aoasht[1];
-    var o3 = aoa_to_sheet(aoa, opts);
+    var aoa = aoasht[0], ws2 = aoasht[1], wb = aoasht[2];
+    var _opts = dup(opts);
+    _opts.date1904 = (((wb || {}).Workbook || {}).WBProps || {}).date1904;
+    var o3 = aoa_to_sheet(aoa, _opts);
     keys(ws2).forEach(function(k3) {
       o3[k3] = ws2[k3];
     });
-    return o3;
+    var outwb = sheet_to_workbook(o3, opts);
+    keys(wb).forEach(function(k3) {
+      outwb[k3] = wb[k3];
+    });
+    outwb.bookType = "sylk";
+    return outwb;
   }
-  function sylk_to_workbook(d3, opts) {
-    return sheet_to_workbook(sylk_to_sheet(d3, opts), opts);
-  }
-  function write_ws_cell_sylk(cell, ws2, R3, C3) {
+  function write_ws_cell_sylk(cell, ws2, R3, C3, opts, date1904) {
     var o3 = "C;Y" + (R3 + 1) + ";X" + (C3 + 1) + ";K";
     switch (cell.t) {
       case "n":
-        o3 += cell.v || 0;
+        o3 += isFinite(cell.v) ? cell.v || 0 : BErr[isNaN(cell.v) ? 36 : 7];
         if (cell.f && !cell.F) o3 += ";E" + a1_to_rc(cell.f, { r: R3, c: C3 });
         break;
       case "b":
         o3 += cell.v ? "TRUE" : "FALSE";
         break;
       case "e":
-        o3 += cell.w || cell.v;
+        o3 += cell.w || BErr[cell.v] || cell.v;
         break;
       case "d":
-        o3 += '"' + (cell.w || cell.v) + '"';
+        o3 += datenum(parseDate(cell.v, date1904), date1904);
         break;
       case "s":
-        o3 += '"' + cell.v.replace(/"/g, "").replace(/;/g, ";;") + '"';
+        o3 += '"' + (cell.v == null ? "" : String(cell.v)).replace(/"/g, "").replace(/;/g, ";;") + '"';
         break;
     }
+    return o3;
+  }
+  function write_ws_cmnt_sylk(cmnt, R3, C3) {
+    var o3 = "C;Y" + (R3 + 1) + ";X" + (C3 + 1) + ";A";
+    o3 += encode_sylk_str(cmnt.map(function(c3) {
+      return c3.t;
+    }).join(""));
     return o3;
   }
   function write_ws_cols_sylk(out, cols) {
@@ -14430,29 +14661,56 @@ var SYLK = /* @__PURE__ */ (function() {
       if (rec.length > 2) out.push(rec + "R" + (i3 + 1));
     });
   }
-  function sheet_to_sylk(ws2, opts) {
-    var preamble = ["ID;PWXL;N;E"], o3 = [];
-    var r3 = safe_decode_range(ws2["!ref"]), cell;
-    var dense = Array.isArray(ws2);
+  function sheet_to_sylk(ws2, opts, wb) {
+    if (!opts) opts = {};
+    opts._formats = ["General"];
+    var preamble = ["ID;PSheetJS;N;E"], o3 = [];
+    var r3 = safe_decode_range(ws2["!ref"] || "A1"), cell;
+    var dense = ws2["!data"] != null;
     var RS = "\r\n";
+    var d1904 = (((wb || {}).Workbook || {}).WBProps || {}).date1904;
+    var _lastfmt = "General";
     preamble.push("P;PGeneral");
+    var R3 = r3.s.r, C3 = r3.s.c, p2 = [];
+    if (ws2["!ref"]) for (R3 = r3.s.r; R3 <= r3.e.r; ++R3) {
+      if (dense && !ws2["!data"][R3]) continue;
+      p2 = [];
+      for (C3 = r3.s.c; C3 <= r3.e.c; ++C3) {
+        cell = dense ? ws2["!data"][R3][C3] : ws2[encode_col(C3) + encode_row(R3)];
+        if (!cell || !cell.c) continue;
+        p2.push(write_ws_cmnt_sylk(cell.c, R3, C3));
+      }
+      if (p2.length) o3.push(p2.join(RS));
+    }
+    if (ws2["!ref"]) for (R3 = r3.s.r; R3 <= r3.e.r; ++R3) {
+      if (dense && !ws2["!data"][R3]) continue;
+      p2 = [];
+      for (C3 = r3.s.c; C3 <= r3.e.c; ++C3) {
+        cell = dense ? ws2["!data"][R3][C3] : ws2[encode_col(C3) + encode_row(R3)];
+        if (!cell || cell.v == null && (!cell.f || cell.F)) continue;
+        if ((cell.z || (cell.t == "d" ? table_fmt[14] : "General")) != _lastfmt) {
+          var ifmt = opts._formats.indexOf(cell.z);
+          if (ifmt == -1) {
+            opts._formats.push(cell.z);
+            ifmt = opts._formats.length - 1;
+            preamble.push("P;P" + cell.z.replace(/;/g, ";;"));
+          }
+          p2.push("F;P" + ifmt + ";Y" + (R3 + 1) + ";X" + (C3 + 1));
+        }
+        p2.push(write_ws_cell_sylk(cell, ws2, R3, C3, opts, d1904));
+      }
+      o3.push(p2.join(RS));
+    }
     preamble.push("F;P0;DG0G8;M255");
     if (ws2["!cols"]) write_ws_cols_sylk(preamble, ws2["!cols"]);
     if (ws2["!rows"]) write_ws_rows_sylk(preamble, ws2["!rows"]);
-    preamble.push("B;Y" + (r3.e.r - r3.s.r + 1) + ";X" + (r3.e.c - r3.s.c + 1) + ";D" + [r3.s.c, r3.s.r, r3.e.c, r3.e.r].join(" "));
-    for (var R3 = r3.s.r; R3 <= r3.e.r; ++R3) {
-      for (var C3 = r3.s.c; C3 <= r3.e.c; ++C3) {
-        var coord = encode_cell({ r: R3, c: C3 });
-        cell = dense ? (ws2[R3] || [])[C3] : ws2[coord];
-        if (!cell || cell.v == null && (!cell.f || cell.F)) continue;
-        o3.push(write_ws_cell_sylk(cell, ws2, R3, C3, opts));
-      }
-    }
+    if (ws2["!ref"]) preamble.push("B;Y" + (r3.e.r - r3.s.r + 1) + ";X" + (r3.e.c - r3.s.c + 1) + ";D" + [r3.s.c, r3.s.r, r3.e.c, r3.e.r].join(" "));
+    preamble.push("O;L;D;B" + (d1904 ? ";V4" : "") + ";K47;G100 0.001");
+    delete opts._formats;
     return preamble.join(RS) + RS + o3.join(RS) + RS + "E" + RS;
   }
   return {
     to_workbook: sylk_to_workbook,
-    to_sheet: sylk_to_sheet,
     from_sheet: sheet_to_sylk
   };
 })();
@@ -14497,8 +14755,12 @@ var DIF = /* @__PURE__ */ (function() {
           if (data === "TRUE") arr[R3][C3] = true;
           else if (data === "FALSE") arr[R3][C3] = false;
           else if (!isNaN(fuzzynum(value))) arr[R3][C3] = fuzzynum(value);
-          else if (!isNaN(fuzzydate(value).getDate())) arr[R3][C3] = parseDate(value);
-          else arr[R3][C3] = value;
+          else if (!isNaN(fuzzydate(value).getDate())) {
+            arr[R3][C3] = parseDate(value);
+            if (!(opts && opts.UTC)) {
+              arr[R3][C3] = utc_to_local(arr[R3][C3]);
+            }
+          } else arr[R3][C3] = value;
           ++C3;
           break;
         case 1:
@@ -14517,66 +14779,68 @@ var DIF = /* @__PURE__ */ (function() {
     return aoa_to_sheet(dif_to_aoa(str, opts), opts);
   }
   function dif_to_workbook(str, opts) {
-    return sheet_to_workbook(dif_to_sheet(str, opts), opts);
+    var o3 = sheet_to_workbook(dif_to_sheet(str, opts), opts);
+    o3.bookType = "dif";
+    return o3;
   }
-  var sheet_to_dif = /* @__PURE__ */ (function() {
-    var push_field = function pf2(o3, topic, v3, n3, s3) {
-      o3.push(topic);
-      o3.push(v3 + "," + n3);
-      o3.push('"' + s3.replace(/"/g, '""') + '"');
-    };
-    var push_value = function po2(o3, type, v3, s3) {
-      o3.push(type + "," + v3);
-      o3.push(type == 1 ? '"' + s3.replace(/"/g, '""') + '"' : s3);
-    };
-    return function sheet_to_dif2(ws2) {
-      var o3 = [];
-      var r3 = safe_decode_range(ws2["!ref"]), cell;
-      var dense = Array.isArray(ws2);
-      push_field(o3, "TABLE", 0, 1, "sheetjs");
-      push_field(o3, "VECTORS", 0, r3.e.r - r3.s.r + 1, "");
-      push_field(o3, "TUPLES", 0, r3.e.c - r3.s.c + 1, "");
-      push_field(o3, "DATA", 0, 0, "");
-      for (var R3 = r3.s.r; R3 <= r3.e.r; ++R3) {
-        push_value(o3, -1, 0, "BOT");
-        for (var C3 = r3.s.c; C3 <= r3.e.c; ++C3) {
-          var coord = encode_cell({ r: R3, c: C3 });
-          cell = dense ? (ws2[R3] || [])[C3] : ws2[coord];
-          if (!cell) {
-            push_value(o3, 1, 0, "");
-            continue;
-          }
-          switch (cell.t) {
-            case "n":
-              var val = DIF_XL ? cell.w : cell.v;
-              if (!val && cell.v != null) val = cell.v;
-              if (val == null) {
-                if (DIF_XL && cell.f && !cell.F) push_value(o3, 1, 0, "=" + cell.f);
-                else push_value(o3, 1, 0, "");
-              } else push_value(o3, 0, val, "V");
-              break;
-            case "b":
-              push_value(o3, 0, cell.v ? 1 : 0, cell.v ? "TRUE" : "FALSE");
-              break;
-            case "s":
-              push_value(o3, 1, 0, !DIF_XL || isNaN(cell.v) ? cell.v : '="' + cell.v + '"');
-              break;
-            case "d":
-              if (!cell.w) cell.w = SSF_format(cell.z || table_fmt[14], datenum(parseDate(cell.v)));
-              if (DIF_XL) push_value(o3, 0, cell.w, "V");
-              else push_value(o3, 1, 0, cell.w);
-              break;
-            default:
-              push_value(o3, 1, 0, "");
-          }
+  function make_value(v3, s3) {
+    return "0," + String(v3) + "\r\n" + s3;
+  }
+  function make_value_str(s3) {
+    return '1,0\r\n"' + s3.replace(/"/g, '""') + '"';
+  }
+  function sheet_to_dif(ws2) {
+    var _DIF_XL = DIF_XL;
+    if (!ws2["!ref"]) throw new Error("Cannot export empty sheet to DIF");
+    var r3 = safe_decode_range(ws2["!ref"]);
+    var dense = ws2["!data"] != null;
+    var o3 = [
+      'TABLE\r\n0,1\r\n"sheetjs"\r\n',
+      "VECTORS\r\n0," + (r3.e.r - r3.s.r + 1) + '\r\n""\r\n',
+      "TUPLES\r\n0," + (r3.e.c - r3.s.c + 1) + '\r\n""\r\n',
+      'DATA\r\n0,0\r\n""\r\n'
+    ];
+    for (var R3 = r3.s.r; R3 <= r3.e.r; ++R3) {
+      var row = dense ? ws2["!data"][R3] : [];
+      var p2 = "-1,0\r\nBOT\r\n";
+      for (var C3 = r3.s.c; C3 <= r3.e.c; ++C3) {
+        var cell = dense ? row && row[C3] : ws2[encode_cell({ r: R3, c: C3 })];
+        if (cell == null) {
+          p2 += '1,0\r\n""\r\n';
+          continue;
         }
+        switch (cell.t) {
+          case "n":
+            if (_DIF_XL) {
+              if (cell.w != null) p2 += "0," + cell.w + "\r\nV";
+              else if (cell.v != null) p2 += make_value(cell.v, "V");
+              else if (cell.f != null && !cell.F) p2 += make_value_str("=" + cell.f);
+              else p2 += '1,0\r\n""';
+            } else {
+              if (cell.v == null) p2 += '1,0\r\n""';
+              else p2 += make_value(cell.v, "V");
+            }
+            break;
+          case "b":
+            p2 += cell.v ? make_value(1, "TRUE") : make_value(0, "FALSE");
+            break;
+          case "s":
+            p2 += make_value_str(!_DIF_XL || isNaN(+cell.v) ? cell.v : '="' + cell.v + '"');
+            break;
+          case "d":
+            if (!cell.w) cell.w = SSF_format(cell.z || table_fmt[14], datenum(parseDate(cell.v)));
+            if (_DIF_XL) p2 += make_value(cell.w, "V");
+            else p2 += make_value_str(cell.w);
+            break;
+          default:
+            p2 += '1,0\r\n""';
+        }
+        p2 += "\r\n";
       }
-      push_value(o3, -1, 0, "EOD");
-      var RS = "\r\n";
-      var oo2 = o3.join(RS);
-      return oo2;
-    };
-  })();
+      o3.push(p2);
+    }
+    return o3.join("") + "-1,0\r\nEOD";
+  }
   return {
     to_workbook: dif_to_workbook,
     to_sheet: dif_to_sheet,
@@ -14617,7 +14881,7 @@ var ETH = /* @__PURE__ */ (function() {
               arr[R3][C3] = +record[4] ? true : false;
               break;
             default:
-              arr[R3][C3] = +record[4];
+              arr[R3][C3] = record[record.length - 1].charAt(0) == "#" ? { t: "e", v: RBErr[record[record.length - 1]] } : +record[4];
               break;
           }
           if (record[2] == "vtf") arr[R3][C3] = [arr[R3][C3], _f2];
@@ -14650,28 +14914,16 @@ var ETH = /* @__PURE__ */ (function() {
     if (!ws2 || !ws2["!ref"]) return "";
     var o3 = [], oo2 = [], cell, coord = "";
     var r3 = decode_range(ws2["!ref"]);
-    var dense = Array.isArray(ws2);
+    var dense = ws2["!data"] != null;
     for (var R3 = r3.s.r; R3 <= r3.e.r; ++R3) {
       for (var C3 = r3.s.c; C3 <= r3.e.c; ++C3) {
         coord = encode_cell({ r: R3, c: C3 });
-        cell = dense ? (ws2[R3] || [])[C3] : ws2[coord];
+        cell = dense ? (ws2["!data"][R3] || [])[C3] : ws2[coord];
         if (!cell || cell.v == null || cell.t === "z") continue;
         oo2 = ["cell", coord, "t"];
         switch (cell.t) {
           case "s":
-          case "str":
             oo2.push(encode(cell.v));
-            break;
-          case "n":
-            if (!cell.f) {
-              oo2[2] = "v";
-              oo2[3] = cell.v;
-            } else {
-              oo2[2] = "vtf";
-              oo2[3] = "n";
-              oo2[4] = cell.v;
-              oo2[5] = encode(cell.f);
-            }
             break;
           case "b":
             oo2[2] = "vt" + (cell.f ? "f" : "c");
@@ -14685,6 +14937,26 @@ var ETH = /* @__PURE__ */ (function() {
             oo2[3] = "nd";
             oo2[4] = "" + t3;
             oo2[5] = cell.w || SSF_format(cell.z || table_fmt[14], t3);
+            break;
+          case "n":
+            if (isFinite(cell.v)) {
+              if (!cell.f) {
+                oo2[2] = "v";
+                oo2[3] = cell.v;
+              } else {
+                oo2[2] = "vtf";
+                oo2[3] = "n";
+                oo2[4] = cell.v;
+                oo2[5] = encode(cell.f);
+              }
+            } else {
+              oo2[2] = "vt" + (cell.f ? "f" : "c");
+              oo2[3] = "e" + BErr[isNaN(cell.v) ? 36 : 7];
+              oo2[4] = "0";
+              oo2[5] = cell.f || oo2[3].slice(1);
+              oo2[6] = "e";
+              oo2[7] = oo2[3].slice(1);
+            }
             break;
           case "e":
             continue;
@@ -14713,6 +14985,7 @@ var PRN = /* @__PURE__ */ (function() {
     else if (data === "FALSE") arr[R3][C3] = false;
     else if (!isNaN(fuzzynum(data))) arr[R3][C3] = fuzzynum(data);
     else if (!isNaN(fuzzydate(data).getDate())) arr[R3][C3] = parseDate(data);
+    else if (data.charCodeAt(0) == 35 && RBErr[data] != null) arr[R3][C3] = { t: "e", v: RBErr[data], w: data };
     else arr[R3][C3] = data;
   }
   function prn_to_aoa_str(f3, opts) {
@@ -14741,23 +15014,15 @@ var PRN = /* @__PURE__ */ (function() {
     return arr;
   }
   var guess_seps = {
-    /*::[*/
     44: ",",
-    /*::[*/
     9: "	",
-    /*::[*/
     59: ";",
-    /*::[*/
     124: "|"
   };
   var guess_sep_weights = {
-    /*::[*/
     44: 3,
-    /*::[*/
     9: 2,
-    /*::[*/
     59: 1,
-    /*::[*/
     124: 0
   };
   function guess_sep(str) {
@@ -14785,7 +15050,8 @@ var PRN = /* @__PURE__ */ (function() {
     var o3 = opts || {};
     var sep = "";
     if (DENSE != null && o3.dense == null) o3.dense = DENSE;
-    var ws2 = o3.dense ? [] : {};
+    var ws2 = {};
+    if (o3.dense) ws2["!data"] = [];
     var range = { s: { c: 0, r: 0 }, e: { c: 0, r: 0 } };
     if (str.slice(0, 4) == "sep=") {
       if (str.charCodeAt(5) == 13 && str.charCodeAt(6) == 10) {
@@ -14799,12 +15065,13 @@ var PRN = /* @__PURE__ */ (function() {
     else sep = guess_sep(str.slice(0, 1024));
     var R3 = 0, C3 = 0, v3 = 0;
     var start = 0, end = 0, sepcc = sep.charCodeAt(0), instr = false, cc2 = 0, startcc = str.charCodeAt(0);
-    str = str.replace(/\r\n/mg, "\n");
     var _re = o3.dateNF != null ? dateNF_regex(o3.dateNF) : null;
     function finish_cell() {
       var s3 = str.slice(start, end);
+      if (s3.slice(-1) == "\r") s3 = s3.slice(0, -1);
       var cell = {};
       if (s3.charAt(0) == '"' && s3.charAt(s3.length - 1) == '"') s3 = s3.slice(1, -1).replace(/""/g, '"');
+      if (o3.cellText !== false) cell.w = s3;
       if (s3.length === 0) cell.t = "z";
       else if (o3.raw) {
         cell.t = "s";
@@ -14817,8 +15084,9 @@ var PRN = /* @__PURE__ */ (function() {
           cell.t = "s";
           cell.v = s3.slice(2, -1).replace(/""/g, '"');
         } else if (fuzzyfmla(s3)) {
-          cell.t = "n";
+          cell.t = "s";
           cell.f = s3.slice(1);
+          cell.v = s3;
         } else {
           cell.t = "s";
           cell.v = s3;
@@ -14831,32 +15099,35 @@ var PRN = /* @__PURE__ */ (function() {
         cell.v = false;
       } else if (!isNaN(v3 = fuzzynum(s3))) {
         cell.t = "n";
-        if (o3.cellText !== false) cell.w = s3;
         cell.v = v3;
-      } else if (!isNaN(fuzzydate(s3).getDate()) || _re && s3.match(_re)) {
+      } else if (!isNaN((v3 = fuzzydate(s3)).getDate()) || _re && s3.match(_re)) {
         cell.z = o3.dateNF || table_fmt[14];
-        var k3 = 0;
         if (_re && s3.match(_re)) {
-          s3 = dateNF_fix(s3, o3.dateNF, s3.match(_re) || []);
-          k3 = 1;
-        }
+          var news = dateNF_fix(s3, o3.dateNF, s3.match(_re) || []);
+          v3 = parseDate(news);
+          if (o3 && o3.UTC === false) v3 = utc_to_local(v3);
+        } else if (o3 && o3.UTC === false) v3 = utc_to_local(v3);
+        else if (o3.cellText !== false && o3.dateNF) cell.w = SSF_format(cell.z, v3);
         if (o3.cellDates) {
           cell.t = "d";
-          cell.v = parseDate(s3, k3);
+          cell.v = v3;
         } else {
           cell.t = "n";
-          cell.v = datenum(parseDate(s3, k3));
+          cell.v = datenum(v3);
         }
-        if (o3.cellText !== false) cell.w = SSF_format(cell.z, cell.v instanceof Date ? datenum(cell.v) : cell.v);
         if (!o3.cellNF) delete cell.z;
+      } else if (s3.charCodeAt(0) == 35 && RBErr[s3] != null) {
+        cell.t = "e";
+        cell.w = s3;
+        cell.v = RBErr[s3];
       } else {
         cell.t = "s";
         cell.v = s3;
       }
       if (cell.t == "z") {
       } else if (o3.dense) {
-        if (!ws2[R3]) ws2[R3] = [];
-        ws2[R3][C3] = cell;
+        if (!ws2["!data"][R3]) ws2["!data"][R3] = [];
+        ws2["!data"][R3][C3] = cell;
       } else ws2[encode_cell({ c: C3, r: R3 })] = cell;
       start = end + 1;
       startcc = str.charCodeAt(start);
@@ -14873,9 +15144,12 @@ var PRN = /* @__PURE__ */ (function() {
       case 34:
         if (startcc === 34) instr = !instr;
         break;
+      case 13:
+        if (instr) break;
+        if (str.charCodeAt(end + 1) == 10) ++end;
+      /* falls through */
       case sepcc:
       case 10:
-      case 13:
         if (!instr && finish_cell()) break outer;
         break;
       default:
@@ -14926,13 +15200,14 @@ var PRN = /* @__PURE__ */ (function() {
   }
   function sheet_to_prn(ws2) {
     var o3 = [];
+    if (!ws2["!ref"]) return "";
     var r3 = safe_decode_range(ws2["!ref"]), cell;
-    var dense = Array.isArray(ws2);
+    var dense = ws2["!data"] != null;
     for (var R3 = r3.s.r; R3 <= r3.e.r; ++R3) {
       var oo2 = [];
       for (var C3 = r3.s.c; C3 <= r3.e.c; ++C3) {
         var coord = encode_cell({ r: R3, c: C3 });
-        cell = dense ? (ws2[R3] || [])[C3] : ws2[coord];
+        cell = dense ? (ws2["!data"][R3] || [])[C3] : ws2[coord];
         if (!cell || cell.v == null) {
           oo2.push("          ");
           continue;
@@ -14960,7 +15235,7 @@ function read_wb_ID(d3, opts) {
     return out;
   } catch (e3) {
     o3.WTF = OLD_WTF;
-    if (!e3.message.match(/SYLK bad record ID/) && OLD_WTF) throw e3;
+    if (e3.message.indexOf("SYLK bad record ID") == -1 && OLD_WTF) throw e3;
     return PRN.to_workbook(d3, opts);
   }
 }
@@ -14991,14 +15266,34 @@ var WK_ = /* @__PURE__ */ (function() {
     }
     throw "Unsupported type " + opts.type;
   }
+  var LOTUS_DATE_FMTS = [
+    "mmmm",
+    "dd-mmm-yyyy",
+    "dd-mmm",
+    "mmm-yyyy",
+    "@",
+    // "text"?
+    "mm/dd",
+    "hh:mm:ss AM/PM",
+    // 7
+    "hh:mm AM/PM",
+    "mm/dd/yyyy",
+    "mm/dd",
+    "hh:mm:ss",
+    "hh:mm"
+    // 12
+  ];
   function lotus_to_workbook_buf(d3, opts) {
     if (!d3) return d3;
     var o3 = opts || {};
     if (DENSE != null && o3.dense == null) o3.dense = DENSE;
-    var s3 = o3.dense ? [] : {}, n3 = "Sheet1", next_n = "", sidx = 0;
-    var sheets = {}, snames = [], realnames = [];
+    var s3 = {}, n3 = "Sheet1", next_n = "", sidx = 0;
+    var sheets = {}, snames = [], realnames = [], sdata = [];
+    if (o3.dense) sdata = s3["!data"] = [];
     var refguess = { s: { r: 0, c: 0 }, e: { r: 0, c: 0 } };
     var sheetRows = o3.sheetRows || 0;
+    var lastcell = {};
+    if (d3[4] == 81 && d3[5] == 80 && d3[6] == 87) return qpw_to_workbook_buf(d3, opts);
     if (d3[2] == 0) {
       if (d3[3] == 8 || d3[3] == 9) {
         if (d3.length >= 16 && d3[14] == 5 && d3[15] === 108) throw new Error("Unsupported Works 3 for Mac file");
@@ -15006,67 +15301,88 @@ var WK_ = /* @__PURE__ */ (function() {
     }
     if (d3[2] == 2) {
       o3.Enum = WK1Enum;
-      lotushopper(d3, function(val, R3, RT) {
+      lotushopper(d3, function(val2, R3, RT) {
         switch (RT) {
           case 0:
-            o3.vers = val;
-            if (val >= 4096) o3.qpro = true;
+            o3.vers = val2;
+            if (val2 >= 4096) o3.qpro = true;
+            break;
+          case 255:
+            o3.vers = val2;
+            o3.works = true;
             break;
           case 6:
-            refguess = val;
+            refguess = val2;
             break;
           /* RANGE */
           case 204:
-            if (val) next_n = val;
+            if (val2) next_n = val2;
             break;
           /* SHEETNAMECS */
           case 222:
-            next_n = val;
+            next_n = val2;
             break;
           /* SHEETNAMELP */
           case 15:
           /* LABEL */
           case 51:
-            if (!o3.qpro) val[1].v = val[1].v.slice(1);
+            if ((!o3.qpro && !o3.works || RT == 51) && val2[1].v.charCodeAt(0) < 48) val2[1].v = val2[1].v.slice(1);
+            if (o3.works || o3.works2) val2[1].v = val2[1].v.replace(/\r\n/g, "\n");
           /* falls through */
           case 13:
           /* INTEGER */
           case 14:
           /* NUMBER */
           case 16:
-            if (RT == 14 && (val[2] & 112) == 112 && (val[2] & 15) > 1 && (val[2] & 15) < 15) {
-              val[1].z = o3.dateNF || table_fmt[14];
+            if ((val2[2] & 112) == 112 && (val2[2] & 15) > 1 && (val2[2] & 15) < 15) {
+              val2[1].z = o3.dateNF || LOTUS_DATE_FMTS[(val2[2] & 15) - 1] || table_fmt[14];
               if (o3.cellDates) {
-                val[1].t = "d";
-                val[1].v = numdate(val[1].v);
+                val2[1].v = numdate(val2[1].v);
+                val2[1].t = typeof val2[1].v == "number" ? "n" : "d";
               }
             }
             if (o3.qpro) {
-              if (val[3] > sidx) {
+              if (val2[3] > sidx) {
                 s3["!ref"] = encode_range(refguess);
                 sheets[n3] = s3;
                 snames.push(n3);
-                s3 = o3.dense ? [] : {};
+                s3 = {};
+                if (o3.dense) sdata = s3["!data"] = [];
                 refguess = { s: { r: 0, c: 0 }, e: { r: 0, c: 0 } };
-                sidx = val[3];
+                sidx = val2[3];
                 n3 = next_n || "Sheet" + (sidx + 1);
                 next_n = "";
               }
             }
-            var tmpcell = o3.dense ? (s3[val[0].r] || [])[val[0].c] : s3[encode_cell(val[0])];
+            var tmpcell = o3.dense ? (sdata[val2[0].r] || [])[val2[0].c] : s3[encode_cell(val2[0])];
             if (tmpcell) {
-              tmpcell.t = val[1].t;
-              tmpcell.v = val[1].v;
-              if (val[1].z != null) tmpcell.z = val[1].z;
-              if (val[1].f != null) tmpcell.f = val[1].f;
+              tmpcell.t = val2[1].t;
+              tmpcell.v = val2[1].v;
+              if (val2[1].z != null) tmpcell.z = val2[1].z;
+              if (val2[1].f != null) tmpcell.f = val2[1].f;
+              lastcell = tmpcell;
               break;
             }
             if (o3.dense) {
-              if (!s3[val[0].r]) s3[val[0].r] = [];
-              s3[val[0].r][val[0].c] = val[1];
-            } else s3[encode_cell(val[0])] = val[1];
+              if (!sdata[val2[0].r]) sdata[val2[0].r] = [];
+              sdata[val2[0].r][val2[0].c] = val2[1];
+            } else s3[encode_cell(val2[0])] = val2[1];
+            lastcell = val2[1];
             break;
-          default:
+          case 21509:
+            o3.works2 = true;
+            break;
+          case 21506:
+            {
+              if (val2 == 5281) {
+                lastcell.z = "hh:mm:ss";
+                if (o3.cellDates && lastcell.t == "n") {
+                  lastcell.v = numdate(lastcell.v);
+                  lastcell.t = typeof lastcell.v == "number" ? "n" : "d";
+                }
+              }
+            }
+            break;
         }
       }, o3);
     } else if (d3[2] == 26 || d3[2] == 14) {
@@ -15075,14 +15391,17 @@ var WK_ = /* @__PURE__ */ (function() {
         o3.qpro = true;
         d3.l = 0;
       }
-      lotushopper(d3, function(val, R3, RT) {
+      lotushopper(d3, function(val2, R3, RT) {
         switch (RT) {
           case 204:
-            n3 = val;
+            n3 = val2;
             break;
           /* SHEETNAMECS */
           case 22:
-            val[1].v = val[1].v.slice(1);
+            if (val2[1].v.charCodeAt(0) < 48) val2[1].v = val2[1].v.slice(1);
+            val2[1].v = val2[1].v.replace(/\x0F./g, function($$) {
+              return String.fromCharCode($$.charCodeAt(1) - 32);
+            }).replace(/\r\n/g, "\n");
           /* falls through */
           case 23:
           /* NUMBER17 */
@@ -15095,29 +15414,30 @@ var WK_ = /* @__PURE__ */ (function() {
           case 39:
           /* NUMBER27 */
           case 40:
-            if (val[3] > sidx) {
+            if (val2[3] > sidx) {
               s3["!ref"] = encode_range(refguess);
               sheets[n3] = s3;
               snames.push(n3);
-              s3 = o3.dense ? [] : {};
+              s3 = {};
+              if (o3.dense) sdata = s3["!data"] = [];
               refguess = { s: { r: 0, c: 0 }, e: { r: 0, c: 0 } };
-              sidx = val[3];
+              sidx = val2[3];
               n3 = "Sheet" + (sidx + 1);
             }
-            if (sheetRows > 0 && val[0].r >= sheetRows) break;
+            if (sheetRows > 0 && val2[0].r >= sheetRows) break;
             if (o3.dense) {
-              if (!s3[val[0].r]) s3[val[0].r] = [];
-              s3[val[0].r][val[0].c] = val[1];
-            } else s3[encode_cell(val[0])] = val[1];
-            if (refguess.e.c < val[0].c) refguess.e.c = val[0].c;
-            if (refguess.e.r < val[0].r) refguess.e.r = val[0].r;
+              if (!sdata[val2[0].r]) sdata[val2[0].r] = [];
+              sdata[val2[0].r][val2[0].c] = val2[1];
+            } else s3[encode_cell(val2[0])] = val2[1];
+            if (refguess.e.c < val2[0].c) refguess.e.c = val2[0].c;
+            if (refguess.e.r < val2[0].r) refguess.e.r = val2[0].r;
             break;
           case 27:
-            if (val[14e3]) realnames[val[14e3][0]] = val[14e3][1];
+            if (val2[14e3]) realnames[val2[14e3][0]] = val2[14e3][1];
             break;
           case 1537:
-            realnames[val[0]] = val[1];
-            if (val[0] == sidx) n3 = val[1];
+            realnames[val2[0]] = val2[1];
+            if (val2[0] == sidx) n3 = val2[1];
             break;
           default:
             break;
@@ -15143,25 +15463,32 @@ var WK_ = /* @__PURE__ */ (function() {
     if (+o3.codepage >= 0) set_cp(+o3.codepage);
     if (o3.type == "string") throw new Error("Cannot write WK1 to JS string");
     var ba2 = buf_array();
+    if (!ws2["!ref"]) throw new Error("Cannot export empty sheet to WK1");
     var range = safe_decode_range(ws2["!ref"]);
-    var dense = Array.isArray(ws2);
+    var dense = ws2["!data"] != null;
     var cols = [];
     write_biff_rec(ba2, 0, write_BOF_WK1(1030));
     write_biff_rec(ba2, 6, write_RANGE(range));
     var max_R = Math.min(range.e.r, 8191);
+    for (var C3 = range.s.c; C3 <= range.e.c; ++C3) cols[C3] = encode_col(C3);
     for (var R3 = range.s.r; R3 <= max_R; ++R3) {
       var rr2 = encode_row(R3);
-      for (var C3 = range.s.c; C3 <= range.e.c; ++C3) {
-        if (R3 === range.s.r) cols[C3] = encode_col(C3);
-        var ref = cols[C3] + rr2;
-        var cell = dense ? (ws2[R3] || [])[C3] : ws2[ref];
+      for (C3 = range.s.c; C3 <= range.e.c; ++C3) {
+        var cell = dense ? (ws2["!data"][R3] || [])[C3] : ws2[cols[C3] + rr2];
         if (!cell || cell.t == "z") continue;
-        if (cell.t == "n") {
-          if ((cell.v | 0) == cell.v && cell.v >= -32768 && cell.v <= 32767) write_biff_rec(ba2, 13, write_INTEGER(R3, C3, cell.v));
-          else write_biff_rec(ba2, 14, write_NUMBER(R3, C3, cell.v));
-        } else {
-          var str = format_cell(cell);
-          write_biff_rec(ba2, 15, write_LABEL(R3, C3, str.slice(0, 239)));
+        switch (cell.t) {
+          case "n":
+            if ((cell.v | 0) == cell.v && cell.v >= -32768 && cell.v <= 32767) write_biff_rec(ba2, 13, write_INTEGER(R3, C3, cell));
+            else write_biff_rec(ba2, 14, write_NUMBER(R3, C3, cell));
+            break;
+          case "d":
+            var dc2 = datenum(cell.v);
+            if ((dc2 | 0) == dc2 && dc2 >= -32768 && dc2 <= 32767) write_biff_rec(ba2, 13, write_INTEGER(R3, C3, { t: "n", v: dc2, z: cell.z || table_fmt[14] }));
+            else write_biff_rec(ba2, 14, write_NUMBER(R3, C3, { t: "n", v: dc2, z: cell.z || table_fmt[14] }));
+            break;
+          default:
+            var str = format_cell(cell);
+            write_biff_rec(ba2, 15, write_LABEL(R3, C3, str.slice(0, 239)));
         }
       }
     }
@@ -15180,7 +15507,7 @@ var WK_ = /* @__PURE__ */ (function() {
       var ws2 = wb.Sheets[wb.SheetNames[i3]];
       if (!ws2 || !ws2["!ref"]) continue;
       var range = safe_decode_range(ws2["!ref"]);
-      var dense = Array.isArray(ws2);
+      var dense = ws2["!data"] != null;
       var cols = [];
       var max_R = Math.min(range.e.r, 8191);
       for (var R3 = range.s.r; R3 <= max_R; ++R3) {
@@ -15188,7 +15515,7 @@ var WK_ = /* @__PURE__ */ (function() {
         for (var C3 = range.s.c; C3 <= range.e.c; ++C3) {
           if (R3 === range.s.r) cols[C3] = encode_col(C3);
           var ref = cols[C3] + rr2;
-          var cell = dense ? (ws2[R3] || [])[C3] : ws2[ref];
+          var cell = dense ? (ws2["!data"][R3] || [])[C3] : ws2[ref];
           if (!cell || cell.t == "z") continue;
           if (cell.t == "n") {
             write_biff_rec(ba2, 23, write_NUMBER_17(R3, C3, wsidx, cell.v));
@@ -15270,6 +15597,10 @@ var WK_ = /* @__PURE__ */ (function() {
       o3[3] = blob.read_shift(1);
       o3[0].r = blob.read_shift(2);
       blob.l += 2;
+    } else if (opts.works) {
+      o3[0].c = blob.read_shift(2);
+      o3[0].r = blob.read_shift(2);
+      o3[2] = blob.read_shift(2);
     } else {
       o3[2] = blob.read_shift(1);
       o3[0].c = blob.read_shift(2);
@@ -15277,11 +15608,17 @@ var WK_ = /* @__PURE__ */ (function() {
     }
     return o3;
   }
+  function get_wk1_fmt(cell) {
+    if (cell.z && fmt_is_date(cell.z)) {
+      return 240 | (LOTUS_DATE_FMTS.indexOf(cell.z) + 1 || 2);
+    }
+    return 255;
+  }
   function parse_LABEL(blob, length, opts) {
     var tgt = blob.l + length;
     var o3 = parse_cell(blob, length, opts);
     o3[1].t = "s";
-    if (opts.vers == 20768) {
+    if ((opts.vers & 65534) == 20768) {
       blob.l++;
       var len = blob.read_shift(1);
       o3[1].v = blob.read_shift(len, "utf8");
@@ -15304,17 +15641,29 @@ var WK_ = /* @__PURE__ */ (function() {
     o3.write_shift(1, 0);
     return o3;
   }
+  function parse_STRING(blob, length, opts) {
+    var tgt = blob.l + length;
+    var o3 = parse_cell(blob, length, opts);
+    o3[1].t = "s";
+    if (opts.vers == 20768) {
+      var len = blob.read_shift(1);
+      o3[1].v = blob.read_shift(len, "utf8");
+      return o3;
+    }
+    o3[1].v = blob.read_shift(tgt - blob.l, "cstr");
+    return o3;
+  }
   function parse_INTEGER(blob, length, opts) {
     var o3 = parse_cell(blob, length, opts);
     o3[1].v = blob.read_shift(2, "i");
     return o3;
   }
-  function write_INTEGER(R3, C3, v3) {
+  function write_INTEGER(R3, C3, cell) {
     var o3 = new_buf(7);
-    o3.write_shift(1, 255);
+    o3.write_shift(1, get_wk1_fmt(cell));
     o3.write_shift(2, C3);
     o3.write_shift(2, R3);
-    o3.write_shift(2, v3, "i");
+    o3.write_shift(2, cell.v, "i");
     return o3;
   }
   function parse_NUMBER(blob, length, opts) {
@@ -15322,12 +15671,12 @@ var WK_ = /* @__PURE__ */ (function() {
     o3[1].v = blob.read_shift(8, "f");
     return o3;
   }
-  function write_NUMBER(R3, C3, v3) {
+  function write_NUMBER(R3, C3, cell) {
     var o3 = new_buf(13);
-    o3.write_shift(1, 255);
+    o3.write_shift(1, get_wk1_fmt(cell));
     o3.write_shift(2, C3);
     o3.write_shift(2, R3);
-    o3.write_shift(8, v3, "f");
+    o3.write_shift(8, cell.v, "f");
     return o3;
   }
   function parse_FORMULA(blob, length, opts) {
@@ -15349,15 +15698,88 @@ var WK_ = /* @__PURE__ */ (function() {
     return (rel ? "" : "$") + (col ? encode_col(V3) : encode_row(V3));
   }
   var FuncTab = {
+    31: ["NA", 0],
+    // 0x20: ["ERR", 0],
+    33: ["ABS", 1],
+    34: ["TRUNC", 1],
+    35: ["SQRT", 1],
+    36: ["LOG", 1],
+    37: ["LN", 1],
+    38: ["PI", 0],
+    39: ["SIN", 1],
+    40: ["COS", 1],
+    41: ["TAN", 1],
+    42: ["ATAN2", 2],
+    43: ["ATAN", 1],
+    44: ["ASIN", 1],
+    45: ["ACOS", 1],
+    46: ["EXP", 1],
+    47: ["MOD", 2],
+    // 0x30
+    49: ["ISNA", 1],
+    50: ["ISERR", 1],
     51: ["FALSE", 0],
     52: ["TRUE", 0],
+    53: ["RAND", 0],
+    54: ["DATE", 3],
+    // 0x37 NOW
+    // 0x38 PMT
+    // 0x39 PV
+    // 0x3A FV
+    // 0x3B IF
+    // 0x3C DAY
+    // 0x3D MONTH
+    // 0x3E YEAR
+    63: ["ROUND", 2],
+    64: ["TIME", 3],
+    // 0x41 HOUR
+    // 0x42 MINUTE
+    // 0x43 SECOND
+    68: ["ISNUMBER", 1],
+    69: ["ISTEXT", 1],
     70: ["LEN", 1],
+    71: ["VALUE", 1],
+    // 0x48: ["FIXED", ?? 1],
+    73: ["MID", 3],
+    74: ["CHAR", 1],
+    // 0x4B
+    // 0x4C FIND
+    // 0x4D DATEVALUE
+    // 0x4E TIMEVALUE
+    // 0x4F CELL
     80: ["SUM", 69],
     81: ["AVERAGEA", 69],
     82: ["COUNTA", 69],
     83: ["MINA", 69],
     84: ["MAXA", 69],
+    // 0x55 VLOOKUP
+    // 0x56 NPV
+    // 0x57 VAR
+    // 0x58 STD
+    // 0x59 IRR
+    // 0x5A HLOOKUP
+    // 0x5B DSUM
+    // 0x5C DAVERAGE
+    // 0x5D DCOUNTA
+    // 0x5E DMIN
+    // 0x5F DMAX
+    // 0x60 DVARP
+    // 0x61 DSTDEVP
+    // 0x62 INDEX
+    // 0x63 COLS
+    // 0x64 ROWS
+    // 0x65 REPEAT
+    102: ["UPPER", 1],
+    103: ["LOWER", 1],
+    // 0x68 LEFT
+    // 0x69 RIGHT
+    // 0x6A REPLACE
+    107: ["PROPER", 1],
+    // 0x6C CELL
+    109: ["TRIM", 1],
+    // 0x6E CLEAN
     111: ["T", 1]
+    // 0x70 V
   };
   var BinOpTab = [
     "",
@@ -15617,8 +16039,8 @@ var WK_ = /* @__PURE__ */ (function() {
     return o3;
   }
   function parse_FORMULA_28(blob, length) {
-    var o3 = parse_NUMBER_27(blob, 14);
-    blob.l += length - 10;
+    var o3 = parse_NUMBER_27(blob, 12);
+    blob.l += length - 12;
     return o3;
   }
   function parse_SHEETNAMECS(blob, length) {
@@ -15668,383 +16090,457 @@ var WK_ = /* @__PURE__ */ (function() {
     return out;
   }
   var WK1Enum = {
-    /*::[*/
     0: { n: "BOF", f: parseuint16 },
-    /*::[*/
     1: { n: "EOF" },
-    /*::[*/
     2: { n: "CALCMODE" },
-    /*::[*/
     3: { n: "CALCORDER" },
-    /*::[*/
     4: { n: "SPLIT" },
-    /*::[*/
     5: { n: "SYNC" },
-    /*::[*/
     6: { n: "RANGE", f: parse_RANGE },
-    /*::[*/
     7: { n: "WINDOW1" },
-    /*::[*/
     8: { n: "COLW1" },
-    /*::[*/
     9: { n: "WINTWO" },
-    /*::[*/
     10: { n: "COLW2" },
-    /*::[*/
     11: { n: "NAME" },
-    /*::[*/
     12: { n: "BLANK" },
-    /*::[*/
     13: { n: "INTEGER", f: parse_INTEGER },
-    /*::[*/
     14: { n: "NUMBER", f: parse_NUMBER },
-    /*::[*/
     15: { n: "LABEL", f: parse_LABEL },
-    /*::[*/
     16: { n: "FORMULA", f: parse_FORMULA },
-    /*::[*/
     24: { n: "TABLE" },
-    /*::[*/
     25: { n: "ORANGE" },
-    /*::[*/
     26: { n: "PRANGE" },
-    /*::[*/
     27: { n: "SRANGE" },
-    /*::[*/
     28: { n: "FRANGE" },
-    /*::[*/
     29: { n: "KRANGE1" },
-    /*::[*/
     32: { n: "HRANGE" },
-    /*::[*/
     35: { n: "KRANGE2" },
-    /*::[*/
     36: { n: "PROTEC" },
-    /*::[*/
     37: { n: "FOOTER" },
-    /*::[*/
     38: { n: "HEADER" },
-    /*::[*/
     39: { n: "SETUP" },
-    /*::[*/
     40: { n: "MARGINS" },
-    /*::[*/
     41: { n: "LABELFMT" },
-    /*::[*/
     42: { n: "TITLES" },
-    /*::[*/
     43: { n: "SHEETJS" },
-    /*::[*/
     45: { n: "GRAPH" },
-    /*::[*/
     46: { n: "NGRAPH" },
-    /*::[*/
     47: { n: "CALCCOUNT" },
-    /*::[*/
     48: { n: "UNFORMATTED" },
-    /*::[*/
     49: { n: "CURSORW12" },
-    /*::[*/
     50: { n: "WINDOW" },
-    /*::[*/
-    51: { n: "STRING", f: parse_LABEL },
-    /*::[*/
+    51: { n: "STRING", f: parse_STRING },
     55: { n: "PASSWORD" },
-    /*::[*/
     56: { n: "LOCKED" },
-    /*::[*/
     60: { n: "QUERY" },
-    /*::[*/
     61: { n: "QUERYNAME" },
-    /*::[*/
     62: { n: "PRINT" },
-    /*::[*/
     63: { n: "PRINTNAME" },
-    /*::[*/
     64: { n: "GRAPH2" },
-    /*::[*/
     65: { n: "GRAPHNAME" },
-    /*::[*/
     66: { n: "ZOOM" },
-    /*::[*/
     67: { n: "SYMSPLIT" },
-    /*::[*/
     68: { n: "NSROWS" },
-    /*::[*/
     69: { n: "NSCOLS" },
-    /*::[*/
     70: { n: "RULER" },
-    /*::[*/
     71: { n: "NNAME" },
-    /*::[*/
     72: { n: "ACOMM" },
-    /*::[*/
     73: { n: "AMACRO" },
-    /*::[*/
     74: { n: "PARSE" },
-    /*::[*/
+    // 0x0064
     102: { n: "PRANGES??" },
-    /*::[*/
     103: { n: "RRANGES??" },
-    /*::[*/
     104: { n: "FNAME??" },
-    /*::[*/
     105: { n: "MRANGES??" },
-    /*::[*/
+    // 0x0096
+    // 0x0099
+    // 0x009A
+    // 0x009B
+    // 0x009C
+    // 0x00C0
+    // 0x00C7
+    // 0x00C9
     204: { n: "SHEETNAMECS", f: parse_SHEETNAMECS },
-    /*::[*/
+    // 0x00CD
     222: { n: "SHEETNAMELP", f: parse_SHEETNAMELP },
-    /*::[*/
+    255: { n: "BOF", f: parseuint16 },
+    21506: { n: "WKSNF", f: parseuint16 },
     65535: { n: "" }
   };
   var WK3Enum = {
-    /*::[*/
     0: { n: "BOF" },
-    /*::[*/
     1: { n: "EOF" },
-    /*::[*/
     2: { n: "PASSWORD" },
-    /*::[*/
     3: { n: "CALCSET" },
-    /*::[*/
     4: { n: "WINDOWSET" },
-    /*::[*/
     5: { n: "SHEETCELLPTR" },
-    /*::[*/
     6: { n: "SHEETLAYOUT" },
-    /*::[*/
     7: { n: "COLUMNWIDTH" },
-    /*::[*/
     8: { n: "HIDDENCOLUMN" },
-    /*::[*/
     9: { n: "USERRANGE" },
-    /*::[*/
     10: { n: "SYSTEMRANGE" },
-    /*::[*/
     11: { n: "ZEROFORCE" },
-    /*::[*/
     12: { n: "SORTKEYDIR" },
-    /*::[*/
     13: { n: "FILESEAL" },
-    /*::[*/
     14: { n: "DATAFILLNUMS" },
-    /*::[*/
     15: { n: "PRINTMAIN" },
-    /*::[*/
     16: { n: "PRINTSTRING" },
-    /*::[*/
     17: { n: "GRAPHMAIN" },
-    /*::[*/
     18: { n: "GRAPHSTRING" },
-    /*::[*/
     19: { n: "??" },
-    /*::[*/
     20: { n: "ERRCELL" },
-    /*::[*/
     21: { n: "NACELL" },
-    /*::[*/
     22: { n: "LABEL16", f: parse_LABEL_16 },
-    /*::[*/
     23: { n: "NUMBER17", f: parse_NUMBER_17 },
-    /*::[*/
     24: { n: "NUMBER18", f: parse_NUMBER_18 },
-    /*::[*/
     25: { n: "FORMULA19", f: parse_FORMULA_19 },
-    /*::[*/
     26: { n: "FORMULA1A" },
-    /*::[*/
     27: { n: "XFORMAT", f: parse_XFORMAT },
-    /*::[*/
     28: { n: "DTLABELMISC" },
-    /*::[*/
     29: { n: "DTLABELCELL" },
-    /*::[*/
     30: { n: "GRAPHWINDOW" },
-    /*::[*/
     31: { n: "CPA" },
-    /*::[*/
     32: { n: "LPLAUTO" },
-    /*::[*/
     33: { n: "QUERY" },
-    /*::[*/
     34: { n: "HIDDENSHEET" },
-    /*::[*/
     35: { n: "??" },
-    /*::[*/
     37: { n: "NUMBER25", f: parse_NUMBER_25 },
-    /*::[*/
     38: { n: "??" },
-    /*::[*/
     39: { n: "NUMBER27", f: parse_NUMBER_27 },
-    /*::[*/
     40: { n: "FORMULA28", f: parse_FORMULA_28 },
-    /*::[*/
     142: { n: "??" },
-    /*::[*/
     147: { n: "??" },
-    /*::[*/
     150: { n: "??" },
-    /*::[*/
     151: { n: "??" },
-    /*::[*/
     152: { n: "??" },
-    /*::[*/
     153: { n: "??" },
-    /*::[*/
     154: { n: "??" },
-    /*::[*/
     155: { n: "??" },
-    /*::[*/
     156: { n: "??" },
-    /*::[*/
     163: { n: "??" },
-    /*::[*/
     174: { n: "??" },
-    /*::[*/
     175: { n: "??" },
-    /*::[*/
     176: { n: "??" },
-    /*::[*/
     177: { n: "??" },
-    /*::[*/
     184: { n: "??" },
-    /*::[*/
     185: { n: "??" },
-    /*::[*/
     186: { n: "??" },
-    /*::[*/
     187: { n: "??" },
-    /*::[*/
     188: { n: "??" },
-    /*::[*/
     195: { n: "??" },
-    /*::[*/
     201: { n: "??" },
-    /*::[*/
     204: { n: "SHEETNAMECS", f: parse_SHEETNAMECS },
-    /*::[*/
     205: { n: "??" },
-    /*::[*/
     206: { n: "??" },
-    /*::[*/
     207: { n: "??" },
-    /*::[*/
     208: { n: "??" },
-    /*::[*/
     256: { n: "??" },
-    /*::[*/
     259: { n: "??" },
-    /*::[*/
     260: { n: "??" },
-    /*::[*/
     261: { n: "??" },
-    /*::[*/
     262: { n: "??" },
-    /*::[*/
     263: { n: "??" },
-    /*::[*/
     265: { n: "??" },
-    /*::[*/
     266: { n: "??" },
-    /*::[*/
     267: { n: "??" },
-    /*::[*/
     268: { n: "??" },
-    /*::[*/
     270: { n: "??" },
-    /*::[*/
     271: { n: "??" },
-    /*::[*/
     384: { n: "??" },
-    /*::[*/
     389: { n: "??" },
-    /*::[*/
     390: { n: "??" },
-    /*::[*/
     393: { n: "??" },
-    /*::[*/
     396: { n: "??" },
-    /*::[*/
     512: { n: "??" },
-    /*::[*/
     514: { n: "??" },
-    /*::[*/
     513: { n: "??" },
-    /*::[*/
     516: { n: "??" },
-    /*::[*/
     517: { n: "??" },
-    /*::[*/
     640: { n: "??" },
-    /*::[*/
     641: { n: "??" },
-    /*::[*/
     642: { n: "??" },
-    /*::[*/
     643: { n: "??" },
-    /*::[*/
     644: { n: "??" },
-    /*::[*/
     645: { n: "??" },
-    /*::[*/
     646: { n: "??" },
-    /*::[*/
     647: { n: "??" },
-    /*::[*/
     648: { n: "??" },
-    /*::[*/
     658: { n: "??" },
-    /*::[*/
     659: { n: "??" },
-    /*::[*/
     660: { n: "??" },
-    /*::[*/
     661: { n: "??" },
-    /*::[*/
     662: { n: "??" },
-    /*::[*/
     665: { n: "??" },
-    /*::[*/
     666: { n: "??" },
-    /*::[*/
     768: { n: "??" },
-    /*::[*/
     772: { n: "??" },
-    /*::[*/
     1537: { n: "SHEETINFOQP", f: parse_SHEETINFOQP },
-    /*::[*/
     1600: { n: "??" },
-    /*::[*/
     1602: { n: "??" },
-    /*::[*/
     1793: { n: "??" },
-    /*::[*/
     1794: { n: "??" },
-    /*::[*/
     1795: { n: "??" },
-    /*::[*/
     1796: { n: "??" },
-    /*::[*/
     1920: { n: "??" },
-    /*::[*/
     2048: { n: "??" },
-    /*::[*/
     2049: { n: "??" },
-    /*::[*/
     2052: { n: "??" },
-    /*::[*/
     2688: { n: "??" },
-    /*::[*/
     10998: { n: "??" },
-    /*::[*/
     12849: { n: "??" },
-    /*::[*/
     28233: { n: "??" },
-    /*::[*/
     28484: { n: "??" },
-    /*::[*/
     65535: { n: "" }
   };
+  var QPWNFTable = {
+    5: "dd-mmm-yy",
+    6: "dd-mmm",
+    7: "mmm-yy",
+    8: "mm/dd/yy",
+    // Long Date Intl
+    10: "hh:mm:ss AM/PM",
+    11: "hh:mm AM/PM",
+    14: "dd-mmm-yyyy",
+    15: "mmm-yyyy",
+    /* It is suspected that the the low nybble specifies decimal places */
+    34: "0.00",
+    50: "0.00;[Red]0.00",
+    66: "0.00;(0.00)",
+    82: "0.00;[Red](0.00)",
+    162: '"$"#,##0.00;\\("$"#,##0.00\\)',
+    288: "0%",
+    304: "0E+00",
+    320: "# ?/?"
+  };
+  function parse_qpw_str(p2) {
+    var cch = p2.read_shift(2);
+    var flags = p2.read_shift(1);
+    if (flags != 0) throw "unsupported QPW string type " + flags.toString(16);
+    return p2.read_shift(cch, "sbcs-cont");
+  }
+  function qpw_to_workbook_buf(d3, opts) {
+    prep_blob(d3, 0);
+    var o3 = opts || {};
+    if (DENSE != null && o3.dense == null) o3.dense = DENSE;
+    var s3 = {};
+    if (o3.dense) s3["!data"] = [];
+    var SST = [], sname = "", formulae = [];
+    var range = { s: { r: -1, c: -1 }, e: { r: -1, c: -1 } };
+    var cnt = 0, type = 0, C3 = 0, R3 = 0;
+    var wb = { SheetNames: [], Sheets: {} };
+    var FMTS = [];
+    outer: while (d3.l < d3.length) {
+      var RT = d3.read_shift(2), length = d3.read_shift(2);
+      var p2 = d3.slice(d3.l, d3.l + length);
+      prep_blob(p2, 0);
+      switch (RT) {
+        case 1:
+          if (p2.read_shift(4) != 962023505) throw "Bad QPW9 BOF!";
+          break;
+        case 2:
+          break outer;
+        case 8:
+          break;
+        // TODO: this is tied to custom number formats
+        case 10:
+          {
+            var fcnt = p2.read_shift(4);
+            var step = (p2.length - p2.l) / fcnt | 0;
+            for (var ifmt = 0; ifmt < fcnt; ++ifmt) {
+              var end = p2.l + step;
+              var fmt = {};
+              p2.l += 2;
+              fmt.numFmtId = p2.read_shift(2);
+              if (QPWNFTable[fmt.numFmtId]) fmt.z = QPWNFTable[fmt.numFmtId];
+              p2.l = end;
+              FMTS.push(fmt);
+            }
+          }
+          break;
+        /* TODO: The behavior here should be consistent with Numbers: QP Notebook ~ .TN.SheetArchive, QP Sheet ~ .TST.TableModelArchive */
+        case 1025:
+          break;
+        case 1026:
+          break;
+        case 1031:
+          {
+            p2.l += 12;
+            while (p2.l < p2.length) {
+              cnt = p2.read_shift(2);
+              type = p2.read_shift(1);
+              SST.push(p2.read_shift(cnt, "cstr"));
+            }
+          }
+          break;
+        case 1032:
+          {
+          }
+          break;
+        case 1537:
+          {
+            var sidx = p2.read_shift(2);
+            s3 = {};
+            if (o3.dense) s3["!data"] = [];
+            range.s.c = p2.read_shift(2);
+            range.e.c = p2.read_shift(2);
+            range.s.r = p2.read_shift(4);
+            range.e.r = p2.read_shift(4);
+            p2.l += 4;
+            if (p2.l + 2 < p2.length) {
+              cnt = p2.read_shift(2);
+              type = p2.read_shift(1);
+              sname = cnt == 0 ? "" : p2.read_shift(cnt, "cstr");
+            }
+            if (!sname) sname = encode_col(sidx);
+          }
+          break;
+        case 1538:
+          {
+            if (range.s.c > 255 || range.s.r > 999999) break;
+            if (range.e.c < range.s.c) range.e.c = range.s.c;
+            if (range.e.r < range.s.r) range.e.r = range.s.r;
+            s3["!ref"] = encode_range(range);
+            book_append_sheet(wb, s3, sname);
+          }
+          break;
+        case 2561:
+          {
+            C3 = p2.read_shift(2);
+            if (range.e.c < C3) range.e.c = C3;
+            if (range.s.c > C3) range.s.c = C3;
+            R3 = p2.read_shift(4);
+            if (range.s.r > R3) range.s.r = R3;
+            R3 = p2.read_shift(4);
+            if (range.e.r < R3) range.e.r = R3;
+          }
+          break;
+        case 3073:
+          {
+            R3 = p2.read_shift(4), cnt = p2.read_shift(4);
+            if (range.s.r > R3) range.s.r = R3;
+            if (range.e.r < R3 + cnt - 1) range.e.r = R3 + cnt - 1;
+            var CC = encode_col(C3);
+            while (p2.l < p2.length) {
+              var cell = { t: "z" };
+              var flags = p2.read_shift(1), fmtidx = -1;
+              if (flags & 128) fmtidx = p2.read_shift(2);
+              var mul = flags & 64 ? p2.read_shift(2) - 1 : 0;
+              switch (flags & 31) {
+                case 0:
+                  break;
+                case 1:
+                  break;
+                case 2:
+                  cell = { t: "n", v: p2.read_shift(2) };
+                  break;
+                case 3:
+                  cell = { t: "n", v: p2.read_shift(2, "i") };
+                  break;
+                case 4:
+                  cell = { t: "n", v: parse_RkNumber(p2) };
+                  break;
+                case 5:
+                  cell = { t: "n", v: p2.read_shift(8, "f") };
+                  break;
+                case 7:
+                  cell = { t: "s", v: SST[type = p2.read_shift(4) - 1] };
+                  break;
+                case 8:
+                  cell = { t: "n", v: p2.read_shift(8, "f") };
+                  p2.l += 2;
+                  p2.l += 4;
+                  if (isNaN(cell.v)) cell = { t: "e", v: 15 };
+                  break;
+                default:
+                  throw "Unrecognized QPW cell type " + (flags & 31);
+              }
+              if (fmtidx != -1 && (FMTS[fmtidx - 1] || {}).z) cell.z = FMTS[fmtidx - 1].z;
+              var delta = 0;
+              if (flags & 32) switch (flags & 31) {
+                case 2:
+                  delta = p2.read_shift(2);
+                  break;
+                case 3:
+                  delta = p2.read_shift(2, "i");
+                  break;
+                case 7:
+                  delta = p2.read_shift(2);
+                  break;
+                default:
+                  throw "Unsupported delta for QPW cell type " + (flags & 31);
+              }
+              if (!(!o3.sheetStubs && cell.t == "z")) {
+                var newcell = dup(cell);
+                if (cell.t == "n" && cell.z && fmt_is_date(cell.z) && o3.cellDates) {
+                  newcell.v = numdate(cell.v);
+                  newcell.t = typeof newcell.v == "number" ? "n" : "d";
+                }
+                if (s3["!data"] != null) {
+                  if (!s3["!data"][R3]) s3["!data"][R3] = [];
+                  s3["!data"][R3][C3] = newcell;
+                } else s3[CC + encode_row(R3)] = newcell;
+              }
+              ++R3;
+              --cnt;
+              while (mul-- > 0 && cnt >= 0) {
+                if (flags & 32) switch (flags & 31) {
+                  case 2:
+                    cell = { t: "n", v: cell.v + delta & 65535 };
+                    break;
+                  case 3:
+                    cell = { t: "n", v: cell.v + delta & 65535 };
+                    if (cell.v > 32767) cell.v -= 65536;
+                    break;
+                  case 7:
+                    cell = { t: "s", v: SST[type = type + delta >>> 0] };
+                    break;
+                  default:
+                    throw "Cannot apply delta for QPW cell type " + (flags & 31);
+                }
+                else switch (flags & 31) {
+                  case 1:
+                    cell = { t: "z" };
+                    break;
+                  case 2:
+                    cell = { t: "n", v: p2.read_shift(2) };
+                    break;
+                  case 7:
+                    cell = { t: "s", v: SST[type = p2.read_shift(4) - 1] };
+                    break;
+                  default:
+                    throw "Cannot apply repeat for QPW cell type " + (flags & 31);
+                }
+                if (fmtidx != -1) ;
+                if (!(!o3.sheetStubs && cell.t == "z")) {
+                  if (s3["!data"] != null) {
+                    if (!s3["!data"][R3]) s3["!data"][R3] = [];
+                    s3["!data"][R3][C3] = cell;
+                  } else s3[CC + encode_row(R3)] = cell;
+                }
+                ++R3;
+                --cnt;
+              }
+            }
+          }
+          break;
+        case 3074:
+          {
+            C3 = p2.read_shift(2);
+            R3 = p2.read_shift(4);
+            var str = parse_qpw_str(p2);
+            if (s3["!data"] != null) {
+              if (!s3["!data"][R3]) s3["!data"][R3] = [];
+              s3["!data"][R3][C3] = { t: "s", v: str };
+            } else s3[encode_col(C3) + encode_row(R3)] = { t: "s", v: str };
+          }
+          break;
+        default:
+          break;
+      }
+      d3.l += length;
+    }
+    return wb;
+  }
   return {
     sheet_to_wk1,
     book_to_wk3,
@@ -16056,7 +16552,7 @@ function parse_rpr(rpr) {
   var pass = false;
   if (m3) for (; i3 != m3.length; ++i3) {
     var y3 = parsexmltag(m3[i3]);
-    switch (y3[0].replace(/\w*:/g, "")) {
+    switch (y3[0].replace(/<\w*:/g, "<")) {
       /* 18.8.12 condense CT_BooleanProperty */
       /* ** not required . */
       case "<condense":
@@ -16199,12 +16695,11 @@ function parse_rpr(rpr) {
   return font;
 }
 var parse_rs = /* @__PURE__ */ (function() {
-  var tregex = matchtag("t"), rpregex = matchtag("rPr");
   function parse_r(r3) {
-    var t3 = r3.match(tregex);
+    var t3 = str_match_xml_ns(r3, "t");
     if (!t3) return { t: "s", v: "" };
     var o3 = { t: "s", v: unescapexml(t3[1]) };
-    var rpr = r3.match(rpregex);
+    var rpr = str_match_xml_ns(r3, "rPr");
     if (rpr) o3.s = parse_rpr(rpr[1]);
     return o3;
   }
@@ -16257,15 +16752,14 @@ var rs_to_html = /* @__PURE__ */ (function parse_rs_factory() {
     return rs2.map(r_to_html).join("");
   };
 })();
-var sitregex = /<(?:\w+:)?t[^>]*>([^<]*)<\/(?:\w+:)?t>/g;
-var sirregex = /<(?:\w+:)?r>/;
-var sirphregex = /<(?:\w+:)?rPh.*?>([\s\S]*?)<\/(?:\w+:)?rPh>/g;
+var sitregex = /<(?:\w+:)?t\b[^<>]*>([^<]*)<\/(?:\w+:)?t>/g;
+var sirregex = /<(?:\w+:)?r\b[^<>]*>/;
 function parse_si(x3, opts) {
   var html = opts ? opts.cellHTML : true;
   var z3 = {};
   if (!x3) return { t: "" };
   if (x3.match(/^\s*<(?:\w+:)?t[^>]*>/)) {
-    z3.t = unescapexml(utf8read(x3.slice(x3.indexOf(">") + 1).split(/<\/(?:\w+:)?t>/)[0] || ""));
+    z3.t = unescapexml(utf8read(x3.slice(x3.indexOf(">") + 1).split(/<\/(?:\w+:)?t>/)[0] || ""), true);
     z3.r = utf8read(x3);
     if (html) z3.h = escapehtml(z3.t);
   } else if (
@@ -16273,25 +16767,24 @@ function parse_si(x3, opts) {
     x3.match(sirregex)
   ) {
     z3.r = utf8read(x3);
-    z3.t = unescapexml(utf8read((x3.replace(sirphregex, "").match(sitregex) || []).join("").replace(tagregex, "")));
+    z3.t = unescapexml(utf8read((str_remove_xml_ns_g(x3, "rPh").match(sitregex) || []).join("").replace(tagregex, "")), true);
     if (html) z3.h = rs_to_html(parse_rs(z3.r));
   }
   return z3;
 }
-var sstr0 = /<(?:\w+:)?sst([^>]*)>([\s\S]*)<\/(?:\w+:)?sst>/;
 var sstr1 = /<(?:\w+:)?(?:si|sstItem)>/g;
 var sstr2 = /<\/(?:\w+:)?(?:si|sstItem)>/;
 function parse_sst_xml(data, opts) {
   var s3 = [], ss2 = "";
   if (!data) return s3;
-  var sst = data.match(sstr0);
+  var sst = str_match_xml_ns(data, "sst");
   if (sst) {
-    ss2 = sst[2].replace(sstr1, "").split(sstr2);
+    ss2 = sst[1].replace(sstr1, "").split(sstr2);
     for (var i3 = 0; i3 != ss2.length; ++i3) {
       var o3 = parse_si(ss2[i3].trim(), opts);
       if (o3 != null) s3[s3.length] = o3;
     }
-    sst = parsexmltag(sst[1]);
+    sst = parsexmltag(sst[0].slice(0, sst[0].indexOf(">")));
     s3.Count = sst.count;
     s3.Unique = sst.uniqueCount;
   }
@@ -16303,14 +16796,14 @@ function parse_BrtBeginSst(data) {
 function parse_sst_bin(data, opts) {
   var s3 = [];
   var pass = false;
-  recordhopper(data, function hopper_sst(val, R3, RT) {
+  recordhopper(data, function hopper_sst(val2, R3, RT) {
     switch (RT) {
       case 159:
-        s3.Count = val[0];
-        s3.Unique = val[1];
+        s3.Count = val2[0];
+        s3.Unique = val2[1];
         break;
       case 19:
-        s3.push(val);
+        s3.push(val2);
         break;
       case 160:
         return true;
@@ -16646,80 +17139,86 @@ function parse_FilePass(blob, length, opts) {
   else parse_XORObfuscation(blob, opts.biff >= 8 ? length : length - 2, opts, o3);
   return o3;
 }
-var RTF = /* @__PURE__ */ (function() {
-  function rtf_to_sheet(d3, opts) {
-    switch (opts.type) {
-      case "base64":
-        return rtf_to_sheet_str(Base64_decode(d3), opts);
-      case "binary":
-        return rtf_to_sheet_str(d3, opts);
-      case "buffer":
-        return rtf_to_sheet_str(has_buf && Buffer.isBuffer(d3) ? d3.toString("binary") : a2s(d3), opts);
-      case "array":
-        return rtf_to_sheet_str(cc2str(d3), opts);
-    }
-    throw new Error("Unrecognized type " + opts.type);
+function rtf_to_sheet(d3, opts) {
+  switch (opts.type) {
+    case "base64":
+      return rtf_to_sheet_str(Base64_decode(d3), opts);
+    case "binary":
+      return rtf_to_sheet_str(d3, opts);
+    case "buffer":
+      return rtf_to_sheet_str(has_buf && Buffer.isBuffer(d3) ? d3.toString("binary") : a2s(d3), opts);
+    case "array":
+      return rtf_to_sheet_str(cc2str(d3), opts);
   }
-  function rtf_to_sheet_str(str, opts) {
-    var o3 = opts || {};
-    var ws2 = o3.dense ? [] : {};
-    var rows = str.match(/\\trowd.*?\\row\b/g);
-    if (!rows.length) throw new Error("RTF missing table");
-    var range = { s: { c: 0, r: 0 }, e: { c: 0, r: rows.length - 1 } };
-    rows.forEach(function(rowtf, R3) {
-      if (Array.isArray(ws2)) ws2[R3] = [];
-      var rtfre = /\\\w+\b/g;
-      var last_index = 0;
-      var res;
-      var C3 = -1;
-      while (res = rtfre.exec(rowtf)) {
-        switch (res[0]) {
-          case "\\cell":
-            var data = rowtf.slice(last_index, rtfre.lastIndex - res[0].length);
-            if (data[0] == " ") data = data.slice(1);
-            ++C3;
-            if (data.length) {
-              var cell = { v: data, t: "s" };
-              if (Array.isArray(ws2)) ws2[R3][C3] = cell;
-              else ws2[encode_cell({ r: R3, c: C3 })] = cell;
+  throw new Error("Unrecognized type " + opts.type);
+}
+function rtf_to_sheet_str(str, opts) {
+  var o3 = opts || {};
+  var ws2 = {};
+  var dense = o3.dense;
+  if (dense)
+    ws2["!data"] = [];
+  var rows = str_match_ng(str, "\\trowd", "\\row");
+  if (!rows)
+    throw new Error("RTF missing table");
+  var range = { s: { c: 0, r: 0 }, e: { c: 0, r: rows.length - 1 } };
+  var row = [];
+  rows.forEach(function(rowtf, R3) {
+    if (dense)
+      row = ws2["!data"][R3] = [];
+    var rtfre = /\\[\w\-]+\b/g;
+    var last_index = 0;
+    var res;
+    var C3 = -1;
+    var payload = [];
+    while ((res = rtfre.exec(rowtf)) != null) {
+      var data = rowtf.slice(last_index, rtfre.lastIndex - res[0].length);
+      if (data.charCodeAt(0) == 32)
+        data = data.slice(1);
+      if (data.length)
+        payload.push(data);
+      switch (res[0]) {
+        case "\\cell":
+          ++C3;
+          if (payload.length) {
+            var cell = { v: payload.join(""), t: "s" };
+            if (cell.v == "TRUE" || cell.v == "FALSE") {
+              cell.v = cell.v == "TRUE";
+              cell.t = "b";
+            } else if (!isNaN(fuzzynum(cell.v))) {
+              cell.t = "n";
+              if (o3.cellText !== false)
+                cell.w = cell.v;
+              cell.v = fuzzynum(cell.v);
+            } else if (RBErr[cell.v] != null) {
+              cell.t = "e";
+              cell.w = cell.v;
+              cell.v = RBErr[cell.v];
             }
-            break;
-        }
-        last_index = rtfre.lastIndex;
+            if (dense)
+              row[C3] = cell;
+            else
+              ws2[encode_cell({ r: R3, c: C3 })] = cell;
+          }
+          payload = [];
+          break;
+        case "\\par":
+          payload.push("\n");
+          break;
       }
-      if (C3 > range.e.c) range.e.c = C3;
-    });
-    ws2["!ref"] = encode_range(range);
-    return ws2;
-  }
-  function rtf_to_workbook(d3, opts) {
-    return sheet_to_workbook(rtf_to_sheet(d3, opts), opts);
-  }
-  function sheet_to_rtf(ws2) {
-    var o3 = ["{\\rtf1\\ansi"];
-    var r3 = safe_decode_range(ws2["!ref"]), cell;
-    var dense = Array.isArray(ws2);
-    for (var R3 = r3.s.r; R3 <= r3.e.r; ++R3) {
-      o3.push("\\trowd\\trautofit1");
-      for (var C3 = r3.s.c; C3 <= r3.e.c; ++C3) o3.push("\\cellx" + (C3 + 1));
-      o3.push("\\pard\\intbl");
-      for (C3 = r3.s.c; C3 <= r3.e.c; ++C3) {
-        var coord = encode_cell({ r: R3, c: C3 });
-        cell = dense ? (ws2[R3] || [])[C3] : ws2[coord];
-        if (!cell || cell.v == null && (!cell.f || cell.F)) continue;
-        o3.push(" " + (cell.w || (format_cell(cell), cell.w)));
-        o3.push("\\cell");
-      }
-      o3.push("\\pard\\intbl\\row");
+      last_index = rtfre.lastIndex;
     }
-    return o3.join("") + "}";
-  }
-  return {
-    to_workbook: rtf_to_workbook,
-    to_sheet: rtf_to_sheet,
-    from_sheet: sheet_to_rtf
-  };
-})();
+    if (C3 > range.e.c)
+      range.e.c = C3;
+  });
+  ws2["!ref"] = encode_range(range);
+  return ws2;
+}
+function rtf_to_workbook(d3, opts) {
+  var wb = sheet_to_workbook(rtf_to_sheet(d3, opts), opts);
+  wb.bookType = "rtf";
+  return wb;
+}
 function hex2RGB(h4) {
   var o3 = h4.slice(h4[0] === "#" ? 1 : 0).slice(0, 6);
   return [parseInt(o3.slice(0, 2), 16), parseInt(o3.slice(2, 4), 16), parseInt(o3.slice(4, 6), 16)];
@@ -16866,7 +17365,7 @@ function parse_borders(t3, styles, themes, opts) {
   styles.Borders = [];
   var border = {};
   var pass = false;
-  (t3[0].match(tagregex) || []).forEach(function(x3) {
+  (t3.match(tagregex) || []).forEach(function(x3) {
     var y3 = parsexmltag(x3);
     switch (strip_ns(y3[0])) {
       case "<borders":
@@ -16981,7 +17480,7 @@ function parse_fills(t3, styles, themes, opts) {
   styles.Fills = [];
   var fill2 = {};
   var pass = false;
-  (t3[0].match(tagregex) || []).forEach(function(x3) {
+  (t3.match(tagregex) || []).forEach(function(x3) {
     var y3 = parsexmltag(x3);
     switch (strip_ns(y3[0])) {
       case "<fills":
@@ -17068,7 +17567,7 @@ function parse_fonts(t3, styles, themes, opts) {
   styles.Fonts = [];
   var font = {};
   var pass = false;
-  (t3[0].match(tagregex) || []).forEach(function(x3) {
+  (t3.match(tagregex) || []).forEach(function(x3) {
     var y3 = parsexmltag(x3);
     switch (strip_ns(y3[0])) {
       case "<fonts":
@@ -17098,12 +17597,18 @@ function parse_fonts(t3, styles, themes, opts) {
       case "<b/>":
         font.bold = 1;
         break;
+      case "</b>":
+      case "</b":
+        break;
       /* 18.8.26 i CT_BooleanProperty */
       case "<i":
         font.italic = y3.val ? parsexmlbool(y3.val) : 1;
         break;
       case "<i/>":
         font.italic = 1;
+        break;
+      case "</i>":
+      case "</i":
         break;
       /* 18.4.13 u CT_UnderlineProperty */
       case "<u":
@@ -17128,12 +17633,18 @@ function parse_fonts(t3, styles, themes, opts) {
       case "<u/>":
         font.underline = 1;
         break;
+      case "</u>":
+      case "</u":
+        break;
       /* 18.4.10 strike CT_BooleanProperty */
       case "<strike":
         font.strike = y3.val ? parsexmlbool(y3.val) : 1;
         break;
       case "<strike/>":
         font.strike = 1;
+        break;
+      case "</strike>":
+      case "</strike":
         break;
       /* 18.4.2  outline CT_BooleanProperty */
       case "<outline":
@@ -17142,12 +17653,18 @@ function parse_fonts(t3, styles, themes, opts) {
       case "<outline/>":
         font.outline = 1;
         break;
+      case "</outline>":
+      case "</outline":
+        break;
       /* 18.8.36 shadow CT_BooleanProperty */
       case "<shadow":
         font.shadow = y3.val ? parsexmlbool(y3.val) : 1;
         break;
       case "<shadow/>":
         font.shadow = 1;
+        break;
+      case "</shadow>":
+      case "</shadow":
         break;
       /* 18.8.12 condense CT_BooleanProperty */
       case "<condense":
@@ -17156,6 +17673,9 @@ function parse_fonts(t3, styles, themes, opts) {
       case "<condense/>":
         font.condense = 1;
         break;
+      case "</condense>":
+      case "</condense":
+        break;
       /* 18.8.17 extend CT_BooleanProperty */
       case "<extend":
         font.extend = y3.val ? parsexmlbool(y3.val) : 1;
@@ -17163,12 +17683,16 @@ function parse_fonts(t3, styles, themes, opts) {
       case "<extend/>":
         font.extend = 1;
         break;
+      case "</extend>":
+      case "</extend":
+        break;
       /* 18.4.11 sz CT_FontSize */
       case "<sz":
         if (y3.val) font.sz = +y3.val;
         break;
       case "<sz/>":
       case "</sz>":
+      case "</sz":
         break;
       /* 18.4.14 vertAlign CT_VerticalAlignFontProperty */
       case "<vertAlign":
@@ -17176,6 +17700,7 @@ function parse_fonts(t3, styles, themes, opts) {
         break;
       case "<vertAlign/>":
       case "</vertAlign>":
+      case "</vertAlign":
         break;
       /* 18.8.18 family CT_FontFamily */
       case "<family":
@@ -17183,6 +17708,7 @@ function parse_fonts(t3, styles, themes, opts) {
         break;
       case "<family/>":
       case "</family>":
+      case "</family":
         break;
       /* 18.8.35 scheme CT_FontScheme */
       case "<scheme":
@@ -17190,11 +17716,16 @@ function parse_fonts(t3, styles, themes, opts) {
         break;
       case "<scheme/>":
       case "</scheme>":
+      case "</scheme":
         break;
       /* 18.4.1 charset CT_IntProperty */
       case "<charset":
         if (y3.val == "1") break;
         y3.codepage = CS2CP[parseInt(y3.val, 10)];
+        break;
+      case "<charset/>":
+      case "</charset>":
+      case "</charset":
         break;
       /* 18.?.? color CT_Color */
       case "<color":
@@ -17217,12 +17748,14 @@ function parse_fonts(t3, styles, themes, opts) {
         break;
       case "<color/>":
       case "</color>":
+      case "</color":
         break;
       /* note: sometimes mc:AlternateContent appears bare */
       case "<AlternateContent":
         pass = true;
         break;
       case "</AlternateContent>":
+      case "</AlternateContent":
         pass = false;
         break;
       /* 18.2.10 extLst CT_ExtensionList ? */
@@ -17247,7 +17780,7 @@ function parse_numFmts(t3, styles, opts) {
   styles.NumberFmt = [];
   var k3 = keys(table_fmt);
   for (var i3 = 0; i3 < k3.length; ++i3) styles.NumberFmt[k3[i3]] = table_fmt[k3[i3]];
-  var m3 = t3[0].match(tagregex);
+  var m3 = t3.match(tagregex);
   if (!m3) return;
   for (i3 = 0; i3 < m3.length; ++i3) {
     var y3 = parsexmltag(m3[i3]);
@@ -17266,7 +17799,7 @@ function parse_numFmts(t3, styles, opts) {
               for (j3 = 392; j3 > 60; --j3) if (styles.NumberFmt[j3] == null) break;
               styles.NumberFmt[j3] = f3;
             }
-            SSF_load(f3, j3);
+            SSF__load(f3, j3);
           }
         }
         break;
@@ -17283,7 +17816,7 @@ function parse_cellXfs(t3, styles, opts) {
   styles.CellXf = [];
   var xf2;
   var pass = false;
-  (t3[0].match(tagregex) || []).forEach(function(x3) {
+  (t3.match(tagregex) || []).forEach(function(x3) {
     var y3 = parsexmltag(x3), i3 = 0;
     switch (strip_ns(y3[0])) {
       case "<cellXfs":
@@ -17294,6 +17827,7 @@ function parse_cellXfs(t3, styles, opts) {
       /* 18.8.45 xf CT_Xf */
       case "<xf":
       case "<xf/>":
+      case "<xf>":
         xf2 = y3;
         delete xf2[0];
         for (i3 = 0; i3 < cellXF_uint.length; ++i3) if (xf2[cellXF_uint[i3]])
@@ -17313,6 +17847,7 @@ function parse_cellXfs(t3, styles, opts) {
       /* 18.8.1 alignment CT_CellAlignment */
       case "<alignment":
       case "<alignment/>":
+      case "<alignment>":
         var alignment = {};
         if (y3.vertical) alignment.vertical = y3.vertical;
         if (y3.horizontal) alignment.horizontal = y3.horizontal;
@@ -17325,12 +17860,14 @@ function parse_cellXfs(t3, styles, opts) {
         break;
       /* 18.8.33 protection CT_CellProtection */
       case "<protection":
+      case "<protection>":
         break;
       case "</protection>":
       case "<protection/>":
         break;
       /* note: sometimes mc:AlternateContent appears bare */
       case "<AlternateContent":
+      case "<AlternateContent>":
         pass = true;
         break;
       case "</AlternateContent>":
@@ -17355,21 +17892,16 @@ function parse_cellXfs(t3, styles, opts) {
   });
 }
 var parse_sty_xml = /* @__PURE__ */ (function make_pstyx() {
-  var numFmtRegex = /<(?:\w+:)?numFmts([^>]*)>[\S\s]*?<\/(?:\w+:)?numFmts>/;
-  var cellXfRegex = /<(?:\w+:)?cellXfs([^>]*)>[\S\s]*?<\/(?:\w+:)?cellXfs>/;
-  var fillsRegex = /<(?:\w+:)?fills([^>]*)>[\S\s]*?<\/(?:\w+:)?fills>/;
-  var fontsRegex = /<(?:\w+:)?fonts([^>]*)>[\S\s]*?<\/(?:\w+:)?fonts>/;
-  var bordersRegex = /<(?:\w+:)?borders([^>]*)>[\S\s]*?<\/(?:\w+:)?borders>/;
   return function parse_sty_xml2(data, themes, opts) {
     var styles = {};
     if (!data) return styles;
-    data = data.replace(/<!--([\s\S]*?)-->/mg, "").replace(/<!DOCTYPE[^\[]*\[[^\]]*\]>/gm, "");
+    data = remove_doctype(str_remove_ng(data, "<!--", "-->"));
     var t3;
-    if (t3 = data.match(numFmtRegex)) parse_numFmts(t3, styles, opts);
-    if (t3 = data.match(fontsRegex)) parse_fonts(t3, styles, themes, opts);
-    if (t3 = data.match(fillsRegex)) parse_fills(t3, styles, themes, opts);
-    if (t3 = data.match(bordersRegex)) parse_borders(t3, styles, themes, opts);
-    if (t3 = data.match(cellXfRegex)) parse_cellXfs(t3, styles, opts);
+    if (t3 = str_match_xml_ns(data, "numFmts")) parse_numFmts(t3[0], styles, opts);
+    if (t3 = str_match_xml_ns(data, "fonts")) parse_fonts(t3[0], styles, themes, opts);
+    if (t3 = str_match_xml_ns(data, "fills")) parse_fills(t3[0], styles, themes, opts);
+    if (t3 = str_match_xml_ns(data, "borders")) parse_borders(t3[0], styles, themes, opts);
+    if (t3 = str_match_xml_ns(data, "cellXfs")) parse_cellXfs(t3[0], styles, opts);
     return styles;
   };
 })();
@@ -17436,16 +17968,16 @@ function parse_sty_bin(data, themes, opts) {
   styles.Fonts = [];
   var state = [];
   var pass = false;
-  recordhopper(data, function hopper_sty(val, R3, RT) {
+  recordhopper(data, function hopper_sty(val2, R3, RT) {
     switch (RT) {
       case 44:
-        styles.NumberFmt[val[0]] = val[1];
-        SSF_load(val[1], val[0]);
+        styles.NumberFmt[val2[0]] = val2[1];
+        SSF__load(val2[1], val2[0]);
         break;
       case 43:
-        styles.Fonts.push(val);
-        if (val.color.theme != null && themes && themes.themeElements && themes.themeElements.clrScheme) {
-          val.color.rgb = rgb_tint(themes.themeElements.clrScheme[val.color.theme].rgb, val.color.tint || 0);
+        styles.Fonts.push(val2);
+        if (val2.color.theme != null && themes && themes.themeElements && themes.themeElements.clrScheme) {
+          val2.color.rgb = rgb_tint(themes.themeElements.clrScheme[val2.color.theme].rgb, val2.color.tint || 0);
         }
         break;
       case 1025:
@@ -17456,7 +17988,7 @@ function parse_sty_bin(data, themes, opts) {
         break;
       case 47:
         if (state[state.length - 1] == 617) {
-          styles.CellXf.push(val);
+          styles.CellXf.push(val2);
         }
         break;
       case 48:
@@ -17529,9 +18061,13 @@ function parse_clrScheme(t3, themes, opts) {
       case "<a:srgbClr":
         color.rgb = y3.val;
         break;
+      case "</a:srgbClr>":
+        break;
       /* 20.1.2.3.33 sysClr CT_SystemColor */
       case "<a:sysClr":
         color.rgb = y3.lastClr;
+        break;
+      case "</a:sysClr>":
         break;
       /* 20.1.4.1.1 accent1 (Accent 1) */
       /* 20.1.4.1.2 accent2 (Accent 2) */
@@ -17545,10 +18081,10 @@ function parse_clrScheme(t3, themes, opts) {
       /* 20.1.4.1.19 hlink (Hyperlink) */
       /* 20.1.4.1.22 lt1 (Light 1) */
       /* 20.1.4.1.23 lt2 (Light 2) */
-      case "<a:dk1>":
       case "</a:dk1>":
-      case "<a:lt1>":
       case "</a:lt1>":
+      case "<a:dk1>":
+      case "<a:lt1>":
       case "<a:dk2>":
       case "</a:dk2>":
       case "<a:lt2>":
@@ -17585,30 +18121,21 @@ function parse_fontScheme() {
 }
 function parse_fmtScheme() {
 }
-var clrsregex = /<a:clrScheme([^>]*)>[\s\S]*<\/a:clrScheme>/;
-var fntsregex = /<a:fontScheme([^>]*)>[\s\S]*<\/a:fontScheme>/;
-var fmtsregex = /<a:fmtScheme([^>]*)>[\s\S]*<\/a:fmtScheme>/;
 function parse_themeElements(data, themes, opts) {
   themes.themeElements = {};
   var t3;
-  [
-    /* clrScheme CT_ColorScheme */
-    ["clrScheme", clrsregex, parse_clrScheme],
-    /* fontScheme CT_FontScheme */
-    ["fontScheme", fntsregex, parse_fontScheme],
-    /* fmtScheme CT_StyleMatrix */
-    ["fmtScheme", fmtsregex, parse_fmtScheme]
-  ].forEach(function(m3) {
-    if (!(t3 = data.match(m3[1]))) throw new Error(m3[0] + " not found in themeElements");
-    m3[2](t3, themes, opts);
-  });
+  if (!(t3 = str_match_xml(data, "a:clrScheme"))) throw new Error("clrScheme not found in themeElements");
+  parse_clrScheme(t3, themes, opts);
+  if (!(t3 = str_match_xml(data, "a:fontScheme"))) throw new Error("fontScheme not found in themeElements");
+  parse_fontScheme(t3, themes, opts);
+  if (!(t3 = str_match_xml(data, "a:fmtScheme"))) throw new Error("fmtScheme not found in themeElements");
+  parse_fmtScheme(t3, themes, opts);
 }
-var themeltregex = /<a:themeElements([^>]*)>[\s\S]*<\/a:themeElements>/;
 function parse_theme_xml(data, opts) {
   if (!data || data.length === 0) data = write_theme();
   var t3;
   var themes = {};
-  if (!(t3 = data.match(themeltregex))) throw new Error("themeElements not found in theme");
+  if (!(t3 = str_match_xml(data, "a:themeElements"))) throw new Error("themeElements not found in theme");
   parse_themeElements(t3[0], themes, opts);
   themes.raw = data;
   return themes;
@@ -17932,13 +18459,13 @@ function parse_xlmeta_bin(data, name, _opts) {
   var state = [];
   var pass = false;
   var metatype = 2;
-  recordhopper(data, function(val, R3, RT) {
+  recordhopper(data, function(val2, R3, RT) {
     switch (RT) {
       case 335:
-        out.Types.push({ name: val.name });
+        out.Types.push({ name: val2.name });
         break;
       case 51:
-        val.forEach(function(r3) {
+        val2.forEach(function(r3) {
           if (metatype == 1)
             out.Cell.push({ type: out.Types[r3[0] - 1].name, index: r3[1] });
           else if (metatype == 0)
@@ -17946,7 +18473,7 @@ function parse_xlmeta_bin(data, name, _opts) {
         });
         break;
       case 337:
-        metatype = val ? 1 : 0;
+        metatype = val2 ? 1 : 0;
         break;
       case 338:
         metatype = 2;
@@ -18040,7 +18567,7 @@ function parse_xlmeta_xml(data, name, opts) {
         lastmeta.offsets.push(+y3.i);
         break;
       default:
-        if (!pass && opts.WTF)
+        if (!pass && (opts == null ? void 0 : opts.WTF))
           throw new Error("unrecognized " + y3[0] + " in metadata");
     }
     return x3;
@@ -18087,10 +18614,10 @@ function parse_BrtCalcChainItem$(data) {
 function parse_cc_bin(data, name, opts) {
   var out = [];
   var pass = false;
-  recordhopper(data, function hopper_cc(val, R3, RT) {
+  recordhopper(data, function hopper_cc(val2, R3, RT) {
     switch (RT) {
       case 63:
-        out.push(val);
+        out.push(val2);
         break;
       default:
         if (R3.T) {
@@ -18105,7 +18632,7 @@ function parse_xlink_bin(data, rel, name, _opts) {
   if (!data) return data;
   var opts = _opts || {};
   var pass = false, end = false;
-  recordhopper(data, function xlink_parse(val, R3, RT) {
+  recordhopper(data, function xlink_parse(val2, R3, RT) {
     if (end) return;
     switch (RT) {
       case 359:
@@ -18164,21 +18691,67 @@ function parse_xlink_bin(data, rel, name, _opts) {
 }
 function parse_drawing(data, rels) {
   if (!data) return "??";
-  var id = (data.match(/<c:chart [^>]*r:id="([^"]*)"/) || ["", ""])[1];
+  var id = (data.match(/<c:chart [^<>]*r:id="([^<>"]*)"/) || ["", ""])[1];
   return rels["!id"][id].Target;
 }
+function parse_vml(data, sheet, comments) {
+  var cidx = 0;
+  (str_match_xml_ns_g(data, "shape") || []).forEach(function(m3) {
+    var type = "";
+    var hidden = true;
+    var aidx = -1;
+    var R3 = -1, C3 = -1;
+    m3.replace(tagregex, function(x3, idx) {
+      var y3 = parsexmltag(x3);
+      switch (strip_ns(y3[0])) {
+        case "<ClientData":
+          if (y3.ObjectType) type = y3.ObjectType;
+          break;
+        case "<Visible":
+        case "<Visible/>":
+          hidden = false;
+          break;
+        case "<Row":
+        case "<Row>":
+          aidx = idx + x3.length;
+          break;
+        case "</Row>":
+          R3 = +m3.slice(aidx, idx).trim();
+          break;
+        case "<Column":
+        case "<Column>":
+          aidx = idx + x3.length;
+          break;
+        case "</Column>":
+          C3 = +m3.slice(aidx, idx).trim();
+          break;
+      }
+      return "";
+    });
+    switch (type) {
+      case "Note":
+        var cell = ws_get_cell_stub(sheet, R3 >= 0 && C3 >= 0 ? encode_cell({ r: R3, c: C3 }) : comments[cidx].ref);
+        if (cell.c) {
+          cell.c.hidden = hidden;
+        }
+        ++cidx;
+        break;
+    }
+  });
+}
 function sheet_insert_comments(sheet, comments, threaded, people) {
-  var dense = Array.isArray(sheet);
+  var dense = sheet["!data"] != null;
   var cell;
   comments.forEach(function(comment) {
     var r3 = decode_cell(comment.ref);
+    if (r3.r < 0 || r3.c < 0) return;
     if (dense) {
-      if (!sheet[r3.r]) sheet[r3.r] = [];
-      cell = sheet[r3.r][r3.c];
+      if (!sheet["!data"][r3.r]) sheet["!data"][r3.r] = [];
+      cell = sheet["!data"][r3.r][r3.c];
     } else cell = sheet[comment.ref];
     if (!cell) {
       cell = { t: "z" };
-      if (dense) sheet[r3.r][r3.c] = cell;
+      if (dense) sheet["!data"][r3.r][r3.c] = cell;
       else sheet[comment.ref] = cell;
       var range = safe_decode_range(sheet["!ref"] || "BDWGO1000001:A1");
       if (range.s.r > r3.r) range.s.r = r3.r;
@@ -18186,7 +18759,7 @@ function sheet_insert_comments(sheet, comments, threaded, people) {
       if (range.s.c > r3.c) range.s.c = r3.c;
       if (range.e.c < r3.c) range.e.c = r3.c;
       var encoded = encode_range(range);
-      if (encoded !== sheet["!ref"]) sheet["!ref"] = encoded;
+      sheet["!ref"] = encoded;
     }
     if (!cell.c) cell.c = [];
     var o3 = { a: comment.author, t: comment.t, r: comment.r, T: threaded };
@@ -18208,22 +18781,22 @@ function parse_comments_xml(data, opts) {
   if (data.match(/<(?:\w+:)?comments *\/>/)) return [];
   var authors = [];
   var commentList = [];
-  var authtag = data.match(/<(?:\w+:)?authors>([\s\S]*)<\/(?:\w+:)?authors>/);
+  var authtag = str_match_xml_ns(data, "authors");
   if (authtag && authtag[1]) authtag[1].split(/<\/\w*:?author>/).forEach(function(x3) {
     if (x3 === "" || x3.trim() === "") return;
-    var a3 = x3.match(/<(?:\w+:)?author[^>]*>(.*)/);
+    var a3 = x3.match(/<(?:\w+:)?author[^<>]*>(.*)/);
     if (a3) authors.push(a3[1]);
   });
-  var cmnttag = data.match(/<(?:\w+:)?commentList>([\s\S]*)<\/(?:\w+:)?commentList>/);
+  var cmnttag = str_match_xml_ns(data, "commentList");
   if (cmnttag && cmnttag[1]) cmnttag[1].split(/<\/\w*:?comment>/).forEach(function(x3) {
     if (x3 === "" || x3.trim() === "") return;
-    var cm = x3.match(/<(?:\w+:)?comment[^>]*>/);
+    var cm = x3.match(/<(?:\w+:)?comment[^<>]*>/);
     if (!cm) return;
     var y3 = parsexmltag(cm[0]);
     var comment = { author: y3.authorId && authors[y3.authorId] || "sheetjsghost", ref: y3.ref, guid: y3.guid };
     var cell = decode_cell(y3.ref);
     if (opts.sheetRows && opts.sheetRows <= cell.r) return;
-    var textMatch = x3.match(/<(?:\w+:)?text>([\s\S]*)<\/(?:\w+:)?text>/);
+    var textMatch = str_match_xml_ns(x3, "text");
     var rt3 = !!textMatch && !!textMatch[1] && parse_si(textMatch[1]) || { r: "", t: "", h: "" };
     comment.r = rt3.r;
     if (rt3.r == "<t></t>") rt3.t = rt3.h = "";
@@ -18343,18 +18916,18 @@ function parse_comments_bin(data, opts) {
   var authors = [];
   var c3 = {};
   var pass = false;
-  recordhopper(data, function hopper_cmnt(val, R3, RT) {
+  recordhopper(data, function hopper_cmnt(val2, R3, RT) {
     switch (RT) {
       case 632:
-        authors.push(val);
+        authors.push(val2);
         break;
       case 635:
-        c3 = val;
+        c3 = val2;
         break;
       case 637:
-        c3.t = val.t;
-        c3.h = val.h;
-        c3.r = val.r;
+        c3.t = val2.t;
+        c3.h = val2.h;
+        c3.r = val2.r;
         break;
       case 636:
         c3.author = authors[c3.iauthor];
@@ -18433,14 +19006,18 @@ var rc_to_a1 = /* @__PURE__ */ (function() {
     return fstr.replace(rcregex, rcfunc);
   };
 })();
-var crefregex = /(^|[^._A-Z0-9])([$]?)([A-Z]{1,2}|[A-W][A-Z]{2}|X[A-E][A-Z]|XF[A-D])([$]?)(10[0-3]\d{4}|104[0-7]\d{3}|1048[0-4]\d{2}|10485[0-6]\d|104857[0-6]|[1-9]\d{0,5})(?![_.\(A-Za-z0-9])/g;
+var crefregex = /(^|[^._A-Z0-9])(\$?)([A-Z]{1,2}|[A-W][A-Z]{2}|X[A-E][A-Z]|XF[A-D])(\$?)(\d{1,7})(?![_.\(A-Za-z0-9])/g;
+try {
+  crefregex = /(^|[^._A-Z0-9])([$]?)([A-Z]{1,2}|[A-W][A-Z]{2}|X[A-E][A-Z]|XF[A-D])([$]?)(10[0-3]\d{4}|104[0-7]\d{3}|1048[0-4]\d{2}|10485[0-6]\d|104857[0-6]|[1-9]\d{0,5})(?![_.\(A-Za-z0-9])/g;
+} catch (e3) {
+}
 var a1_to_rc = /* @__PURE__ */ (function() {
   return function a1_to_rc2(fstr, base) {
     return fstr.replace(crefregex, function($0, $1, $22, $32, $4, $5) {
       var c3 = decode_col($32) - ($22 ? 0 : base.c);
       var r3 = decode_row($5) - ($4 ? 0 : base.r);
-      var R3 = r3 == 0 ? "" : !$4 ? "[" + r3 + "]" : r3 + 1;
-      var C3 = c3 == 0 ? "" : !$22 ? "[" + c3 + "]" : c3 + 1;
+      var R3 = $4 == "$" ? r3 + 1 : r3 == 0 ? "" : "[" + r3 + "]";
+      var C3 = $22 == "$" ? c3 + 1 : c3 == 0 ? "" : "[" + c3 + "]";
       return $1 + "R" + R3 + "C" + C3;
     });
   };
@@ -18693,48 +19270,48 @@ function parse_PtgStr(blob, length, opts) {
   return parse_ShortXLUnicodeString(blob, length - 1, opts);
 }
 function parse_SerAr(blob, biff) {
-  var val = [blob.read_shift(1)];
-  if (biff == 12) switch (val[0]) {
+  var val2 = [blob.read_shift(1)];
+  if (biff == 12) switch (val2[0]) {
     case 2:
-      val[0] = 4;
+      val2[0] = 4;
       break;
     /* SerBool */
     case 4:
-      val[0] = 16;
+      val2[0] = 16;
       break;
     /* SerErr */
     case 0:
-      val[0] = 1;
+      val2[0] = 1;
       break;
     /* SerNum */
     case 1:
-      val[0] = 2;
+      val2[0] = 2;
       break;
   }
-  switch (val[0]) {
+  switch (val2[0]) {
     case 4:
-      val[1] = parsebool(blob, 1) ? "TRUE" : "FALSE";
+      val2[1] = parsebool(blob, 1) ? "TRUE" : "FALSE";
       if (biff != 12) blob.l += 7;
       break;
     case 37:
     /* appears to be an alias */
     case 16:
-      val[1] = BErr[blob[blob.l]];
+      val2[1] = BErr[blob[blob.l]];
       blob.l += biff == 12 ? 4 : 8;
       break;
     case 0:
       blob.l += 8;
       break;
     case 1:
-      val[1] = parse_Xnum(blob, 8);
+      val2[1] = parse_Xnum(blob, 8);
       break;
     case 2:
-      val[1] = parse_XLUnicodeString2(blob, 0, { biff: biff > 0 && biff < 8 ? 2 : biff });
+      val2[1] = parse_XLUnicodeString2(blob, 0, { biff: biff > 0 && biff < 8 ? 2 : biff });
       break;
     default:
-      throw new Error("Bad SerAr: " + val[0]);
+      throw new Error("Bad SerAr: " + val2[0]);
   }
-  return val;
+  return val2;
 }
 function parse_PtgExtraMem(blob, cce, opts) {
   var count = blob.read_shift(opts.biff == 12 ? 4 : 2);
@@ -18907,251 +19484,131 @@ function parse_PtgAttrNoop(blob) {
   return [0, 0];
 }
 var PtgTypes = {
-  /*::[*/
   1: { n: "PtgExp", f: parse_PtgExp },
-  /*::[*/
   2: { n: "PtgTbl", f: parse_PtgTbl },
-  /*::[*/
   3: { n: "PtgAdd", f: parseread1 },
-  /*::[*/
   4: { n: "PtgSub", f: parseread1 },
-  /*::[*/
   5: { n: "PtgMul", f: parseread1 },
-  /*::[*/
   6: { n: "PtgDiv", f: parseread1 },
-  /*::[*/
   7: { n: "PtgPower", f: parseread1 },
-  /*::[*/
   8: { n: "PtgConcat", f: parseread1 },
-  /*::[*/
   9: { n: "PtgLt", f: parseread1 },
-  /*::[*/
   10: { n: "PtgLe", f: parseread1 },
-  /*::[*/
   11: { n: "PtgEq", f: parseread1 },
-  /*::[*/
   12: { n: "PtgGe", f: parseread1 },
-  /*::[*/
   13: { n: "PtgGt", f: parseread1 },
-  /*::[*/
   14: { n: "PtgNe", f: parseread1 },
-  /*::[*/
   15: { n: "PtgIsect", f: parseread1 },
-  /*::[*/
   16: { n: "PtgUnion", f: parseread1 },
-  /*::[*/
   17: { n: "PtgRange", f: parseread1 },
-  /*::[*/
   18: { n: "PtgUplus", f: parseread1 },
-  /*::[*/
   19: { n: "PtgUminus", f: parseread1 },
-  /*::[*/
   20: { n: "PtgPercent", f: parseread1 },
-  /*::[*/
   21: { n: "PtgParen", f: parseread1 },
-  /*::[*/
   22: { n: "PtgMissArg", f: parseread1 },
-  /*::[*/
   23: { n: "PtgStr", f: parse_PtgStr },
-  /*::[*/
   26: { n: "PtgSheet", f: parse_PtgSheet },
-  /*::[*/
   27: { n: "PtgEndSheet", f: parse_PtgEndSheet },
-  /*::[*/
   28: { n: "PtgErr", f: parse_PtgErr },
-  /*::[*/
   29: { n: "PtgBool", f: parse_PtgBool },
-  /*::[*/
   30: { n: "PtgInt", f: parse_PtgInt },
-  /*::[*/
   31: { n: "PtgNum", f: parse_PtgNum },
-  /*::[*/
   32: { n: "PtgArray", f: parse_PtgArray },
-  /*::[*/
   33: { n: "PtgFunc", f: parse_PtgFunc },
-  /*::[*/
   34: { n: "PtgFuncVar", f: parse_PtgFuncVar },
-  /*::[*/
   35: { n: "PtgName", f: parse_PtgName },
-  /*::[*/
   36: { n: "PtgRef", f: parse_PtgRef },
-  /*::[*/
   37: { n: "PtgArea", f: parse_PtgArea },
-  /*::[*/
   38: { n: "PtgMemArea", f: parse_PtgMemArea },
-  /*::[*/
   39: { n: "PtgMemErr", f: parse_PtgMemErr },
-  /*::[*/
   40: { n: "PtgMemNoMem", f: parse_PtgMemNoMem },
-  /*::[*/
   41: { n: "PtgMemFunc", f: parse_PtgMemFunc },
-  /*::[*/
   42: { n: "PtgRefErr", f: parse_PtgRefErr },
-  /*::[*/
   43: { n: "PtgAreaErr", f: parse_PtgAreaErr },
-  /*::[*/
   44: { n: "PtgRefN", f: parse_PtgRefN },
-  /*::[*/
   45: { n: "PtgAreaN", f: parse_PtgAreaN },
-  /*::[*/
   46: { n: "PtgMemAreaN", f: parse_PtgMemAreaN },
-  /*::[*/
   47: { n: "PtgMemNoMemN", f: parse_PtgMemNoMemN },
-  /*::[*/
   57: { n: "PtgNameX", f: parse_PtgNameX },
-  /*::[*/
   58: { n: "PtgRef3d", f: parse_PtgRef3d },
-  /*::[*/
   59: { n: "PtgArea3d", f: parse_PtgArea3d },
-  /*::[*/
   60: { n: "PtgRefErr3d", f: parse_PtgRefErr3d },
-  /*::[*/
   61: { n: "PtgAreaErr3d", f: parse_PtgAreaErr3d },
-  /*::[*/
   255: {}
 };
 var PtgDupes = {
-  /*::[*/
   64: 32,
-  /*::[*/
   96: 32,
-  /*::[*/
   65: 33,
-  /*::[*/
   97: 33,
-  /*::[*/
   66: 34,
-  /*::[*/
   98: 34,
-  /*::[*/
   67: 35,
-  /*::[*/
   99: 35,
-  /*::[*/
   68: 36,
-  /*::[*/
   100: 36,
-  /*::[*/
   69: 37,
-  /*::[*/
   101: 37,
-  /*::[*/
   70: 38,
-  /*::[*/
   102: 38,
-  /*::[*/
   71: 39,
-  /*::[*/
   103: 39,
-  /*::[*/
   72: 40,
-  /*::[*/
   104: 40,
-  /*::[*/
   73: 41,
-  /*::[*/
   105: 41,
-  /*::[*/
   74: 42,
-  /*::[*/
   106: 42,
-  /*::[*/
   75: 43,
-  /*::[*/
   107: 43,
-  /*::[*/
   76: 44,
-  /*::[*/
   108: 44,
-  /*::[*/
   77: 45,
-  /*::[*/
   109: 45,
-  /*::[*/
   78: 46,
-  /*::[*/
   110: 46,
-  /*::[*/
   79: 47,
-  /*::[*/
   111: 47,
-  /*::[*/
   88: 34,
-  /*::[*/
   120: 34,
-  /*::[*/
   89: 57,
-  /*::[*/
   121: 57,
-  /*::[*/
   90: 58,
-  /*::[*/
   122: 58,
-  /*::[*/
   91: 59,
-  /*::[*/
   123: 59,
-  /*::[*/
   92: 60,
-  /*::[*/
   124: 60,
-  /*::[*/
   93: 61,
-  /*::[*/
   125: 61
 };
 var Ptg18 = {
-  /*::[*/
   1: { n: "PtgElfLel", f: parse_PtgElfLel },
-  /*::[*/
   2: { n: "PtgElfRw", f: parse_PtgElfRw },
-  /*::[*/
   3: { n: "PtgElfCol", f: parse_PtgElfCol },
-  /*::[*/
   6: { n: "PtgElfRwV", f: parse_PtgElfRwV },
-  /*::[*/
   7: { n: "PtgElfColV", f: parse_PtgElfColV },
-  /*::[*/
   10: { n: "PtgElfRadical", f: parse_PtgElfRadical },
-  /*::[*/
   11: { n: "PtgElfRadicalS", f: parse_PtgElfRadicalS },
-  /*::[*/
   13: { n: "PtgElfColS", f: parse_PtgElfColS },
-  /*::[*/
   15: { n: "PtgElfColSV", f: parse_PtgElfColSV },
-  /*::[*/
   16: { n: "PtgElfRadicalLel", f: parse_PtgElfRadicalLel },
-  /*::[*/
   25: { n: "PtgList", f: parse_PtgList },
-  /*::[*/
   29: { n: "PtgSxName", f: parse_PtgSxName },
-  /*::[*/
   255: {}
 };
 var Ptg19 = {
-  /*::[*/
   0: { n: "PtgAttrNoop", f: parse_PtgAttrNoop },
-  /*::[*/
   1: { n: "PtgAttrSemi", f: parse_PtgAttrSemi },
-  /*::[*/
   2: { n: "PtgAttrIf", f: parse_PtgAttrIf },
-  /*::[*/
   4: { n: "PtgAttrChoose", f: parse_PtgAttrChoose },
-  /*::[*/
   8: { n: "PtgAttrGoto", f: parse_PtgAttrGoto },
-  /*::[*/
   16: { n: "PtgAttrSum", f: parse_PtgAttrSum },
-  /*::[*/
   32: { n: "PtgAttrBaxcel", f: parse_PtgAttrBaxcel },
-  /*::[*/
   33: { n: "PtgAttrBaxcel", f: parse_PtgAttrBaxcel },
-  /*::[*/
   64: { n: "PtgAttrSpace", f: parse_PtgAttrSpace },
-  /*::[*/
   65: { n: "PtgAttrSpaceSemi", f: parse_PtgAttrSpaceSemi },
-  /*::[*/
   128: { n: "PtgAttrIfError", f: parse_PtgAttrIfError },
-  /*::[*/
   255: {}
 };
 function parse_RgbExtra(blob, length, rgce, opts) {
@@ -19240,10 +19697,12 @@ var PtgBinOp = {
   PtgPower: "^",
   PtgSub: "-"
 };
-function formula_quote_sheet_name(sname, opts) {
-  if (!sname && !(opts && opts.biff <= 5 && opts.biff >= 2)) throw new Error("empty sheet name");
-  if (/[^\w\u4E00-\u9FFF\u3040-\u30FF]/.test(sname)) return "'" + sname + "'";
-  return sname;
+function make_3d_range(start, end) {
+  var s3 = start.lastIndexOf("!"), e3 = end.lastIndexOf("!");
+  if (s3 == -1 && e3 == -1) return start + ":" + end;
+  if (s3 > 0 && e3 > 0 && start.slice(0, s3).toLowerCase() == end.slice(0, e3).toLowerCase()) return start + ":" + end.slice(e3 + 1);
+  console.error("Cannot hydrate range", start, end);
+  return start + ":" + end;
 }
 function get_ixti_raw(supbooks, ixti, opts) {
   if (!supbooks) return "SH33TJSERR0";
@@ -19365,7 +19824,7 @@ function stringify_formula(formula, range, cell, supbooks, opts) {
       case "PtgRange":
         e1 = stack.pop();
         e22 = stack.pop();
-        stack.push(e22 + ":" + e1);
+        stack.push(make_3d_range(e22, e1));
         break;
       case "PtgAttrChoose":
         break;
@@ -19633,6 +20092,8 @@ function stringify_formula(formula, range, cell, supbooks, opts) {
     }
   }
   if (stack.length > 1 && opts.WTF) throw new Error("bad formula stack");
+  if (stack[0] == "TRUE") return true;
+  if (stack[0] == "FALSE") return false;
   return stack[0];
 }
 function parse_ArrayParsedFormula(blob, length, opts) {
@@ -19691,9 +20152,8 @@ function parse_FormulaValue(blob) {
 }
 function parse_Formula(blob, length, opts) {
   var end = blob.l + length;
-  var cell = parse_XLSCell(blob, 6);
-  if (opts.biff == 2) ++blob.l;
-  var val = parse_FormulaValue(blob, 8);
+  var cell = parse_XLSCell(blob, 6, opts);
+  var val2 = parse_FormulaValue(blob, 8);
   var flags = blob.read_shift(1);
   if (opts.biff != 2) {
     blob.read_shift(1);
@@ -19702,7 +20162,7 @@ function parse_Formula(blob, length, opts) {
     }
   }
   var cbf = parse_XLSCellParsedFormula(blob, end - blob.l, opts);
-  return { cell, val: val[0], formula: cbf, shared: flags >> 3 & 1, tt: val[1] };
+  return { cell, val: val2[0], formula: cbf, shared: flags >> 3 & 1, tt: val2[1] };
 }
 function parse_XLSBParsedFormula(data, length, opts) {
   var cce = data.read_shift(4);
@@ -20858,10 +21318,22 @@ function ods_to_csf_formula(f3) {
   f3 = f3.replace(/\[((?:\.[A-Z]+[0-9]+)(?::\.[A-Z]+[0-9]+)?)\]/g, function($$, $1) {
     return $1.replace(/\./g, "");
   });
+  f3 = f3.replace(/\$'([^']|'')+'/g, function($$) {
+    return $$.slice(1);
+  });
+  f3 = f3.replace(/\$([^\]\. #$]+)/g, function($$, $1) {
+    return $1.match(/^([A-Z]{1,2}|[A-W][A-Z]{2}|X[A-E][A-Z]|XF[A-D])?(10[0-3]\d{4}|104[0-7]\d{3}|1048[0-4]\d{2}|10485[0-6]\d|104857[0-6]|[1-9]\d{0,5})?$/) ? $$ : $1;
+  });
   f3 = f3.replace(/\[.(#[A-Z]*[?!])\]/g, "$1");
   return f3.replace(/[;~]/g, ",").replace(/\|/g, ";");
 }
 function ods_to_csf_3D(r3) {
+  r3 = r3.replace(/\$'([^']|'')+'/g, function($$) {
+    return $$.slice(1);
+  });
+  r3 = r3.replace(/\$([^\]\. #$]+)/g, function($$, $1) {
+    return $1.match(/^([A-Z]{1,2}|[A-W][A-Z]{2}|X[A-E][A-Z]|XF[A-D])?(10[0-3]\d{4}|104[0-7]\d{3}|1048[0-4]\d{2}|10485[0-6]\d|104857[0-6]|[1-9]\d{0,5})?$/) ? $$ : $1;
+  });
   var a3 = r3.split(":");
   var s3 = a3[0].split(".")[0];
   return [s3, a3[0].split(".")[1] + (a3.length > 1 ? ":" + (a3[1].split(".")[1] || a3[1].split(".")[0]) : "")];
@@ -20879,7 +21351,7 @@ function default_margins(margins, mode) {
   if (margins.header == null) margins.header = defs[4];
   if (margins.footer == null) margins.footer = defs[5];
 }
-function safe_format(p2, fmtid, fillid, opts, themes, styles) {
+function safe_format(p2, fmtid, fillid, opts, themes, styles, date1904) {
   try {
     if (opts.cellNF) p2.z = table_fmt[fmtid];
   } catch (e3) {
@@ -20888,19 +21360,19 @@ function safe_format(p2, fmtid, fillid, opts, themes, styles) {
   if (p2.t === "z" && !opts.cellStyles) return;
   if (p2.t === "d" && typeof p2.v === "string") p2.v = parseDate(p2.v);
   if ((!opts || opts.cellText !== false) && p2.t !== "z") try {
-    if (table_fmt[fmtid] == null) SSF_load(SSFImplicit[fmtid] || "General", fmtid);
+    if (table_fmt[fmtid] == null) SSF__load(SSFImplicit[fmtid] || "General", fmtid);
     if (p2.t === "e") p2.w = p2.w || BErr[p2.v];
     else if (fmtid === 0) {
       if (p2.t === "n") {
         if ((p2.v | 0) === p2.v) p2.w = p2.v.toString(10);
         else p2.w = SSF_general_num(p2.v);
       } else if (p2.t === "d") {
-        var dd = datenum(p2.v);
+        var dd = datenum(p2.v, !!date1904);
         if ((dd | 0) === dd) p2.w = dd.toString(10);
         else p2.w = SSF_general_num(dd);
       } else if (p2.v === void 0) return "";
       else p2.w = SSF_general(p2.v, _ssfopts);
-    } else if (p2.t === "d") p2.w = SSF_format(fmtid, datenum(p2.v), _ssfopts);
+    } else if (p2.t === "d") p2.w = SSF_format(fmtid, datenum(p2.v, !!date1904), _ssfopts);
     else p2.w = SSF_format(fmtid, p2.v, _ssfopts);
   } catch (e3) {
     if (opts.WTF) throw e3;
@@ -20924,54 +21396,55 @@ function parse_ws_xml_dim(ws2, s3) {
   var d3 = safe_decode_range(s3);
   if (d3.s.r <= d3.e.r && d3.s.c <= d3.e.c && d3.s.r >= 0 && d3.s.c >= 0) ws2["!ref"] = encode_range(d3);
 }
-var mergecregex = /<(?:\w:)?mergeCell ref="[A-Z0-9:]+"\s*[\/]?>/g;
-var sheetdataregex = /<(?:\w+:)?sheetData[^>]*>([\s\S]*)<\/(?:\w+:)?sheetData>/;
-var hlinkregex = /<(?:\w:)?hyperlink [^>]*>/mg;
+var mergecregex = /<(?:\w+:)?mergeCell ref=["'][A-Z0-9:]+['"]\s*[\/]?>/g;
+var hlinkregex = /<(?:\w+:)?hyperlink [^<>]*>/mg;
 var dimregex = /"(\w*:\w*)"/;
-var colregex = /<(?:\w:)?col\b[^>]*[\/]?>/g;
-var afregex = /<(?:\w:)?autoFilter[^>]*([\/]|>([\s\S]*)<\/(?:\w:)?autoFilter)>/g;
-var marginregex = /<(?:\w:)?pageMargins[^>]*\/>/g;
-var sheetprregex = /<(?:\w:)?sheetPr\b(?:[^>a-z][^>]*)?\/>/;
-var sheetprregex2 = /<(?:\w:)?sheetPr[^>]*(?:[\/]|>([\s\S]*)<\/(?:\w:)?sheetPr)>/;
-var svsregex = /<(?:\w:)?sheetViews[^>]*(?:[\/]|>([\s\S]*)<\/(?:\w:)?sheetViews)>/;
+var colregex = /<(?:\w+:)?col\b[^<>]*[\/]?>/g;
+var afregex = /<(?:\w+:)?autoFilter[^>]*/g;
+var marginregex = /<(?:\w+:)?pageMargins[^<>]*\/>/g;
+var sheetprregex = /<(?:\w+:)?sheetPr\b[^<>]*?\/>/;
 function parse_ws_xml(data, opts, idx, rels, wb, themes, styles) {
   if (!data) return data;
   if (!rels) rels = { "!id": {} };
   if (DENSE != null && opts.dense == null) opts.dense = DENSE;
-  var s3 = opts.dense ? [] : {};
+  var s3 = {};
+  if (opts.dense) s3["!data"] = [];
   var refguess = { s: { r: 2e6, c: 2e6 }, e: { r: 0, c: 0 } };
   var data1 = "", data2 = "";
-  var mtch = data.match(sheetdataregex);
+  var mtch = str_match_xml_ns(data, "sheetData");
   if (mtch) {
     data1 = data.slice(0, mtch.index);
     data2 = data.slice(mtch.index + mtch[0].length);
   } else data1 = data2 = data;
   var sheetPr = data1.match(sheetprregex);
   if (sheetPr) parse_ws_xml_sheetpr(sheetPr[0], s3, wb, idx);
-  else if (sheetPr = data1.match(sheetprregex2)) parse_ws_xml_sheetpr2(sheetPr[0], sheetPr[1] || "", s3, wb, idx, styles, themes);
+  else if (sheetPr = str_match_xml_ns(data1, "sheetPr")) parse_ws_xml_sheetpr2(sheetPr[0], sheetPr[1] || "", s3, wb, idx, styles, themes);
   var ridx = (data1.match(/<(?:\w*:)?dimension/) || { index: -1 }).index;
   if (ridx > 0) {
     var ref = data1.slice(ridx, ridx + 50).match(dimregex);
-    if (ref) parse_ws_xml_dim(s3, ref[1]);
+    if (ref && !(opts && opts.nodim)) parse_ws_xml_dim(s3, ref[1]);
   }
-  var svs = data1.match(svsregex);
+  var svs = str_match_xml_ns(data1, "sheetViews");
   if (svs && svs[1]) parse_ws_xml_sheetviews(svs[1], wb);
   var columns = [];
   if (opts.cellStyles) {
     var cols = data1.match(colregex);
     if (cols) parse_ws_xml_cols(columns, cols);
   }
-  if (mtch) parse_ws_xml_data(mtch[1], s3, opts, refguess, themes, styles);
+  if (mtch) parse_ws_xml_data(mtch[1], s3, opts, refguess, themes, styles, wb);
   var afilter = data2.match(afregex);
   if (afilter) s3["!autofilter"] = parse_ws_xml_autofilter(afilter[0]);
   var merges = [];
   var _merge = data2.match(mergecregex);
   if (_merge) for (ridx = 0; ridx != _merge.length; ++ridx)
-    merges[ridx] = safe_decode_range(_merge[ridx].slice(_merge[ridx].indexOf('"') + 1));
+    merges[ridx] = safe_decode_range(_merge[ridx].slice(_merge[ridx].indexOf("=") + 2));
   var hlink = data2.match(hlinkregex);
   if (hlink) parse_ws_xml_hlinks(s3, hlink, rels);
   var margins = data2.match(marginregex);
   if (margins) s3["!margins"] = parse_ws_xml_margins(parsexmltag(margins[0]));
+  var m3;
+  if (m3 = data2.match(/legacyDrawing r:id="(.*?)"/)) s3["!legrel"] = m3[1];
+  if (opts && opts.nodim) refguess.s.c = refguess.s.r = 0;
   if (!s3["!ref"] && refguess.e.c >= refguess.s.c && refguess.e.r >= refguess.s.r) s3["!ref"] = encode_range(refguess);
   if (opts.sheetRows > 0 && s3["!ref"]) {
     var tmpref = safe_decode_range(s3["!ref"]);
@@ -20987,6 +21460,7 @@ function parse_ws_xml(data, opts, idx, rels, wb, themes, styles) {
   }
   if (columns.length > 0) s3["!cols"] = columns;
   if (merges.length > 0) s3["!merges"] = merges;
+  if (rels["!id"][s3["!legrel"]]) s3["!legdrawel"] = rels["!id"][s3["!legrel"]];
   return s3;
 }
 function parse_ws_xml_sheetpr(sheetPr, s3, wb, idx) {
@@ -20998,33 +21472,33 @@ function parse_ws_xml_sheetpr2(sheetPr, body, s3, wb, idx) {
   parse_ws_xml_sheetpr(sheetPr.slice(0, sheetPr.indexOf(">")), s3, wb, idx);
 }
 function parse_ws_xml_hlinks(s3, data, rels) {
-  var dense = Array.isArray(s3);
+  var dense = s3["!data"] != null;
   for (var i3 = 0; i3 != data.length; ++i3) {
-    var val = parsexmltag(utf8read(data[i3]), true);
-    if (!val.ref) return;
-    var rel = ((rels || {})["!id"] || [])[val.id];
+    var val2 = parsexmltag(utf8read(data[i3]), true);
+    if (!val2.ref) return;
+    var rel = ((rels || {})["!id"] || [])[val2.id];
     if (rel) {
-      val.Target = rel.Target;
-      if (val.location) val.Target += "#" + unescapexml(val.location);
+      val2.Target = rel.Target;
+      if (val2.location) val2.Target += "#" + unescapexml(val2.location);
     } else {
-      val.Target = "#" + unescapexml(val.location);
-      rel = { Target: val.Target, TargetMode: "Internal" };
+      val2.Target = "#" + unescapexml(val2.location);
+      rel = { Target: val2.Target, TargetMode: "Internal" };
     }
-    val.Rel = rel;
-    if (val.tooltip) {
-      val.Tooltip = val.tooltip;
-      delete val.tooltip;
+    val2.Rel = rel;
+    if (val2.tooltip) {
+      val2.Tooltip = val2.tooltip;
+      delete val2.tooltip;
     }
-    var rng = safe_decode_range(val.ref);
+    var rng = safe_decode_range(val2.ref);
     for (var R3 = rng.s.r; R3 <= rng.e.r; ++R3) for (var C3 = rng.s.c; C3 <= rng.e.c; ++C3) {
-      var addr = encode_cell({ c: C3, r: R3 });
+      var addr = encode_col(C3) + encode_row(R3);
       if (dense) {
-        if (!s3[R3]) s3[R3] = [];
-        if (!s3[R3][C3]) s3[R3][C3] = { t: "z", v: void 0 };
-        s3[R3][C3].l = val;
+        if (!s3["!data"][R3]) s3["!data"][R3] = [];
+        if (!s3["!data"][R3][C3]) s3["!data"][R3][C3] = { t: "z", v: void 0 };
+        s3["!data"][R3][C3].l = val2;
       } else {
         if (!s3[addr]) s3[addr] = { t: "z", v: void 0 };
-        s3[addr].l = val;
+        s3[addr].l = val2;
       }
     }
   }
@@ -21058,22 +21532,21 @@ function parse_ws_xml_autofilter(data) {
   var o3 = { ref: (data.match(/ref="([^"]*)"/) || [])[1] };
   return o3;
 }
-var sviewregex = /<(?:\w:)?sheetView(?:[^>a-z][^>]*)?\/?>/;
+var sviewregex = /<(?:\w:)?sheetView(?:[^<>a-z][^<>]*)?\/?>/g;
 function parse_ws_xml_sheetviews(data, wb) {
   if (!wb.Views) wb.Views = [{}];
   (data.match(sviewregex) || []).forEach(function(r3, i3) {
     var tag = parsexmltag(r3);
     if (!wb.Views[i3]) wb.Views[i3] = {};
     if (+tag.zoomScale) wb.Views[i3].zoom = +tag.zoomScale;
-    if (parsexmlbool(tag.rightToLeft)) wb.Views[i3].RTL = true;
+    if (tag.rightToLeft && parsexmlbool(tag.rightToLeft)) wb.Views[i3].RTL = true;
   });
 }
 var parse_ws_xml_data = /* @__PURE__ */ (function() {
   var cellregex = /<(?:\w+:)?c[ \/>]/, rowregex = /<\/(?:\w+:)?row>/;
-  var rregex = /r=["']([^"']*)["']/, isregex = /<(?:\w+:)?is>([\S\s]*?)<\/(?:\w+:)?is>/;
+  var rregex = /r=["']([^"']*)["']/;
   var refregex = /ref=["']([^"']*)["']/;
-  var match_v = matchtag("v"), match_f = matchtag("f");
-  return function parse_ws_xml_data2(sdata, s3, opts, guess, themes, styles) {
+  return function parse_ws_xml_data2(sdata, s3, opts, guess, themes, styles, wb) {
     var ri2 = 0, x3 = "", cells = [], cref = [], idx = 0, i3 = 0, cc2 = 0, d3 = "", p2;
     var tag, tagr = 0, tagc = 0;
     var sstr, ftag;
@@ -21081,9 +21554,10 @@ var parse_ws_xml_data = /* @__PURE__ */ (function() {
     var do_format = Array.isArray(styles.CellXf), cf2;
     var arrayf = [];
     var sharedf = [];
-    var dense = Array.isArray(s3);
+    var dense = s3["!data"] != null;
     var rows = [], rowobj = {}, rowrite = false;
     var sheetStubs = !!opts.sheetStubs;
+    var date1904 = !!((wb || {}).WBProps || {}).date1904;
     for (var marr = sdata.split(rowregex), mt3 = 0, marrlen = marr.length; mt3 != marrlen; ++mt3) {
       x3 = marr[mt3].trim();
       var xlen = x3.length;
@@ -21113,7 +21587,7 @@ var parse_ws_xml_data = /* @__PURE__ */ (function() {
               rowobj.hpt = parseFloat(tag.ht);
               rowobj.hpx = pt2px(rowobj.hpt);
             }
-            if (tag.hidden == "1") {
+            if (tag.hidden && parsexmlbool(tag.hidden)) {
               rowrite = true;
               rowobj.hidden = true;
             }
@@ -21133,8 +21607,10 @@ var parse_ws_xml_data = /* @__PURE__ */ (function() {
       tagr = tag.r != null ? parseInt(tag.r, 10) : tagr + 1;
       tagc = -1;
       if (opts.sheetRows && opts.sheetRows < tagr) continue;
-      if (guess.s.r > tagr - 1) guess.s.r = tagr - 1;
-      if (guess.e.r < tagr - 1) guess.e.r = tagr - 1;
+      if (!opts.nodim) {
+        if (guess.s.r > tagr - 1) guess.s.r = tagr - 1;
+        if (guess.e.r < tagr - 1) guess.e.r = tagr - 1;
+      }
       if (opts && opts.cellStyles) {
         rowobj = {};
         rowrite = false;
@@ -21143,7 +21619,7 @@ var parse_ws_xml_data = /* @__PURE__ */ (function() {
           rowobj.hpt = parseFloat(tag.ht);
           rowobj.hpx = pt2px(rowobj.hpt);
         }
-        if (tag.hidden == "1") {
+        if (tag.hidden && parsexmlbool(tag.hidden)) {
           rowrite = true;
           rowobj.hidden = true;
         }
@@ -21180,29 +21656,38 @@ var parse_ws_xml_data = /* @__PURE__ */ (function() {
         if (!tag.r) tag.r = encode_cell({ r: tagr - 1, c: tagc });
         d3 = x3.slice(i3);
         p2 = { t: "" };
-        if ((cref = d3.match(match_v)) != null && /*::cref != null && */
+        if ((cref = str_match_xml_ns(d3, "v")) != null && /*::cref != null && */
         cref[1] !== "") p2.v = unescapexml(cref[1]);
         if (opts.cellFormula) {
-          if ((cref = d3.match(match_f)) != null && /*::cref != null && */
-          cref[1] !== "") {
-            p2.f = unescapexml(utf8read(cref[1])).replace(/\r\n/g, "\n");
-            if (!opts.xlfn) p2.f = _xlfn(p2.f);
-            if (
-              /*::cref != null && cref[0] != null && */
-              cref[0].indexOf('t="array"') > -1
-            ) {
-              p2.F = (d3.match(refregex) || [])[1];
-              if (p2.F.indexOf(":") > -1) arrayf.push([safe_decode_range(p2.F), p2.F]);
-            } else if (
-              /*::cref != null && cref[0] != null && */
-              cref[0].indexOf('t="shared"') > -1
-            ) {
-              ftag = parsexmltag(cref[0]);
-              var ___f = unescapexml(utf8read(cref[1]));
-              if (!opts.xlfn) ___f = _xlfn(___f);
-              sharedf[parseInt(ftag.si, 10)] = [ftag, ___f, tag.r];
+          if ((cref = str_match_xml_ns(d3, "f")) != null) {
+            if (cref[1] == "") {
+              if (
+                /*::cref != null && cref[0] != null && */
+                cref[0].indexOf('t="shared"') > -1
+              ) {
+                ftag = parsexmltag(cref[0]);
+                if (sharedf[ftag.si]) p2.f = shift_formula_xlsx(sharedf[ftag.si][1], sharedf[ftag.si][2], tag.r);
+              }
+            } else {
+              p2.f = unescapexml(utf8read(cref[1]), true);
+              if (!opts.xlfn) p2.f = _xlfn(p2.f);
+              if (
+                /*::cref != null && cref[0] != null && */
+                cref[0].indexOf('t="array"') > -1
+              ) {
+                p2.F = (d3.match(refregex) || [])[1];
+                if (p2.F.indexOf(":") > -1) arrayf.push([safe_decode_range(p2.F), p2.F]);
+              } else if (
+                /*::cref != null && cref[0] != null && */
+                cref[0].indexOf('t="shared"') > -1
+              ) {
+                ftag = parsexmltag(cref[0]);
+                var ___f = unescapexml(utf8read(cref[1]));
+                if (!opts.xlfn) ___f = _xlfn(___f);
+                sharedf[parseInt(ftag.si, 10)] = [ftag, ___f, tag.r];
+              }
             }
-          } else if (cref = d3.match(/<f[^>]*\/>/)) {
+          } else if (cref = d3.match(/<f[^<>]*\/>/)) {
             ftag = parsexmltag(cref[0]);
             if (sharedf[ftag.si]) p2.f = shift_formula_xlsx(sharedf[ftag.si][1], sharedf[ftag.si][2], tag.r);
           }
@@ -21242,11 +21727,11 @@ var parse_ws_xml_data = /* @__PURE__ */ (function() {
             break;
           case "str":
             p2.t = "s";
-            p2.v = p2.v != null ? utf8read(p2.v) : "";
+            p2.v = p2.v != null ? unescapexml(utf8read(p2.v), true) : "";
             if (opts.cellHTML) p2.h = escapehtml(p2.v);
             break;
           case "inlineStr":
-            cref = d3.match(isregex);
+            cref = str_match_xml_ns(d3, "is");
             p2.t = "s";
             if (cref != null && (sstr = parse_si(cref[1]))) {
               p2.v = sstr.t;
@@ -21257,9 +21742,9 @@ var parse_ws_xml_data = /* @__PURE__ */ (function() {
             p2.v = parsexmlbool(p2.v);
             break;
           case "d":
-            if (opts.cellDates) p2.v = parseDate(p2.v, 1);
+            if (opts.cellDates) p2.v = parseDate(p2.v, date1904);
             else {
-              p2.v = datenum(parseDate(p2.v, 1));
+              p2.v = datenum(parseDate(p2.v, date1904), date1904);
               p2.t = "n";
             }
             break;
@@ -21280,19 +21765,25 @@ var parse_ws_xml_data = /* @__PURE__ */ (function() {
             }
           }
         }
-        safe_format(p2, fmtid, fillid, opts, themes, styles);
+        safe_format(p2, fmtid, fillid, opts, themes, styles, date1904);
         if (opts.cellDates && do_format && p2.t == "n" && fmt_is_date(table_fmt[fmtid])) {
-          p2.t = "d";
-          p2.v = numdate(p2.v);
+          p2.v = numdate(p2.v + (date1904 ? 1462 : 0));
+          p2.t = typeof p2.v == "number" ? "n" : "d";
         }
         if (tag.cm && opts.xlmeta) {
           var cm = (opts.xlmeta.Cell || [])[+tag.cm - 1];
           if (cm && cm.type == "XLDAPR") p2.D = true;
         }
+        var _r2;
+        if (opts.nodim) {
+          _r2 = decode_cell(tag.r);
+          if (guess.s.r > _r2.r) guess.s.r = _r2.r;
+          if (guess.e.r < _r2.r) guess.e.r = _r2.r;
+        }
         if (dense) {
-          var _r2 = decode_cell(tag.r);
-          if (!s3[_r2.r]) s3[_r2.r] = [];
-          s3[_r2.r][_r2.c] = p2;
+          _r2 = decode_cell(tag.r);
+          if (!s3["!data"][_r2.r]) s3["!data"][_r2.r] = [];
+          s3["!data"][_r2.r][_r2.c] = p2;
         } else s3[tag.r] = p2;
       }
     }
@@ -21511,7 +22002,8 @@ function parse_ws_bin(data, _opts, idx, rels, wb, themes, styles) {
   var opts = _opts || {};
   if (!rels) rels = { "!id": {} };
   if (DENSE != null && opts.dense == null) opts.dense = DENSE;
-  var s3 = opts.dense ? [] : {};
+  var s3 = {};
+  if (opts.dense) s3["!data"] = [];
   var ref;
   var refguess = { s: { r: 2e6, c: 2e6 }, e: { r: 0, c: 0 } };
   var state = [];
@@ -21538,20 +22030,21 @@ function parse_ws_bin(data, _opts, idx, rels, wb, themes, styles) {
   var seencol = false;
   XLSBRecordEnum[16] = { n: "BrtShortReal", f: parse_BrtShortReal };
   var cm, vm;
-  recordhopper(data, function ws_parse(val, RR, RT) {
+  var date1904 = 1462 * +!!((wb || {}).WBProps || {}).date1904;
+  recordhopper(data, function ws_parse(val2, RR, RT) {
     if (end) return;
     switch (RT) {
       case 148:
-        ref = val;
+        ref = val2;
         break;
       case 0:
-        row = val;
+        row = val2;
         if (opts.sheetRows && opts.sheetRows <= row.r) end = true;
         rr2 = encode_row(R3 = row.r);
         opts["!row"] = row.r;
-        if (val.hidden || val.hpt || val.level != null) {
-          if (val.hpt) val.hpx = pt2px(val.hpt);
-          rowinfo[val.r] = val;
+        if (val2.hidden || val2.hpt || val2.level != null) {
+          if (val2.hpt) val2.hpx = pt2px(val2.hpt);
+          rowinfo[val2.r] = val2;
         }
         break;
       case 2:
@@ -21587,37 +22080,37 @@ function parse_ws_bin(data, _opts, idx, rels, wb, themes, styles) {
       case 18:
       /* 'BrtShortIsst' */
       case 62:
-        p2 = { t: val[2] };
-        switch (val[2]) {
+        p2 = { t: val2[2] };
+        switch (val2[2]) {
           case "n":
-            p2.v = val[1];
+            p2.v = val2[1];
             break;
           case "s":
-            sstr = strs[val[1]];
+            sstr = strs[val2[1]];
             p2.v = sstr.t;
             p2.r = sstr.r;
             break;
           case "b":
-            p2.v = val[1] ? true : false;
+            p2.v = val2[1] ? true : false;
             break;
           case "e":
-            p2.v = val[1];
+            p2.v = val2[1];
             if (opts.cellText !== false) p2.w = BErr[p2.v];
             break;
           case "str":
             p2.t = "s";
-            p2.v = val[1];
+            p2.v = val2[1];
             break;
           case "is":
             p2.t = "s";
-            p2.v = val[1].t;
+            p2.v = val2[1].t;
             break;
         }
-        if (cf2 = styles.CellXf[val[0].iStyleRef]) safe_format(p2, cf2.numFmtId, null, opts, themes, styles);
-        C3 = val[0].c == -1 ? C3 + 1 : val[0].c;
+        if (cf2 = styles.CellXf[val2[0].iStyleRef]) safe_format(p2, cf2.numFmtId, null, opts, themes, styles, date1904 > 0);
+        C3 = val2[0].c == -1 ? C3 + 1 : val2[0].c;
         if (opts.dense) {
-          if (!s3[R3]) s3[R3] = [];
-          s3[R3][C3] = p2;
+          if (!s3["!data"][R3]) s3["!data"][R3] = [];
+          s3["!data"][R3][C3] = p2;
         } else s3[encode_col(C3) + rr2] = p2;
         if (opts.cellFormula) {
           af2 = false;
@@ -21630,17 +22123,17 @@ function parse_ws_bin(data, _opts, idx, rels, wb, themes, styles) {
               }
             }
           }
-          if (!af2 && val.length > 3) p2.f = val[3];
+          if (!af2 && val2.length > 3) p2.f = val2[3];
         }
         if (refguess.s.r > row.r) refguess.s.r = row.r;
         if (refguess.s.c > C3) refguess.s.c = C3;
         if (refguess.e.r < row.r) refguess.e.r = row.r;
         if (refguess.e.c < C3) refguess.e.c = C3;
         if (opts.cellDates && cf2 && p2.t == "n" && fmt_is_date(table_fmt[cf2.numFmtId])) {
-          var _d = SSF_parse_date_code(p2.v);
+          var _d = SSF_parse_date_code(p2.v + date1904);
           if (_d) {
             p2.t = "d";
-            p2.v = new Date(_d.y, _d.m - 1, _d.d, _d.H, _d.M, _d.S, _d.u);
+            p2.v = new Date(Date.UTC(_d.y, _d.m - 1, _d.d, _d.H, _d.M, _d.S, _d.u));
           }
         }
         if (cm) {
@@ -21654,10 +22147,10 @@ function parse_ws_bin(data, _opts, idx, rels, wb, themes, styles) {
       case 12:
         if (!opts.sheetStubs || pass) break;
         p2 = { t: "z", v: void 0 };
-        C3 = val[0].c == -1 ? C3 + 1 : val[0].c;
+        C3 = val2[0].c == -1 ? C3 + 1 : val2[0].c;
         if (opts.dense) {
-          if (!s3[R3]) s3[R3] = [];
-          s3[R3][C3] = p2;
+          if (!s3["!data"][R3]) s3["!data"][R3] = [];
+          s3["!data"][R3][C3] = p2;
         } else s3[encode_col(C3) + rr2] = p2;
         if (refguess.s.r > row.r) refguess.s.r = row.r;
         if (refguess.s.c > C3) refguess.s.c = C3;
@@ -21670,74 +22163,77 @@ function parse_ws_bin(data, _opts, idx, rels, wb, themes, styles) {
         if (vm) vm = void 0;
         break;
       case 176:
-        merges.push(val);
+        merges.push(val2);
         break;
       case 49:
         {
-          cm = ((opts.xlmeta || {}).Cell || [])[val - 1];
+          cm = ((opts.xlmeta || {}).Cell || [])[val2 - 1];
         }
         break;
       case 494:
-        var rel = rels["!id"][val.relId];
+        var rel = rels["!id"][val2.relId];
         if (rel) {
-          val.Target = rel.Target;
-          if (val.loc) val.Target += "#" + val.loc;
-          val.Rel = rel;
-        } else if (val.relId == "") {
-          val.Target = "#" + val.loc;
+          val2.Target = rel.Target;
+          if (val2.loc) val2.Target += "#" + val2.loc;
+          val2.Rel = rel;
+        } else if (val2.relId == "") {
+          val2.Target = "#" + val2.loc;
         }
-        for (R3 = val.rfx.s.r; R3 <= val.rfx.e.r; ++R3) for (C3 = val.rfx.s.c; C3 <= val.rfx.e.c; ++C3) {
+        for (R3 = val2.rfx.s.r; R3 <= val2.rfx.e.r; ++R3) for (C3 = val2.rfx.s.c; C3 <= val2.rfx.e.c; ++C3) {
           if (opts.dense) {
-            if (!s3[R3]) s3[R3] = [];
-            if (!s3[R3][C3]) s3[R3][C3] = { t: "z", v: void 0 };
-            s3[R3][C3].l = val;
+            if (!s3["!data"][R3]) s3["!data"][R3] = [];
+            if (!s3["!data"][R3][C3]) s3["!data"][R3][C3] = { t: "z", v: void 0 };
+            s3["!data"][R3][C3].l = val2;
           } else {
-            addr = encode_cell({ c: C3, r: R3 });
+            addr = encode_col(C3) + encode_row(R3);
             if (!s3[addr]) s3[addr] = { t: "z", v: void 0 };
-            s3[addr].l = val;
+            s3[addr].l = val2;
           }
         }
         break;
       case 426:
         if (!opts.cellFormula) break;
-        arrayf.push(val);
-        cell = opts.dense ? s3[R3][C3] : s3[encode_col(C3) + rr2];
-        cell.f = stringify_formula(val[1], refguess, { r: row.r, c: C3 }, supbooks, opts);
-        cell.F = encode_range(val[0]);
+        arrayf.push(val2);
+        cell = opts.dense ? s3["!data"][R3][C3] : s3[encode_col(C3) + rr2];
+        cell.f = stringify_formula(val2[1], refguess, { r: row.r, c: C3 }, supbooks, opts);
+        cell.F = encode_range(val2[0]);
         break;
       case 427:
         if (!opts.cellFormula) break;
-        sharedf[encode_cell(val[0].s)] = val[1];
-        cell = opts.dense ? s3[R3][C3] : s3[encode_col(C3) + rr2];
-        cell.f = stringify_formula(val[1], refguess, { r: row.r, c: C3 }, supbooks, opts);
+        sharedf[encode_cell(val2[0].s)] = val2[1];
+        cell = opts.dense ? s3["!data"][R3][C3] : s3[encode_col(C3) + rr2];
+        cell.f = stringify_formula(val2[1], refguess, { r: row.r, c: C3 }, supbooks, opts);
         break;
       /* identical to 'ColInfo' in XLS */
       case 60:
         if (!opts.cellStyles) break;
-        while (val.e >= val.s) {
-          colinfo[val.e--] = { width: val.w / 256, hidden: !!(val.flags & 1), level: val.level };
+        while (val2.e >= val2.s) {
+          colinfo[val2.e--] = { width: val2.w / 256, hidden: !!(val2.flags & 1), level: val2.level };
           if (!seencol) {
             seencol = true;
-            find_mdw_colw(val.w / 256);
+            find_mdw_colw(val2.w / 256);
           }
-          process_col(colinfo[val.e + 1]);
+          process_col(colinfo[val2.e + 1]);
         }
         break;
+      case 551:
+        if (val2) s3["!legrel"] = val2;
+        break;
       case 161:
-        s3["!autofilter"] = { ref: encode_range(val) };
+        s3["!autofilter"] = { ref: encode_range(val2) };
         break;
       case 476:
-        s3["!margins"] = val;
+        s3["!margins"] = val2;
         break;
       case 147:
         if (!wb.Sheets[idx]) wb.Sheets[idx] = {};
-        if (val.name) wb.Sheets[idx].CodeName = val.name;
-        if (val.above || val.left) s3["!outline"] = { above: val.above, left: val.left };
+        if (val2.name) wb.Sheets[idx].CodeName = val2.name;
+        if (val2.above || val2.left) s3["!outline"] = { above: val2.above, left: val2.left };
         break;
       case 137:
         if (!wb.Views) wb.Views = [{}];
         if (!wb.Views[0]) wb.Views[0] = {};
-        if (val.RTL) wb.Views[0].RTL = true;
+        if (val2.RTL) wb.Views[0].RTL = true;
         break;
       case 485:
         break;
@@ -21801,8 +22297,6 @@ function parse_ws_bin(data, _opts, idx, rels, wb, themes, styles) {
       /* 'BrtIconFilter' */
       case 1181:
       /* 'BrtIconFilter14' */
-      case 551:
-      /* 'BrtLegacyDrawing' */
       case 552:
       /* 'BrtLegacyDrawingHF' */
       case 661:
@@ -21884,20 +22378,21 @@ function parse_ws_bin(data, _opts, idx, rels, wb, themes, styles) {
   if (merges.length > 0) s3["!merges"] = merges;
   if (colinfo.length > 0) s3["!cols"] = colinfo;
   if (rowinfo.length > 0) s3["!rows"] = rowinfo;
+  if (rels["!id"][s3["!legrel"]]) s3["!legdrawel"] = rels["!id"][s3["!legrel"]];
   return s3;
 }
 function parse_Cache(data) {
   var col = [];
   var num = data.match(/^<c:numCache>/);
   var f3;
-  (data.match(/<c:pt idx="(\d*)">(.*?)<\/c:pt>/mg) || []).forEach(function(pt3) {
-    var q3 = pt3.match(/<c:pt idx="(\d*?)"><c:v>(.*)<\/c:v><\/c:pt>/);
+  (data.match(/<c:pt idx="(\d*)"[^<>\/]*><c:v>([^<])<\/c:v><\/c:pt>/mg) || []).forEach(function(pt3) {
+    var q3 = pt3.match(/<c:pt idx="(\d*)"[^<>\/]*><c:v>([^<]*)<\/c:v><\/c:pt>/);
     if (!q3) return;
     col[+q3[1]] = num ? +q3[2] : q3[2];
   });
-  var nf2 = unescapexml((data.match(/<c:formatCode>([\s\S]*?)<\/c:formatCode>/) || ["", "General"])[1]);
-  (data.match(/<c:f>(.*?)<\/c:f>/mg) || []).forEach(function(F3) {
-    f3 = F3.replace(/<.*?>/g, "");
+  var nf2 = unescapexml((str_match_xml(data, "c:formatCode") || ["", "General"])[1]);
+  (str_match_ng(data, "<c:f>", "</c:f>") || []).forEach(function(F3) {
+    f3 = F3.replace(/<[^<>]*>/g, "");
   });
   return [col, nf2, f3];
 }
@@ -21906,13 +22401,16 @@ function parse_chart(data, name, opts, rels, wb, csheet) {
   if (!data) return csheet;
   var C3 = 0, R3 = 0, col = "A";
   var refguess = { s: { r: 2e6, c: 2e6 }, e: { r: 0, c: 0 } };
-  (data.match(/<c:numCache>[\s\S]*?<\/c:numCache>/gm) || []).forEach(function(nc2) {
+  (str_match_ng(data, "<c:numCache>", "</c:numCache>") || []).forEach(function(nc2) {
     var cache = parse_Cache(nc2);
     refguess.s.r = refguess.s.c = 0;
     refguess.e.c = C3;
     col = encode_col(C3);
     cache[0].forEach(function(n3, i3) {
-      cs2[col + encode_row(i3)] = { t: "n", v: n3, z: cache[1] };
+      if (cs2["!data"]) {
+        if (!cs2["!data"][i3]) cs2["!data"][i3] = [];
+        cs2["!data"][i3][C3] = { t: "n", v: n3, z: cache[1] };
+      } else cs2[col + encode_row(i3)] = { t: "n", v: n3, z: cache[1] };
       R3 = i3;
     });
     if (refguess.e.r < R3) refguess.e.r = R3;
@@ -21943,14 +22441,14 @@ function parse_cs_bin(data, opts, idx, rels, wb) {
   var s3 = { "!type": "chart", "!drawel": null, "!rel": "" };
   var state = [];
   var pass = false;
-  recordhopper(data, function cs_parse(val, R3, RT) {
+  recordhopper(data, function cs_parse(val2, R3, RT) {
     switch (RT) {
       case 550:
-        s3["!rel"] = val;
+        s3["!rel"] = val2;
         break;
       case 651:
         if (!wb.Sheets[idx]) wb.Sheets[idx] = {};
-        if (val.name) wb.Sheets[idx].CodeName = val.name;
+        if (val2.name) wb.Sheets[idx].CodeName = val2.name;
         break;
       case 562:
       /* 'BrtBkHim' */
@@ -22074,19 +22572,22 @@ function parse_wb_defaults(wb) {
   push_defaults_array(wb.Sheets, SheetDef);
   _ssfopts.date1904 = parsexmlbool(wb.WBProps.date1904);
 }
-var badchars = /* @__PURE__ */ "][*?/\\".split("");
+var badchars = /* @__PURE__ */ ":][*?/\\".split("");
 function check_ws_name(n3, safe) {
-  if (n3.length > 31) {
+  try {
+    if (n3 == "") throw new Error("Sheet name cannot be blank");
+    if (n3.length > 31) throw new Error("Sheet name cannot exceed 31 chars");
+    if (n3.charCodeAt(0) == 39 || n3.charCodeAt(n3.length - 1) == 39) throw new Error("Sheet name cannot start or end with apostrophe (')");
+    if (n3.toLowerCase() == "history") throw new Error("Sheet name cannot be 'History'");
+    badchars.forEach(function(c3) {
+      if (n3.indexOf(c3) == -1) return;
+      throw new Error("Sheet name cannot contain : \\ / ? * [ ]");
+    });
+  } catch (e3) {
     if (safe) return false;
-    throw new Error("Sheet names cannot exceed 31 chars");
+    throw e3;
   }
-  var _good = true;
-  badchars.forEach(function(c3) {
-    if (n3.indexOf(c3) == -1) return;
-    if (!safe) throw new Error("Sheet name cannot contain : \\ / ? * [ ]");
-    _good = false;
-  });
-  return _good;
+  return true;
 }
 var wbnsregex = /<\w+:workbook/;
 function parse_wb_xml(data, opts) {
@@ -22364,14 +22865,24 @@ function parse_BrtFRTArchID$(data, length) {
 }
 function parse_BrtName(data, length, opts) {
   var end = data.l + length;
-  data.l += 4;
+  var flags = data.read_shift(4);
   data.l += 1;
   var itab = data.read_shift(4);
   var name = parse_XLNameWideString(data);
-  var formula = parse_XLSBNameParsedFormula(data, 0, opts);
-  var comment = parse_XLNullableWideString(data);
+  var formula;
+  var comment = "";
+  try {
+    formula = parse_XLSBNameParsedFormula(data, 0, opts);
+    try {
+      comment = parse_XLNullableWideString(data);
+    } catch (e3) {
+    }
+  } catch (e3) {
+    console.error("Could not parse defined name " + name);
+  }
+  if (flags & 32) name = "_xlnm." + name;
   data.l = end;
-  var out = { Name: name, Ptg: formula };
+  var out = { Name: name, Ptg: formula, Flags: flags };
   if (itab < 268435455) out.Sheet = itab;
   if (comment) out.Comment = comment;
   return out;
@@ -22387,21 +22898,21 @@ function parse_wb_bin(data, opts) {
   supbooks.SheetNames = [];
   supbooks.XTI = [];
   XLSBRecordEnum[16] = { n: "BrtFRTArchID$", f: parse_BrtFRTArchID$ };
-  recordhopper(data, function hopper_wb(val, R3, RT) {
+  recordhopper(data, function hopper_wb(val2, R3, RT) {
     switch (RT) {
       case 156:
-        supbooks.SheetNames.push(val.name);
-        wb.Sheets.push(val);
+        supbooks.SheetNames.push(val2.name);
+        wb.Sheets.push(val2);
         break;
       case 153:
-        wb.WBProps = val;
+        wb.WBProps = val2;
         break;
       case 39:
-        if (val.Sheet != null) opts.SID = val.Sheet;
-        val.Ref = stringify_formula(val.Ptg, null, null, supbooks, opts);
+        if (val2.Sheet != null) opts.SID = val2.Sheet;
+        val2.Ref = val2.Ptg ? stringify_formula(val2.Ptg, null, null, supbooks, opts) : "#REF!";
         delete opts.SID;
-        delete val.Ptg;
-        Names.push(val);
+        delete val2.Ptg;
+        Names.push(val2);
         break;
       case 1036:
         break;
@@ -22412,8 +22923,8 @@ function parse_wb_bin(data, opts) {
       case 355:
       /* 'BrtSupBookSrc' */
       case 667:
-        if (!supbooks[0].length) supbooks[0] = [RT, val];
-        else supbooks.push([RT, val]);
+        if (!supbooks[0].length) supbooks[0] = [RT, val2];
+        else supbooks.push([RT, val2]);
         supbooks[supbooks.length - 1].XTI = [];
         break;
       case 362:
@@ -22421,8 +22932,8 @@ function parse_wb_bin(data, opts) {
           supbooks[0] = [];
           supbooks[0].XTI = [];
         }
-        supbooks[supbooks.length - 1].XTI = supbooks[supbooks.length - 1].XTI.concat(val);
-        supbooks.XTI = supbooks.XTI.concat(val);
+        supbooks[supbooks.length - 1].XTI = supbooks[supbooks.length - 1].XTI.concat(val2);
+        supbooks.XTI = supbooks.XTI.concat(val2);
         break;
       case 361:
         break;
@@ -22539,9 +23050,6 @@ function parse_sty(data, name, themes, opts) {
   if (name.slice(-4) === ".bin") return parse_sty_bin(data, themes, opts);
   return parse_sty_xml(data, themes, opts);
 }
-function parse_theme(data, name, opts) {
-  return parse_theme_xml(data, opts);
-}
 function parse_sst(data, name, opts) {
   if (name.slice(-4) === ".bin") return parse_sst_bin(data, opts);
   return parse_sst_xml(data, opts);
@@ -22562,8 +23070,8 @@ function parse_xlmeta(data, name, opts) {
   if (name.slice(-4) === ".bin") return parse_xlmeta_bin(data, name, opts);
   return parse_xlmeta_xml(data, name, opts);
 }
-var attregexg2 = /([\w:]+)=((?:")([^"]*)(?:")|(?:')([^']*)(?:'))/g;
-var attregex2 = /([\w:]+)=((?:")(?:[^"]*)(?:")|(?:')(?:[^']*)(?:'))/;
+var attregexg2 = /\b((?:\w+:)?[\w]+)=((?:")([^"]*)(?:")|(?:')([^']*)(?:'))/g;
+var attregex2 = /\b((?:\w+:)?[\w]+)=((?:")(?:[^"]*)(?:")|(?:')(?:[^']*)(?:'))/;
 function xlml_parsexmltag(tag, skip_root) {
   var words = tag.split(/\s+/);
   var z3 = [];
@@ -22598,28 +23106,28 @@ function xlml_parsexmltagobj(tag) {
   return z3;
 }
 var XLMLFormatMap;
-function xlml_format(format, value) {
+function xlml_format(format, value, date1904) {
   var fmt = XLMLFormatMap[format] || unescapexml(format);
   if (fmt === "General") return SSF_general(value);
-  return SSF_format(fmt, value);
+  return SSF_format(fmt, value, { date1904: !!date1904 });
 }
-function xlml_set_custprop(Custprops, key, cp, val) {
-  var oval = val;
+function xlml_set_custprop(Custprops, key, cp, val2) {
+  var oval = val2;
   switch ((cp[0].match(/dt:dt="([\w.]+)"/) || ["", ""])[1]) {
     case "boolean":
-      oval = parsexmlbool(val);
+      oval = parsexmlbool(val2);
       break;
     case "i2":
     case "int":
-      oval = parseInt(val, 10);
+      oval = parseInt(val2, 10);
       break;
     case "r4":
     case "float":
-      oval = parseFloat(val);
+      oval = parseFloat(val2);
       break;
     case "date":
     case "dateTime.tz":
-      oval = parseDate(val);
+      oval = parseDate(val2);
       break;
     case "i8":
     case "string":
@@ -22632,7 +23140,7 @@ function xlml_set_custprop(Custprops, key, cp, val) {
   }
   Custprops[unescapexml(key)] = oval;
 }
-function safe_format_xlml(cell, nf2, o3) {
+function safe_format_xlml(cell, nf2, o3, date1904) {
   if (cell.t === "z") return;
   if (!o3 || o3.cellText !== false) try {
     if (cell.t === "e") {
@@ -22642,7 +23150,7 @@ function safe_format_xlml(cell, nf2, o3) {
         if ((cell.v | 0) === cell.v) cell.w = cell.v.toString(10);
         else cell.w = SSF_general_num(cell.v);
       } else cell.w = SSF_general(cell.v);
-    } else cell.w = xlml_format(nf2 || "General", cell.v);
+    } else cell.w = xlml_format(nf2 || "General", cell.v, date1904);
   } catch (e3) {
     if (o3.WTF) throw e3;
   }
@@ -22650,10 +23158,10 @@ function safe_format_xlml(cell, nf2, o3) {
     var z3 = XLMLFormatMap[nf2] || nf2 || "General";
     if (o3.cellNF) cell.z = z3;
     if (o3.cellDates && cell.t == "n" && fmt_is_date(z3)) {
-      var _d = SSF_parse_date_code(cell.v);
+      var _d = SSF_parse_date_code(cell.v + (date1904 ? 1462 : 0));
       if (_d) {
         cell.t = "d";
-        cell.v = new Date(_d.y, _d.m - 1, _d.d, _d.H, _d.M, _d.S, _d.u);
+        cell.v = new Date(Date.UTC(_d.y, _d.m - 1, _d.d, _d.H, _d.M, _d.S, _d.u));
       }
     }
   } catch (e3) {
@@ -22669,7 +23177,7 @@ function process_style_xlml(styles, stag, opts) {
   }
   styles[stag.ID] = stag;
 }
-function parse_xlml_data(xml, ss2, data, cell, base, styles, csty, row, arrayf, o3) {
+function parse_xlml_data(xml, ss2, data, cell, base, styles, csty, row, arrayf, o3, date1904) {
   var nf2 = "General", sid = cell.StyleID, S3 = {};
   o3 = o3 || {};
   var interiors = [];
@@ -22677,10 +23185,11 @@ function parse_xlml_data(xml, ss2, data, cell, base, styles, csty, row, arrayf, 
   if (sid === void 0 && row) sid = row.StyleID;
   if (sid === void 0 && csty) sid = csty.StyleID;
   while (styles[sid] !== void 0) {
-    if (styles[sid].nf) nf2 = styles[sid].nf;
-    if (styles[sid].Interior) interiors.push(styles[sid].Interior);
-    if (!styles[sid].Parent) break;
-    sid = styles[sid].Parent;
+    var ssid = styles[sid];
+    if (ssid.nf) nf2 = ssid.nf;
+    if (ssid.Interior) interiors.push(ssid.Interior);
+    if (!ssid.Parent) break;
+    sid = ssid.Parent;
   }
   switch (data.Type) {
     case "Boolean":
@@ -22690,13 +23199,12 @@ function parse_xlml_data(xml, ss2, data, cell, base, styles, csty, row, arrayf, 
     case "String":
       cell.t = "s";
       cell.r = xlml_fixstr(unescapexml(xml));
-      cell.v = xml.indexOf("<") > -1 ? unescapexml(ss2 || xml).replace(/<.*?>/g, "") : cell.r;
+      cell.v = xml.indexOf("<") > -1 ? unescapexml(ss2 || xml).replace(/<[^<>]*>/g, "") : cell.r;
       break;
     case "DateTime":
       if (xml.slice(-1) != "Z") xml += "Z";
-      cell.v = (parseDate(xml) - new Date(Date.UTC(1899, 11, 30))) / (24 * 60 * 60 * 1e3);
+      cell.v = datenum(parseDate(xml, date1904), date1904);
       if (cell.v !== cell.v) cell.v = unescapexml(xml);
-      else if (cell.v < 60) cell.v = cell.v - 1;
       if (!nf2 || nf2 == "General") nf2 = "yyyy-mm-dd";
     /* falls through */
     case "Number":
@@ -22717,7 +23225,7 @@ function parse_xlml_data(xml, ss2, data, cell, base, styles, csty, row, arrayf, 
       }
       break;
   }
-  safe_format_xlml(cell, nf2, o3);
+  safe_format_xlml(cell, nf2, o3, date1904);
   if (o3.cellFormula !== false) {
     if (cell.Formula) {
       var fstr = unescapexml(cell.Formula);
@@ -22744,6 +23252,9 @@ function parse_xlml_data(xml, ss2, data, cell, base, styles, csty, row, arrayf, 
     cell.s = S3;
   }
   if (cell.StyleID !== void 0) cell.ixfe = cell.StyleID;
+}
+function xlml_prefix_dname(dname) {
+  return XLSLblBuiltIn.indexOf("_xlnm." + dname) > -1 ? "_xlnm." + dname : dname;
 }
 function xlml_clean_comment(comment) {
   comment.t = comment.v || "";
@@ -22790,7 +23301,8 @@ function parse_xlml_xml(d3, _opts) {
   var Rn2;
   var state = [], tmp;
   if (DENSE != null && opts.dense == null) opts.dense = DENSE;
-  var sheets = {}, sheetnames = [], cursheet = opts.dense ? [] : {}, sheetname = "";
+  var sheets = {}, sheetnames = [], cursheet = {}, sheetname = "";
+  if (opts.dense) cursheet["!data"] = [];
   var cell = {}, row = {};
   var dtag = xlml_parsexmltag('<Data ss:Type="String">'), didx = 0;
   var c3 = 0, r3 = 0;
@@ -22805,7 +23317,7 @@ function parse_xlml_xml(d3, _opts) {
   var rowinfo = [], rowobj = {}, cc2 = 0, rr2 = 0;
   var Workbook = { Sheets: [], WBProps: { date1904: false } }, wsprops = {};
   xlmlregex.lastIndex = 0;
-  str = str.replace(/<!--([\s\S]*?)-->/mg, "");
+  str = str_remove_ng(str, "<!--", "-->");
   var raw_Rn3 = "";
   while (Rn2 = xlmlregex.exec(str)) switch (Rn2[3] = (raw_Rn3 = Rn2[3]).toLowerCase()) {
     case "data":
@@ -22817,7 +23329,7 @@ function parse_xlml_xml(d3, _opts) {
       }
       if (state[state.length - 1][1]) break;
       if (Rn2[1] === "/") parse_xlml_data(str.slice(didx, Rn2.index), ss2, dtag, state[state.length - 1][0] == /*"Comment"*/
-      "comment" ? comment : cell, { c: c3, r: r3 }, styles, cstys[c3], row, arrayf, opts);
+      "comment" ? comment : cell, { c: c3, r: r3 }, styles, cstys[c3], row, arrayf, opts, Workbook.WBProps.date1904);
       else {
         ss2 = "";
         dtag = xlml_parsexmltag(Rn2[0]);
@@ -22829,8 +23341,8 @@ function parse_xlml_xml(d3, _opts) {
         if (comments.length > 0) cell.c = comments;
         if ((!opts.sheetRows || opts.sheetRows > r3) && cell.v !== void 0) {
           if (opts.dense) {
-            if (!cursheet[r3]) cursheet[r3] = [];
-            cursheet[r3][c3] = cell;
+            if (!cursheet["!data"][r3]) cursheet["!data"][r3] = [];
+            cursheet["!data"][r3][c3] = cell;
           } else cursheet[encode_col(c3) + encode_row(r3)] = cell;
         }
         if (cell.HRef) {
@@ -22842,7 +23354,7 @@ function parse_xlml_xml(d3, _opts) {
         if (cell.MergeAcross || cell.MergeDown) {
           cc2 = c3 + (parseInt(cell.MergeAcross, 10) | 0);
           rr2 = r3 + (parseInt(cell.MergeDown, 10) | 0);
-          merges.push({ s: { c: c3, r: r3 }, e: { c: cc2, r: rr2 } });
+          if (cc2 > c3 || rr2 > r3) merges.push({ s: { c: c3, r: r3 }, e: { c: cc2, r: rr2 } });
         }
         if (!opts.sheetStubs) {
           if (cell.MergeAcross) c3 = cc2 + 1;
@@ -22852,8 +23364,8 @@ function parse_xlml_xml(d3, _opts) {
             for (var cmd = r3; cmd <= rr2; ++cmd) {
               if (cma > c3 || cmd > r3) {
                 if (opts.dense) {
-                  if (!cursheet[cmd]) cursheet[cmd] = [];
-                  cursheet[cmd][cma] = { t: "z" };
+                  if (!cursheet["!data"][cmd]) cursheet["!data"][cmd] = [];
+                  cursheet["!data"][cmd][cma] = { t: "z" };
                 } else cursheet[encode_col(cma) + encode_row(cmd)] = { t: "z" };
               }
             }
@@ -22916,7 +23428,8 @@ function parse_xlml_xml(d3, _opts) {
         state.push([Rn2[3], false]);
         tmp = xlml_parsexmltag(Rn2[0]);
         sheetname = unescapexml(tmp.Name);
-        cursheet = opts.dense ? [] : {};
+        cursheet = {};
+        if (opts.dense) cursheet["!data"] = [];
         merges = [];
         arrayf = [];
         rowinfo = [];
@@ -22944,7 +23457,7 @@ function parse_xlml_xml(d3, _opts) {
       for (var ssfidx = 0; ssfidx != 392; ++ssfidx) if (table_fmt[ssfidx] == stag.nf) break;
       if (ssfidx == 392) {
         for (ssfidx = 57; ssfidx != 392; ++ssfidx) if (table_fmt[ssfidx] == null) {
-          SSF_load(stag.nf, ssfidx);
+          SSF__load(stag.nf, ssfidx);
           break;
         }
       }
@@ -22952,6 +23465,7 @@ function parse_xlml_xml(d3, _opts) {
     case "column":
       if (state[state.length - 1][0] !== /*'Table'*/
       "table") break;
+      if (Rn2[1] === "/") break;
       csty = xlml_parsexmltag(Rn2[0]);
       if (csty.Hidden) {
         csty.hidden = true;
@@ -22972,7 +23486,7 @@ function parse_xlml_xml(d3, _opts) {
       if (!Workbook.Names) Workbook.Names = [];
       var _NamedRange = parsexmltag(Rn2[0]);
       var _DefinedName = {
-        Name: _NamedRange.Name,
+        Name: xlml_prefix_dname(_NamedRange.Name),
         Ref: rc_to_a1(_NamedRange.RefersTo.slice(1), { r: 0, c: 0 })
       };
       if (Workbook.Sheets.length > 0) _DefinedName.Sheet = Workbook.Sheets.length - 1;
@@ -23057,6 +23571,7 @@ function parse_xlml_xml(d3, _opts) {
       } else {
         state.push([Rn2[3], false]);
         tmp = xlml_parsexmltag(Rn2[0]);
+        if (!parsexmlbool(tmp["ShowAlways"] || "0")) comments.hidden = true;
         comment = { a: tmp.Author };
       }
       break;
@@ -23165,6 +23680,12 @@ function parse_xlml_xml(d3, _opts) {
           switch (Rn2[3]) {
             case "date1904":
               Workbook.WBProps.date1904 = true;
+              break;
+            case "hidehorizontalscrollbar":
+              break;
+            case "hideverticalscrollbar":
+              break;
+            case "hideworkbooktabs":
               break;
             case "windowheight":
               break;
@@ -23827,6 +24348,7 @@ function parse_xlml_xml(d3, _opts) {
   out.SSF = dup(table_fmt);
   out.Props = Props;
   out.Custprops = Custprops;
+  out.bookType = "xlml";
   return out;
 }
 function parse_xlml(data, opts) {
@@ -23918,7 +24440,7 @@ function safe_format_xf(p2, opts, date1904) {
   var fmtid = 0;
   try {
     fmtid = p2.z || p2.XF.numFmtId || 0;
-    if (opts.cellNF) p2.z = table_fmt[fmtid];
+    if (opts.cellNF && p2.z == null) p2.z = table_fmt[fmtid];
   } catch (e3) {
     if (opts.WTF) throw e3;
   }
@@ -23935,21 +24457,22 @@ function safe_format_xf(p2, opts, date1904) {
     if (opts.WTF) throw e3;
   }
   if (opts.cellDates && fmtid && p2.t == "n" && fmt_is_date(table_fmt[fmtid] || String(fmtid))) {
-    var _d = SSF_parse_date_code(p2.v);
+    var _d = SSF_parse_date_code(p2.v + (date1904 ? 1462 : 0));
     if (_d) {
       p2.t = "d";
-      p2.v = new Date(_d.y, _d.m - 1, _d.d, _d.H, _d.M, _d.S, _d.u);
+      p2.v = new Date(Date.UTC(_d.y, _d.m - 1, _d.d, _d.H, _d.M, _d.S, _d.u));
     }
   }
 }
-function make_cell(val, ixfe, t3) {
-  return { v: val, ixfe, t: t3 };
+function make_cell(val2, ixfe, t3) {
+  return { v: val2, ixfe, t: t3 };
 }
 function parse_workbook(blob, options) {
   var wb = { opts: {} };
   var Sheets = {};
   if (DENSE != null && options.dense == null) options.dense = DENSE;
-  var out = options.dense ? [] : {};
+  var out = {};
+  if (options.dense) out["!data"] = [];
   var Directory = {};
   var range = {};
   var last_formula = null;
@@ -23964,12 +24487,13 @@ function parse_workbook(blob, options) {
   var XFs = [];
   var palette = [];
   var Workbook = { Sheets: [], WBProps: { date1904: false }, Views: [{}] }, wsprops = {};
+  var biff4w = false;
   var get_rgb = function getrgb(icv) {
     if (icv < 8) return XLSIcv[icv];
     if (icv < 64) return palette[icv - 8] || XLSIcv[icv];
     return XLSIcv[icv];
   };
-  var process_cell_style = function pcs(cell, line, options2) {
+  var process_cell_style = function pcs(line, options2) {
     var xfd = line.XF.data;
     if (!xfd || !xfd.patternType || !options2 || !options2.cellStyles) return;
     line.s = {};
@@ -23983,9 +24507,9 @@ function parse_workbook(blob, options) {
     }
   };
   var addcell = function addcell2(cell, line, options2) {
-    if (file_depth > 1) return;
+    if (!biff4w && file_depth > 1) return;
     if (options2.sheetRows && cell.r >= options2.sheetRows) return;
-    if (options2.cellStyles && line.XF && line.XF.data) process_cell_style(cell, line, options2);
+    if (options2.cellStyles && line.XF && line.XF.data) process_cell_style(line, options2);
     delete line.ixfe;
     delete line.XF;
     lastcell = cell;
@@ -24007,8 +24531,8 @@ function parse_workbook(blob, options) {
     }
     {
       if (options2.dense) {
-        if (!out[cell.r]) out[cell.r] = [];
-        out[cell.r][cell.c] = line;
+        if (!out["!data"][cell.r]) out["!data"][cell.r] = [];
+        out["!data"][cell.r][cell.c] = line;
       } else out[last_cell] = line;
     }
   };
@@ -24062,6 +24586,7 @@ function parse_workbook(blob, options) {
     if (RecordType === 0 && last_RT === 10) break;
     var length = blob.l === blob.length ? 0 : blob.read_shift(2);
     var R3 = XLSRecordEnum[RecordType];
+    if (file_depth == 0 && [9, 521, 1033, 2057].indexOf(RecordType) == -1) break;
     if (R3 && R3.f) {
       if (options.bookSheets) {
         if (last_RT === 133 && RecordType !== 133) break;
@@ -24076,31 +24601,31 @@ function parse_workbook(blob, options) {
           length -= 10;
         }
       }
-      var val = {};
-      if (RecordType === 10) val = /*::(*/
+      var val2 = {};
+      if (RecordType === 10) val2 = /*::(*/
       R3.f(blob, length, opts);
-      else val = /*::(*/
+      else val2 = /*::(*/
       slurp(RecordType, R3, blob, length, opts);
       if (file_depth == 0 && [9, 521, 1033, 2057].indexOf(last_RT) === -1) continue;
       switch (RecordType) {
         case 34:
-          wb.opts.Date1904 = Workbook.WBProps.date1904 = val;
+          wb.opts.Date1904 = Workbook.WBProps.date1904 = val2;
           break;
         case 134:
           wb.opts.WriteProtect = true;
           break;
         case 47:
           if (!opts.enc) blob.l = 0;
-          opts.enc = val;
+          opts.enc = val2;
           if (!options.password) throw new Error("File is password-protected");
-          if (val.valid == null) throw new Error("Encryption scheme unsupported");
-          if (!val.valid) throw new Error("Password is incorrect");
+          if (val2.valid == null) throw new Error("Encryption scheme unsupported");
+          if (!val2.valid) throw new Error("Password is incorrect");
           break;
         case 92:
-          opts.lastuser = val;
+          opts.lastuser = val2;
           break;
         case 66:
-          var cpval = Number(val);
+          var cpval = Number(val2);
           switch (cpval) {
             case 21010:
               cpval = 1200;
@@ -24116,105 +24641,111 @@ function parse_workbook(blob, options) {
           seen_codepage = true;
           break;
         case 317:
-          opts.rrtabid = val;
+          opts.rrtabid = val2;
           break;
         case 25:
-          opts.winlocked = val;
+          opts.winlocked = val2;
           break;
         case 439:
-          wb.opts["RefreshAll"] = val;
+          wb.opts["RefreshAll"] = val2;
           break;
         case 12:
-          wb.opts["CalcCount"] = val;
+          wb.opts["CalcCount"] = val2;
           break;
         case 16:
-          wb.opts["CalcDelta"] = val;
+          wb.opts["CalcDelta"] = val2;
           break;
         case 17:
-          wb.opts["CalcIter"] = val;
+          wb.opts["CalcIter"] = val2;
           break;
         case 13:
-          wb.opts["CalcMode"] = val;
+          wb.opts["CalcMode"] = val2;
           break;
         case 14:
-          wb.opts["CalcPrecision"] = val;
+          wb.opts["CalcPrecision"] = val2;
           break;
         case 95:
-          wb.opts["CalcSaveRecalc"] = val;
+          wb.opts["CalcSaveRecalc"] = val2;
           break;
         case 15:
-          opts.CalcRefMode = val;
+          opts.CalcRefMode = val2;
           break;
         // TODO: implement R1C1
         case 2211:
-          wb.opts.FullCalc = val;
+          wb.opts.FullCalc = val2;
           break;
         case 129:
-          if (val.fDialog) out["!type"] = "dialog";
-          if (!val.fBelow) (out["!outline"] || (out["!outline"] = {})).above = true;
-          if (!val.fRight) (out["!outline"] || (out["!outline"] = {})).left = true;
+          if (val2.fDialog) out["!type"] = "dialog";
+          if (!val2.fBelow) (out["!outline"] || (out["!outline"] = {})).above = true;
+          if (!val2.fRight) (out["!outline"] || (out["!outline"] = {})).left = true;
           break;
         // TODO
+        case 67:
+        /* BIFF2XF */
+        case 579:
+        /* BIFF3XF */
+        case 1091:
+        /* BIFF4XF */
         case 224:
-          XFs.push(val);
+          XFs.push(val2);
           break;
         case 430:
-          supbooks.push([val]);
+          supbooks.push([val2]);
           supbooks[supbooks.length - 1].XTI = [];
           break;
         case 35:
         case 547:
-          supbooks[supbooks.length - 1].push(val);
+          supbooks[supbooks.length - 1].push(val2);
           break;
         case 24:
         case 536:
           last_lbl = {
-            Name: val.Name,
-            Ref: stringify_formula(val.rgce, range, null, supbooks, opts)
+            Name: val2.Name,
+            Ref: stringify_formula(val2.rgce, range, null, supbooks, opts)
           };
-          if (val.itab > 0) last_lbl.Sheet = val.itab - 1;
+          if (val2.itab > 0) last_lbl.Sheet = val2.itab - 1;
           supbooks.names.push(last_lbl);
           if (!supbooks[0]) {
             supbooks[0] = [];
             supbooks[0].XTI = [];
           }
-          supbooks[supbooks.length - 1].push(val);
-          if (val.Name == "_xlnm._FilterDatabase" && val.itab > 0) {
-            if (val.rgce && val.rgce[0] && val.rgce[0][0] && val.rgce[0][0][0] == "PtgArea3d")
-              FilterDatabases[val.itab - 1] = { ref: encode_range(val.rgce[0][0][1][2]) };
+          supbooks[supbooks.length - 1].push(val2);
+          if (val2.Name == "_xlnm._FilterDatabase" && val2.itab > 0) {
+            if (val2.rgce && val2.rgce[0] && val2.rgce[0][0] && val2.rgce[0][0][0] == "PtgArea3d")
+              FilterDatabases[val2.itab - 1] = { ref: encode_range(val2.rgce[0][0][1][2]) };
           }
           break;
         case 22:
-          opts.ExternCount = val;
+          opts.ExternCount = val2;
           break;
         case 23:
           if (supbooks.length == 0) {
             supbooks[0] = [];
             supbooks[0].XTI = [];
           }
-          supbooks[supbooks.length - 1].XTI = supbooks[supbooks.length - 1].XTI.concat(val);
-          supbooks.XTI = supbooks.XTI.concat(val);
+          supbooks[supbooks.length - 1].XTI = supbooks[supbooks.length - 1].XTI.concat(val2);
+          supbooks.XTI = supbooks.XTI.concat(val2);
           break;
         case 2196:
           if (opts.biff < 8) break;
-          if (last_lbl != null) last_lbl.Comment = val[1];
+          if (last_lbl != null) last_lbl.Comment = val2[1];
           break;
         case 18:
-          out["!protect"] = val;
+          out["!protect"] = val2;
           break;
         /* for sheet or book */
         case 19:
-          if (val !== 0 && opts.WTF) console.error("Password verifier: " + val);
+          if (val2 !== 0 && opts.WTF) console.error("Password verifier: " + val2);
           break;
         case 133:
           {
-            Directory[val.pos] = val;
-            opts.snames.push(val.name);
+            Directory[opts.biff == 4 ? opts.snames.length : val2.pos] = val2;
+            opts.snames.push(val2.name);
           }
           break;
         case 10:
           {
-            if (--file_depth) break;
+            if (--file_depth ? !biff4w : biff4w) break;
             if (range.e) {
               if (range.e.r > 0 && range.e.c > 0) {
                 range.e.r--;
@@ -24238,7 +24769,8 @@ function parse_workbook(blob, options) {
             }
             if (cur_sheet === "") Preamble = out;
             else Sheets[cur_sheet] = out;
-            out = options.dense ? [] : {};
+            out = {};
+            if (options.dense) out["!data"] = [];
           }
           break;
         case 9:
@@ -24247,50 +24779,44 @@ function parse_workbook(blob, options) {
         case 2057:
           {
             if (opts.biff === 8) opts.biff = {
-              /*::[*/
               9: 2,
-              /*::[*/
               521: 3,
-              /*::[*/
               1033: 4
             }[RecordType] || {
-              /*::[*/
               512: 2,
-              /*::[*/
               768: 3,
-              /*::[*/
               1024: 4,
-              /*::[*/
               1280: 5,
-              /*::[*/
               1536: 8,
-              /*::[*/
               2: 2,
-              /*::[*/
               7: 2
-            }[val.BIFFVer] || 8;
-            opts.biffguess = val.BIFFVer == 0;
-            if (val.BIFFVer == 0 && val.dt == 4096) {
+            }[val2.BIFFVer] || 8;
+            opts.biffguess = val2.BIFFVer == 0;
+            if (val2.BIFFVer == 0 && val2.dt == 4096) {
               opts.biff = 5;
               seen_codepage = true;
               set_cp(opts.codepage = 28591);
             }
-            if (opts.biff == 8 && val.BIFFVer == 0 && val.dt == 16) opts.biff = 2;
-            if (file_depth++) break;
-            out = options.dense ? [] : {};
+            if (opts.biff == 4 && val2.dt & 256) biff4w = true;
+            if (opts.biff == 8 && val2.BIFFVer == 0 && val2.dt == 16) opts.biff = 2;
+            if (file_depth++ && !biff4w) break;
+            out = {};
+            if (options.dense) out["!data"] = [];
             if (opts.biff < 8 && !seen_codepage) {
               seen_codepage = true;
               set_cp(opts.codepage = options.codepage || 1252);
             }
-            if (opts.biff < 5 || val.BIFFVer == 0 && val.dt == 4096) {
+            if (opts.biff == 4 && biff4w) {
+              cur_sheet = (Directory[opts.snames.indexOf(cur_sheet) + 1] || { name: "" }).name;
+            } else if (opts.biff < 5 || val2.BIFFVer == 0 && val2.dt == 4096) {
               if (cur_sheet === "") cur_sheet = "Sheet1";
               range = { s: { r: 0, c: 0 }, e: { r: 0, c: 0 } };
               var fakebs8 = { pos: blob.l - length, name: cur_sheet };
               Directory[fakebs8.pos] = fakebs8;
               opts.snames.push(cur_sheet);
             } else cur_sheet = (Directory[s3] || { name: "" }).name;
-            if (val.dt == 32) out["!type"] = "chart";
-            if (val.dt == 64) out["!type"] = "macro";
+            if (val2.dt == 32) out["!type"] = "chart";
+            if (val2.dt == 64) out["!type"] = "macro";
             merges = [];
             objects = [];
             opts.arrayf = arrayf = [];
@@ -24305,39 +24831,39 @@ function parse_workbook(blob, options) {
         case 2:
           {
             if (out["!type"] == "chart") {
-              if (options.dense ? (out[val.r] || [])[val.c] : out[encode_cell({ c: val.c, r: val.r })]) ++val.c;
+              if (options.dense ? (out["!data"][val2.r] || [])[val2.c] : out[encode_col(val2.c) + encode_row(val2.r)]) ++val2.c;
             }
-            temp_val = { ixfe: val.ixfe, XF: XFs[val.ixfe] || {}, v: val.val, t: "n" };
-            if (BIFF2Fmt > 0) temp_val.z = BIFF2FmtTable[temp_val.ixfe >> 8 & 63];
+            temp_val = { ixfe: val2.ixfe, XF: XFs[val2.ixfe] || {}, v: val2.val, t: "n" };
+            if (BIFF2Fmt > 0) temp_val.z = temp_val.XF && temp_val.XF.numFmtId && BIFF2FmtTable[temp_val.XF.numFmtId] || BIFF2FmtTable[temp_val.ixfe >> 8 & 63];
             safe_format_xf(temp_val, options, wb.opts.Date1904);
-            addcell({ c: val.c, r: val.r }, temp_val, options);
+            addcell({ c: val2.c, r: val2.r }, temp_val, options);
           }
           break;
         case 5:
         case 517:
           {
-            temp_val = { ixfe: val.ixfe, XF: XFs[val.ixfe], v: val.val, t: val.t };
-            if (BIFF2Fmt > 0) temp_val.z = BIFF2FmtTable[temp_val.ixfe >> 8 & 63];
+            temp_val = { ixfe: val2.ixfe, XF: XFs[val2.ixfe], v: val2.val, t: val2.t };
+            if (BIFF2Fmt > 0) temp_val.z = temp_val.XF && temp_val.XF.numFmtId && BIFF2FmtTable[temp_val.XF.numFmtId] || BIFF2FmtTable[temp_val.ixfe >> 8 & 63];
             safe_format_xf(temp_val, options, wb.opts.Date1904);
-            addcell({ c: val.c, r: val.r }, temp_val, options);
+            addcell({ c: val2.c, r: val2.r }, temp_val, options);
           }
           break;
         case 638:
           {
-            temp_val = { ixfe: val.ixfe, XF: XFs[val.ixfe], v: val.rknum, t: "n" };
-            if (BIFF2Fmt > 0) temp_val.z = BIFF2FmtTable[temp_val.ixfe >> 8 & 63];
+            temp_val = { ixfe: val2.ixfe, XF: XFs[val2.ixfe], v: val2.rknum, t: "n" };
+            if (BIFF2Fmt > 0) temp_val.z = temp_val.XF && temp_val.XF.numFmtId && BIFF2FmtTable[temp_val.XF.numFmtId] || BIFF2FmtTable[temp_val.ixfe >> 8 & 63];
             safe_format_xf(temp_val, options, wb.opts.Date1904);
-            addcell({ c: val.c, r: val.r }, temp_val, options);
+            addcell({ c: val2.c, r: val2.r }, temp_val, options);
           }
           break;
         case 189:
           {
-            for (var j3 = val.c; j3 <= val.C; ++j3) {
-              var ixfe = val.rkrec[j3 - val.c][0];
-              temp_val = { ixfe, XF: XFs[ixfe], v: val.rkrec[j3 - val.c][1], t: "n" };
-              if (BIFF2Fmt > 0) temp_val.z = BIFF2FmtTable[temp_val.ixfe >> 8 & 63];
+            for (var j3 = val2.c; j3 <= val2.C; ++j3) {
+              var ixfe = val2.rkrec[j3 - val2.c][0];
+              temp_val = { ixfe, XF: XFs[ixfe], v: val2.rkrec[j3 - val2.c][1], t: "n" };
+              if (BIFF2Fmt > 0) temp_val.z = temp_val.XF && temp_val.XF.numFmtId && BIFF2FmtTable[temp_val.XF.numFmtId] || BIFF2FmtTable[temp_val.ixfe >> 8 & 63];
               safe_format_xf(temp_val, options, wb.opts.Date1904);
-              addcell({ c: j3, r: val.r }, temp_val, options);
+              addcell({ c: j3, r: val2.r }, temp_val, options);
             }
           }
           break;
@@ -24345,38 +24871,38 @@ function parse_workbook(blob, options) {
         case 518:
         case 1030:
           {
-            if (val.val == "String") {
-              last_formula = val;
+            if (val2.val == "String") {
+              last_formula = val2;
               break;
             }
-            temp_val = make_cell(val.val, val.cell.ixfe, val.tt);
+            temp_val = make_cell(val2.val, val2.cell.ixfe, val2.tt);
             temp_val.XF = XFs[temp_val.ixfe];
             if (options.cellFormula) {
-              var _f2 = val.formula;
+              var _f2 = val2.formula;
               if (_f2 && _f2[0] && _f2[0][0] && _f2[0][0][0] == "PtgExp") {
                 var _fr = _f2[0][0][1][0], _fc = _f2[0][0][1][1];
                 var _fe = encode_cell({ r: _fr, c: _fc });
-                if (sharedf[_fe]) temp_val.f = "" + stringify_formula(val.formula, range, val.cell, supbooks, opts);
-                else temp_val.F = ((options.dense ? (out[_fr] || [])[_fc] : out[_fe]) || {}).F;
-              } else temp_val.f = "" + stringify_formula(val.formula, range, val.cell, supbooks, opts);
+                if (sharedf[_fe]) temp_val.f = "" + stringify_formula(val2.formula, range, val2.cell, supbooks, opts);
+                else temp_val.F = ((options.dense ? (out["!data"][_fr] || [])[_fc] : out[_fe]) || {}).F;
+              } else temp_val.f = "" + stringify_formula(val2.formula, range, val2.cell, supbooks, opts);
             }
-            if (BIFF2Fmt > 0) temp_val.z = BIFF2FmtTable[temp_val.ixfe >> 8 & 63];
+            if (BIFF2Fmt > 0) temp_val.z = temp_val.XF && temp_val.XF.numFmtId && BIFF2FmtTable[temp_val.XF.numFmtId] || BIFF2FmtTable[temp_val.ixfe >> 8 & 63];
             safe_format_xf(temp_val, options, wb.opts.Date1904);
-            addcell(val.cell, temp_val, options);
-            last_formula = val;
+            addcell(val2.cell, temp_val, options);
+            last_formula = val2;
           }
           break;
         case 7:
         case 519:
           {
             if (last_formula) {
-              last_formula.val = val;
-              temp_val = make_cell(val, last_formula.cell.ixfe, "s");
+              last_formula.val = val2;
+              temp_val = make_cell(val2, last_formula.cell.ixfe, "s");
               temp_val.XF = XFs[temp_val.ixfe];
               if (options.cellFormula) {
                 temp_val.f = "" + stringify_formula(last_formula.formula, range, last_formula.cell, supbooks, opts);
               }
-              if (BIFF2Fmt > 0) temp_val.z = BIFF2FmtTable[temp_val.ixfe >> 8 & 63];
+              if (BIFF2Fmt > 0) temp_val.z = temp_val.XF && temp_val.XF.numFmtId && BIFF2FmtTable[temp_val.XF.numFmtId] || BIFF2FmtTable[temp_val.ixfe >> 8 & 63];
               safe_format_xf(temp_val, options, wb.opts.Date1904);
               addcell(last_formula.cell, temp_val, options);
               last_formula = null;
@@ -24386,14 +24912,14 @@ function parse_workbook(blob, options) {
         case 33:
         case 545:
           {
-            arrayf.push(val);
-            var _arraystart = encode_cell(val[0].s);
-            cc2 = options.dense ? (out[val[0].s.r] || [])[val[0].s.c] : out[_arraystart];
+            arrayf.push(val2);
+            var _arraystart = encode_cell(val2[0].s);
+            cc2 = options.dense ? (out["!data"][val2[0].s.r] || [])[val2[0].s.c] : out[_arraystart];
             if (options.cellFormula && cc2) {
               if (!last_formula) break;
               if (!_arraystart || !cc2) break;
-              cc2.f = "" + stringify_formula(val[1], range, val[0], supbooks, opts);
-              cc2.F = encode_range(val[0]);
+              cc2.f = "" + stringify_formula(val2[1], range, val2[0], supbooks, opts);
+              cc2.F = encode_range(val2[0]);
             }
           }
           break;
@@ -24402,158 +24928,161 @@ function parse_workbook(blob, options) {
             if (!options.cellFormula) break;
             if (last_cell) {
               if (!last_formula) break;
-              sharedf[encode_cell(last_formula.cell)] = val[0];
-              cc2 = options.dense ? (out[last_formula.cell.r] || [])[last_formula.cell.c] : out[encode_cell(last_formula.cell)];
-              (cc2 || {}).f = "" + stringify_formula(val[0], range, lastcell, supbooks, opts);
+              sharedf[encode_cell(last_formula.cell)] = val2[0];
+              cc2 = options.dense ? (out["!data"][last_formula.cell.r] || [])[last_formula.cell.c] : out[encode_cell(last_formula.cell)];
+              (cc2 || {}).f = "" + stringify_formula(val2[0], range, lastcell, supbooks, opts);
             }
           }
           break;
         case 253:
-          temp_val = make_cell(sst[val.isst].t, val.ixfe, "s");
-          if (sst[val.isst].h) temp_val.h = sst[val.isst].h;
+          temp_val = make_cell(sst[val2.isst].t, val2.ixfe, "s");
+          if (sst[val2.isst].h) temp_val.h = sst[val2.isst].h;
           temp_val.XF = XFs[temp_val.ixfe];
-          if (BIFF2Fmt > 0) temp_val.z = BIFF2FmtTable[temp_val.ixfe >> 8 & 63];
+          if (BIFF2Fmt > 0) temp_val.z = temp_val.XF && temp_val.XF.numFmtId && BIFF2FmtTable[temp_val.XF.numFmtId] || BIFF2FmtTable[temp_val.ixfe >> 8 & 63];
           safe_format_xf(temp_val, options, wb.opts.Date1904);
-          addcell({ c: val.c, r: val.r }, temp_val, options);
+          addcell({ c: val2.c, r: val2.r }, temp_val, options);
           break;
         case 513:
           if (options.sheetStubs) {
-            temp_val = { ixfe: val.ixfe, XF: XFs[val.ixfe], t: "z" };
-            if (BIFF2Fmt > 0) temp_val.z = BIFF2FmtTable[temp_val.ixfe >> 8 & 63];
+            temp_val = { ixfe: val2.ixfe, XF: XFs[val2.ixfe], t: "z" };
+            if (BIFF2Fmt > 0) temp_val.z = temp_val.XF && temp_val.XF.numFmtId && BIFF2FmtTable[temp_val.XF.numFmtId] || BIFF2FmtTable[temp_val.ixfe >> 8 & 63];
             safe_format_xf(temp_val, options, wb.opts.Date1904);
-            addcell({ c: val.c, r: val.r }, temp_val, options);
+            addcell({ c: val2.c, r: val2.r }, temp_val, options);
           }
           break;
         case 190:
           if (options.sheetStubs) {
-            for (var _j = val.c; _j <= val.C; ++_j) {
-              var _ixfe = val.ixfe[_j - val.c];
+            for (var _j = val2.c; _j <= val2.C; ++_j) {
+              var _ixfe = val2.ixfe[_j - val2.c];
               temp_val = { ixfe: _ixfe, XF: XFs[_ixfe], t: "z" };
-              if (BIFF2Fmt > 0) temp_val.z = BIFF2FmtTable[temp_val.ixfe >> 8 & 63];
+              if (BIFF2Fmt > 0) temp_val.z = temp_val.XF && temp_val.XF.numFmtId && BIFF2FmtTable[temp_val.XF.numFmtId] || BIFF2FmtTable[temp_val.ixfe >> 8 & 63];
               safe_format_xf(temp_val, options, wb.opts.Date1904);
-              addcell({ c: _j, r: val.r }, temp_val, options);
+              addcell({ c: _j, r: val2.r }, temp_val, options);
             }
           }
           break;
         case 214:
         case 516:
         case 4:
-          temp_val = make_cell(val.val, val.ixfe, "s");
+          temp_val = make_cell(val2.val, val2.ixfe, "s");
           temp_val.XF = XFs[temp_val.ixfe];
-          if (BIFF2Fmt > 0) temp_val.z = BIFF2FmtTable[temp_val.ixfe >> 8 & 63];
+          if (BIFF2Fmt > 0) temp_val.z = temp_val.XF && temp_val.XF.numFmtId && BIFF2FmtTable[temp_val.XF.numFmtId] || BIFF2FmtTable[temp_val.ixfe >> 8 & 63];
           safe_format_xf(temp_val, options, wb.opts.Date1904);
-          addcell({ c: val.c, r: val.r }, temp_val, options);
+          addcell({ c: val2.c, r: val2.r }, temp_val, options);
           break;
         case 0:
         case 512:
           {
-            if (file_depth === 1) range = val;
+            if (file_depth === 1) range = val2;
           }
           break;
         case 252:
           {
-            sst = val;
+            sst = val2;
           }
           break;
         case 1054:
           {
-            if (opts.biff == 4) {
-              BIFF2FmtTable[BIFF2Fmt++] = val[1];
-              for (var b4idx = 0; b4idx < BIFF2Fmt + 163; ++b4idx) if (table_fmt[b4idx] == val[1]) break;
-              if (b4idx >= 163) SSF_load(val[1], BIFF2Fmt + 163);
-            } else SSF_load(val[1], val[0]);
+            if (opts.biff >= 3 && opts.biff <= 4) {
+              BIFF2FmtTable[BIFF2Fmt++] = val2[1];
+              for (var b4idx = 0; b4idx < BIFF2Fmt + 163; ++b4idx) if (table_fmt[b4idx] == val2[1]) break;
+              if (b4idx >= 163) SSF__load(val2[1], BIFF2Fmt + 163);
+            } else SSF__load(val2[1], val2[0]);
           }
           break;
         case 30:
           {
-            BIFF2FmtTable[BIFF2Fmt++] = val;
-            for (var b2idx = 0; b2idx < BIFF2Fmt + 163; ++b2idx) if (table_fmt[b2idx] == val) break;
-            if (b2idx >= 163) SSF_load(val, BIFF2Fmt + 163);
+            BIFF2FmtTable[BIFF2Fmt++] = val2;
+            for (var b2idx = 0; b2idx < BIFF2Fmt + 163; ++b2idx) if (table_fmt[b2idx] == val2) break;
+            if (b2idx >= 163) SSF__load(val2, BIFF2Fmt + 163);
           }
           break;
         case 229:
-          merges = merges.concat(val);
+          merges = merges.concat(val2);
           break;
         case 93:
-          objects[val.cmo[0]] = opts.lastobj = val;
+          objects[val2.cmo[0]] = opts.lastobj = val2;
           break;
         case 438:
-          opts.lastobj.TxO = val;
+          opts.lastobj.TxO = val2;
           break;
         case 127:
-          opts.lastobj.ImData = val;
+          opts.lastobj.ImData = val2;
           break;
         case 440:
           {
-            for (rngR = val[0].s.r; rngR <= val[0].e.r; ++rngR)
-              for (rngC = val[0].s.c; rngC <= val[0].e.c; ++rngC) {
-                cc2 = options.dense ? (out[rngR] || [])[rngC] : out[encode_cell({ c: rngC, r: rngR })];
-                if (cc2) cc2.l = val[1];
+            for (rngR = val2[0].s.r; rngR <= val2[0].e.r; ++rngR)
+              for (rngC = val2[0].s.c; rngC <= val2[0].e.c; ++rngC) {
+                cc2 = options.dense ? (out["!data"][rngR] || [])[rngC] : out[encode_cell({ c: rngC, r: rngR })];
+                if (cc2) cc2.l = val2[1];
               }
           }
           break;
         case 2048:
           {
-            for (rngR = val[0].s.r; rngR <= val[0].e.r; ++rngR)
-              for (rngC = val[0].s.c; rngC <= val[0].e.c; ++rngC) {
-                cc2 = options.dense ? (out[rngR] || [])[rngC] : out[encode_cell({ c: rngC, r: rngR })];
-                if (cc2 && cc2.l) cc2.l.Tooltip = val[1];
+            for (rngR = val2[0].s.r; rngR <= val2[0].e.r; ++rngR)
+              for (rngC = val2[0].s.c; rngC <= val2[0].e.c; ++rngC) {
+                cc2 = options.dense ? (out["!data"][rngR] || [])[rngC] : out[encode_cell({ c: rngC, r: rngR })];
+                if (cc2 && cc2.l) cc2.l.Tooltip = val2[1];
               }
           }
           break;
         case 28:
           {
-            if (opts.biff <= 5 && opts.biff >= 2) break;
-            cc2 = options.dense ? (out[val[0].r] || [])[val[0].c] : out[encode_cell(val[0])];
-            var noteobj = objects[val[2]];
+            cc2 = options.dense ? (out["!data"][val2[0].r] || [])[val2[0].c] : out[encode_cell(val2[0])];
             if (!cc2) {
               if (options.dense) {
-                if (!out[val[0].r]) out[val[0].r] = [];
-                cc2 = out[val[0].r][val[0].c] = { t: "z" };
+                if (!out["!data"][val2[0].r]) out["!data"][val2[0].r] = [];
+                cc2 = out["!data"][val2[0].r][val2[0].c] = { t: "z" };
               } else {
-                cc2 = out[encode_cell(val[0])] = { t: "z" };
+                cc2 = out[encode_cell(val2[0])] = { t: "z" };
               }
-              range.e.r = Math.max(range.e.r, val[0].r);
-              range.s.r = Math.min(range.s.r, val[0].r);
-              range.e.c = Math.max(range.e.c, val[0].c);
-              range.s.c = Math.min(range.s.c, val[0].c);
+              range.e.r = Math.max(range.e.r, val2[0].r);
+              range.s.r = Math.min(range.s.r, val2[0].r);
+              range.e.c = Math.max(range.e.c, val2[0].c);
+              range.s.c = Math.min(range.s.c, val2[0].c);
             }
             if (!cc2.c) cc2.c = [];
-            cmnt = { a: val[1], t: noteobj.TxO.t };
+            if (opts.biff <= 5 && opts.biff >= 2) cmnt = { a: "SheetJ5", t: val2[1] };
+            else {
+              var noteobj = objects[val2[2]];
+              cmnt = { a: val2[1], t: noteobj.TxO.t };
+              if (val2[3] != null && !(val2[3] & 2)) cc2.c.hidden = true;
+            }
             cc2.c.push(cmnt);
           }
           break;
         case 2173:
-          update_xfext(XFs[val.ixfe], val.ext);
+          update_xfext(XFs[val2.ixfe], val2.ext);
           break;
         case 125:
           {
             if (!opts.cellStyles) break;
-            while (val.e >= val.s) {
-              colinfo[val.e--] = { width: val.w / 256, level: val.level || 0, hidden: !!(val.flags & 1) };
+            while (val2.e >= val2.s) {
+              colinfo[val2.e--] = { width: val2.w / 256, level: val2.level || 0, hidden: !!(val2.flags & 1) };
               if (!seencol) {
                 seencol = true;
-                find_mdw_colw(val.w / 256);
+                find_mdw_colw(val2.w / 256);
               }
-              process_col(colinfo[val.e + 1]);
+              process_col(colinfo[val2.e + 1]);
             }
           }
           break;
         case 520:
           {
             var rowobj = {};
-            if (val.level != null) {
-              rowinfo[val.r] = rowobj;
-              rowobj.level = val.level;
+            if (val2.level != null) {
+              rowinfo[val2.r] = rowobj;
+              rowobj.level = val2.level;
             }
-            if (val.hidden) {
-              rowinfo[val.r] = rowobj;
+            if (val2.hidden) {
+              rowinfo[val2.r] = rowobj;
               rowobj.hidden = true;
             }
-            if (val.hpt) {
-              rowinfo[val.r] = rowobj;
-              rowobj.hpt = val.hpt;
-              rowobj.hpx = pt2px(val.hpt);
+            if (val2.hpt) {
+              rowinfo[val2.r] = rowobj;
+              rowobj.hpt = val2.hpt;
+              rowobj.hpx = pt2px(val2.hpt);
             }
           }
           break;
@@ -24562,29 +25091,29 @@ function parse_workbook(blob, options) {
         case 40:
         case 41:
           if (!out["!margins"]) default_margins(out["!margins"] = {});
-          out["!margins"][{ 38: "left", 39: "right", 40: "top", 41: "bottom" }[RecordType]] = val;
+          out["!margins"][{ 38: "left", 39: "right", 40: "top", 41: "bottom" }[RecordType]] = val2;
           break;
         case 161:
           if (!out["!margins"]) default_margins(out["!margins"] = {});
-          out["!margins"].header = val.header;
-          out["!margins"].footer = val.footer;
+          out["!margins"].header = val2.header;
+          out["!margins"].footer = val2.footer;
           break;
         case 574:
-          if (val.RTL) Workbook.Views[0].RTL = true;
+          if (val2.RTL) Workbook.Views[0].RTL = true;
           break;
         case 146:
-          palette = val;
+          palette = val2;
           break;
         case 2198:
-          themes = val;
+          themes = val2;
           break;
         case 140:
-          country = val;
+          country = val2;
           break;
         case 442:
           {
-            if (!cur_sheet) Workbook.WBProps.CodeName = val || "ThisWorkbook";
-            else wsprops.CodeName = val || wsprops.name;
+            if (!cur_sheet) Workbook.WBProps.CodeName = val2 || "ThisWorkbook";
+            else wsprops.CodeName = val2 || wsprops.name;
           }
           break;
       }
@@ -24694,5962 +25223,4721 @@ function parse_xlscfb(cfb, options) {
   return WorkbookP;
 }
 var XLSBRecordEnum = {
-  /*::[*/
   0: {
     /* n:"BrtRowHdr", */
     f: parse_BrtRowHdr
   },
-  /*::[*/
   1: {
     /* n:"BrtCellBlank", */
     f: parse_BrtCellBlank
   },
-  /*::[*/
   2: {
     /* n:"BrtCellRk", */
     f: parse_BrtCellRk
   },
-  /*::[*/
   3: {
     /* n:"BrtCellError", */
     f: parse_BrtCellError
   },
-  /*::[*/
   4: {
     /* n:"BrtCellBool", */
     f: parse_BrtCellBool
   },
-  /*::[*/
   5: {
     /* n:"BrtCellReal", */
     f: parse_BrtCellReal
   },
-  /*::[*/
   6: {
     /* n:"BrtCellSt", */
     f: parse_BrtCellSt
   },
-  /*::[*/
   7: {
     /* n:"BrtCellIsst", */
     f: parse_BrtCellIsst
   },
-  /*::[*/
   8: {
     /* n:"BrtFmlaString", */
     f: parse_BrtFmlaString
   },
-  /*::[*/
   9: {
     /* n:"BrtFmlaNum", */
     f: parse_BrtFmlaNum
   },
-  /*::[*/
   10: {
     /* n:"BrtFmlaBool", */
     f: parse_BrtFmlaBool
   },
-  /*::[*/
   11: {
     /* n:"BrtFmlaError", */
     f: parse_BrtFmlaError
   },
-  /*::[*/
   12: {
     /* n:"BrtShortBlank", */
     f: parse_BrtShortBlank
   },
-  /*::[*/
   13: {
     /* n:"BrtShortRk", */
     f: parse_BrtShortRk
   },
-  /*::[*/
   14: {
     /* n:"BrtShortError", */
     f: parse_BrtShortError
   },
-  /*::[*/
   15: {
     /* n:"BrtShortBool", */
     f: parse_BrtShortBool
   },
-  /*::[*/
   16: {
     /* n:"BrtShortReal", */
     f: parse_BrtShortReal
   },
-  /*::[*/
   17: {
     /* n:"BrtShortSt", */
     f: parse_BrtShortSt
   },
-  /*::[*/
   18: {
     /* n:"BrtShortIsst", */
     f: parse_BrtShortIsst
   },
-  /*::[*/
   19: {
     /* n:"BrtSSTItem", */
     f: parse_RichStr
   },
-  /*::[*/
   20: {
     /* n:"BrtPCDIMissing" */
   },
-  /*::[*/
   21: {
     /* n:"BrtPCDINumber" */
   },
-  /*::[*/
   22: {
     /* n:"BrtPCDIBoolean" */
   },
-  /*::[*/
   23: {
     /* n:"BrtPCDIError" */
   },
-  /*::[*/
   24: {
     /* n:"BrtPCDIString" */
   },
-  /*::[*/
   25: {
     /* n:"BrtPCDIDatetime" */
   },
-  /*::[*/
   26: {
     /* n:"BrtPCDIIndex" */
   },
-  /*::[*/
   27: {
     /* n:"BrtPCDIAMissing" */
   },
-  /*::[*/
   28: {
     /* n:"BrtPCDIANumber" */
   },
-  /*::[*/
   29: {
     /* n:"BrtPCDIABoolean" */
   },
-  /*::[*/
   30: {
     /* n:"BrtPCDIAError" */
   },
-  /*::[*/
   31: {
     /* n:"BrtPCDIAString" */
   },
-  /*::[*/
   32: {
     /* n:"BrtPCDIADatetime" */
   },
-  /*::[*/
   33: {
     /* n:"BrtPCRRecord" */
   },
-  /*::[*/
   34: {
     /* n:"BrtPCRRecordDt" */
   },
-  /*::[*/
   35: {
     /* n:"BrtFRTBegin", */
     T: 1
   },
-  /*::[*/
   36: {
     /* n:"BrtFRTEnd", */
     T: -1
   },
-  /*::[*/
   37: {
     /* n:"BrtACBegin", */
     T: 1
   },
-  /*::[*/
   38: {
     /* n:"BrtACEnd", */
     T: -1
   },
-  /*::[*/
   39: {
     /* n:"BrtName", */
     f: parse_BrtName
   },
-  /*::[*/
   40: {
     /* n:"BrtIndexRowBlock" */
   },
-  /*::[*/
   42: {
     /* n:"BrtIndexBlock" */
   },
-  /*::[*/
   43: {
     /* n:"BrtFont", */
     f: parse_BrtFont
   },
-  /*::[*/
   44: {
     /* n:"BrtFmt", */
     f: parse_BrtFmt
   },
-  /*::[*/
   45: {
     /* n:"BrtFill", */
     f: parse_BrtFill
   },
-  /*::[*/
   46: {
     /* n:"BrtBorder", */
     f: parse_BrtBorder
   },
-  /*::[*/
   47: {
     /* n:"BrtXF", */
     f: parse_BrtXF
   },
-  /*::[*/
   48: {
     /* n:"BrtStyle" */
   },
-  /*::[*/
   49: {
     /* n:"BrtCellMeta", */
     f: parse_Int32LE
   },
-  /*::[*/
   50: {
     /* n:"BrtValueMeta" */
   },
-  /*::[*/
   51: {
     /* n:"BrtMdb" */
     f: parse_BrtMdb
   },
-  /*::[*/
   52: {
     /* n:"BrtBeginFmd", */
     T: 1
   },
-  /*::[*/
   53: {
     /* n:"BrtEndFmd", */
     T: -1
   },
-  /*::[*/
   54: {
     /* n:"BrtBeginMdx", */
     T: 1
   },
-  /*::[*/
   55: {
     /* n:"BrtEndMdx", */
     T: -1
   },
-  /*::[*/
   56: {
     /* n:"BrtBeginMdxTuple", */
     T: 1
   },
-  /*::[*/
   57: {
     /* n:"BrtEndMdxTuple", */
     T: -1
   },
-  /*::[*/
   58: {
     /* n:"BrtMdxMbrIstr" */
   },
-  /*::[*/
   59: {
     /* n:"BrtStr" */
   },
-  /*::[*/
   60: {
     /* n:"BrtColInfo", */
     f: parse_ColInfo
   },
-  /*::[*/
   62: {
     /* n:"BrtCellRString", */
     f: parse_BrtCellRString
   },
-  /*::[*/
   63: {
     /* n:"BrtCalcChainItem$", */
     f: parse_BrtCalcChainItem$
   },
-  /*::[*/
   64: {
     /* n:"BrtDVal", */
     f: parse_BrtDVal
   },
-  /*::[*/
   65: {
     /* n:"BrtSxvcellNum" */
   },
-  /*::[*/
   66: {
     /* n:"BrtSxvcellStr" */
   },
-  /*::[*/
   67: {
     /* n:"BrtSxvcellBool" */
   },
-  /*::[*/
   68: {
     /* n:"BrtSxvcellErr" */
   },
-  /*::[*/
   69: {
     /* n:"BrtSxvcellDate" */
   },
-  /*::[*/
   70: {
     /* n:"BrtSxvcellNil" */
   },
-  /*::[*/
   128: {
     /* n:"BrtFileVersion" */
   },
-  /*::[*/
   129: {
     /* n:"BrtBeginSheet", */
     T: 1
   },
-  /*::[*/
   130: {
     /* n:"BrtEndSheet", */
     T: -1
   },
-  /*::[*/
   131: {
     /* n:"BrtBeginBook", */
     T: 1,
     f: parsenoop,
     p: 0
   },
-  /*::[*/
   132: {
     /* n:"BrtEndBook", */
     T: -1
   },
-  /*::[*/
   133: {
     /* n:"BrtBeginWsViews", */
     T: 1
   },
-  /*::[*/
   134: {
     /* n:"BrtEndWsViews", */
     T: -1
   },
-  /*::[*/
   135: {
     /* n:"BrtBeginBookViews", */
     T: 1
   },
-  /*::[*/
   136: {
     /* n:"BrtEndBookViews", */
     T: -1
   },
-  /*::[*/
   137: {
     /* n:"BrtBeginWsView", */
     T: 1,
     f: parse_BrtBeginWsView
   },
-  /*::[*/
   138: {
     /* n:"BrtEndWsView", */
     T: -1
   },
-  /*::[*/
   139: {
     /* n:"BrtBeginCsViews", */
     T: 1
   },
-  /*::[*/
   140: {
     /* n:"BrtEndCsViews", */
     T: -1
   },
-  /*::[*/
   141: {
     /* n:"BrtBeginCsView", */
     T: 1
   },
-  /*::[*/
   142: {
     /* n:"BrtEndCsView", */
     T: -1
   },
-  /*::[*/
   143: {
     /* n:"BrtBeginBundleShs", */
     T: 1
   },
-  /*::[*/
   144: {
     /* n:"BrtEndBundleShs", */
     T: -1
   },
-  /*::[*/
   145: {
     /* n:"BrtBeginSheetData", */
     T: 1
   },
-  /*::[*/
   146: {
     /* n:"BrtEndSheetData", */
     T: -1
   },
-  /*::[*/
   147: {
     /* n:"BrtWsProp", */
     f: parse_BrtWsProp
   },
-  /*::[*/
   148: {
     /* n:"BrtWsDim", */
     f: parse_BrtWsDim,
     p: 16
   },
-  /*::[*/
   151: {
     /* n:"BrtPane", */
     f: parse_BrtPane
   },
-  /*::[*/
   152: {
     /* n:"BrtSel" */
   },
-  /*::[*/
   153: {
     /* n:"BrtWbProp", */
     f: parse_BrtWbProp
   },
-  /*::[*/
   154: {
     /* n:"BrtWbFactoid" */
   },
-  /*::[*/
   155: {
     /* n:"BrtFileRecover" */
   },
-  /*::[*/
   156: {
     /* n:"BrtBundleSh", */
     f: parse_BrtBundleSh
   },
-  /*::[*/
   157: {
     /* n:"BrtCalcProp" */
   },
-  /*::[*/
   158: {
     /* n:"BrtBookView" */
   },
-  /*::[*/
   159: {
     /* n:"BrtBeginSst", */
     T: 1,
     f: parse_BrtBeginSst
   },
-  /*::[*/
   160: {
     /* n:"BrtEndSst", */
     T: -1
   },
-  /*::[*/
   161: {
     /* n:"BrtBeginAFilter", */
     T: 1,
     f: parse_UncheckedRfX
   },
-  /*::[*/
   162: {
     /* n:"BrtEndAFilter", */
     T: -1
   },
-  /*::[*/
   163: {
     /* n:"BrtBeginFilterColumn", */
     T: 1
   },
-  /*::[*/
   164: {
     /* n:"BrtEndFilterColumn", */
     T: -1
   },
-  /*::[*/
   165: {
     /* n:"BrtBeginFilters", */
     T: 1
   },
-  /*::[*/
   166: {
     /* n:"BrtEndFilters", */
     T: -1
   },
-  /*::[*/
   167: {
     /* n:"BrtFilter" */
   },
-  /*::[*/
   168: {
     /* n:"BrtColorFilter" */
   },
-  /*::[*/
   169: {
     /* n:"BrtIconFilter" */
   },
-  /*::[*/
   170: {
     /* n:"BrtTop10Filter" */
   },
-  /*::[*/
   171: {
     /* n:"BrtDynamicFilter" */
   },
-  /*::[*/
   172: {
     /* n:"BrtBeginCustomFilters", */
     T: 1
   },
-  /*::[*/
   173: {
     /* n:"BrtEndCustomFilters", */
     T: -1
   },
-  /*::[*/
   174: {
     /* n:"BrtCustomFilter" */
   },
-  /*::[*/
   175: {
     /* n:"BrtAFilterDateGroupItem" */
   },
-  /*::[*/
   176: {
     /* n:"BrtMergeCell", */
     f: parse_BrtMergeCell
   },
-  /*::[*/
   177: {
     /* n:"BrtBeginMergeCells", */
     T: 1
   },
-  /*::[*/
   178: {
     /* n:"BrtEndMergeCells", */
     T: -1
   },
-  /*::[*/
   179: {
     /* n:"BrtBeginPivotCacheDef", */
     T: 1
   },
-  /*::[*/
   180: {
     /* n:"BrtEndPivotCacheDef", */
     T: -1
   },
-  /*::[*/
   181: {
     /* n:"BrtBeginPCDFields", */
     T: 1
   },
-  /*::[*/
   182: {
     /* n:"BrtEndPCDFields", */
     T: -1
   },
-  /*::[*/
   183: {
     /* n:"BrtBeginPCDField", */
     T: 1
   },
-  /*::[*/
   184: {
     /* n:"BrtEndPCDField", */
     T: -1
   },
-  /*::[*/
   185: {
     /* n:"BrtBeginPCDSource", */
     T: 1
   },
-  /*::[*/
   186: {
     /* n:"BrtEndPCDSource", */
     T: -1
   },
-  /*::[*/
   187: {
     /* n:"BrtBeginPCDSRange", */
     T: 1
   },
-  /*::[*/
   188: {
     /* n:"BrtEndPCDSRange", */
     T: -1
   },
-  /*::[*/
   189: {
     /* n:"BrtBeginPCDFAtbl", */
     T: 1
   },
-  /*::[*/
   190: {
     /* n:"BrtEndPCDFAtbl", */
     T: -1
   },
-  /*::[*/
   191: {
     /* n:"BrtBeginPCDIRun", */
     T: 1
   },
-  /*::[*/
   192: {
     /* n:"BrtEndPCDIRun", */
     T: -1
   },
-  /*::[*/
   193: {
     /* n:"BrtBeginPivotCacheRecords", */
     T: 1
   },
-  /*::[*/
   194: {
     /* n:"BrtEndPivotCacheRecords", */
     T: -1
   },
-  /*::[*/
   195: {
     /* n:"BrtBeginPCDHierarchies", */
     T: 1
   },
-  /*::[*/
   196: {
     /* n:"BrtEndPCDHierarchies", */
     T: -1
   },
-  /*::[*/
   197: {
     /* n:"BrtBeginPCDHierarchy", */
     T: 1
   },
-  /*::[*/
   198: {
     /* n:"BrtEndPCDHierarchy", */
     T: -1
   },
-  /*::[*/
   199: {
     /* n:"BrtBeginPCDHFieldsUsage", */
     T: 1
   },
-  /*::[*/
   200: {
     /* n:"BrtEndPCDHFieldsUsage", */
     T: -1
   },
-  /*::[*/
   201: {
     /* n:"BrtBeginExtConnection", */
     T: 1
   },
-  /*::[*/
   202: {
     /* n:"BrtEndExtConnection", */
     T: -1
   },
-  /*::[*/
   203: {
     /* n:"BrtBeginECDbProps", */
     T: 1
   },
-  /*::[*/
   204: {
     /* n:"BrtEndECDbProps", */
     T: -1
   },
-  /*::[*/
   205: {
     /* n:"BrtBeginECOlapProps", */
     T: 1
   },
-  /*::[*/
   206: {
     /* n:"BrtEndECOlapProps", */
     T: -1
   },
-  /*::[*/
   207: {
     /* n:"BrtBeginPCDSConsol", */
     T: 1
   },
-  /*::[*/
   208: {
     /* n:"BrtEndPCDSConsol", */
     T: -1
   },
-  /*::[*/
   209: {
     /* n:"BrtBeginPCDSCPages", */
     T: 1
   },
-  /*::[*/
   210: {
     /* n:"BrtEndPCDSCPages", */
     T: -1
   },
-  /*::[*/
   211: {
     /* n:"BrtBeginPCDSCPage", */
     T: 1
   },
-  /*::[*/
   212: {
     /* n:"BrtEndPCDSCPage", */
     T: -1
   },
-  /*::[*/
   213: {
     /* n:"BrtBeginPCDSCPItem", */
     T: 1
   },
-  /*::[*/
   214: {
     /* n:"BrtEndPCDSCPItem", */
     T: -1
   },
-  /*::[*/
   215: {
     /* n:"BrtBeginPCDSCSets", */
     T: 1
   },
-  /*::[*/
   216: {
     /* n:"BrtEndPCDSCSets", */
     T: -1
   },
-  /*::[*/
   217: {
     /* n:"BrtBeginPCDSCSet", */
     T: 1
   },
-  /*::[*/
   218: {
     /* n:"BrtEndPCDSCSet", */
     T: -1
   },
-  /*::[*/
   219: {
     /* n:"BrtBeginPCDFGroup", */
     T: 1
   },
-  /*::[*/
   220: {
     /* n:"BrtEndPCDFGroup", */
     T: -1
   },
-  /*::[*/
   221: {
     /* n:"BrtBeginPCDFGItems", */
     T: 1
   },
-  /*::[*/
   222: {
     /* n:"BrtEndPCDFGItems", */
     T: -1
   },
-  /*::[*/
   223: {
     /* n:"BrtBeginPCDFGRange", */
     T: 1
   },
-  /*::[*/
   224: {
     /* n:"BrtEndPCDFGRange", */
     T: -1
   },
-  /*::[*/
   225: {
     /* n:"BrtBeginPCDFGDiscrete", */
     T: 1
   },
-  /*::[*/
   226: {
     /* n:"BrtEndPCDFGDiscrete", */
     T: -1
   },
-  /*::[*/
   227: {
     /* n:"BrtBeginPCDSDTupleCache", */
     T: 1
   },
-  /*::[*/
   228: {
     /* n:"BrtEndPCDSDTupleCache", */
     T: -1
   },
-  /*::[*/
   229: {
     /* n:"BrtBeginPCDSDTCEntries", */
     T: 1
   },
-  /*::[*/
   230: {
     /* n:"BrtEndPCDSDTCEntries", */
     T: -1
   },
-  /*::[*/
   231: {
     /* n:"BrtBeginPCDSDTCEMembers", */
     T: 1
   },
-  /*::[*/
   232: {
     /* n:"BrtEndPCDSDTCEMembers", */
     T: -1
   },
-  /*::[*/
   233: {
     /* n:"BrtBeginPCDSDTCEMember", */
     T: 1
   },
-  /*::[*/
   234: {
     /* n:"BrtEndPCDSDTCEMember", */
     T: -1
   },
-  /*::[*/
   235: {
     /* n:"BrtBeginPCDSDTCQueries", */
     T: 1
   },
-  /*::[*/
   236: {
     /* n:"BrtEndPCDSDTCQueries", */
     T: -1
   },
-  /*::[*/
   237: {
     /* n:"BrtBeginPCDSDTCQuery", */
     T: 1
   },
-  /*::[*/
   238: {
     /* n:"BrtEndPCDSDTCQuery", */
     T: -1
   },
-  /*::[*/
   239: {
     /* n:"BrtBeginPCDSDTCSets", */
     T: 1
   },
-  /*::[*/
   240: {
     /* n:"BrtEndPCDSDTCSets", */
     T: -1
   },
-  /*::[*/
   241: {
     /* n:"BrtBeginPCDSDTCSet", */
     T: 1
   },
-  /*::[*/
   242: {
     /* n:"BrtEndPCDSDTCSet", */
     T: -1
   },
-  /*::[*/
   243: {
     /* n:"BrtBeginPCDCalcItems", */
     T: 1
   },
-  /*::[*/
   244: {
     /* n:"BrtEndPCDCalcItems", */
     T: -1
   },
-  /*::[*/
   245: {
     /* n:"BrtBeginPCDCalcItem", */
     T: 1
   },
-  /*::[*/
   246: {
     /* n:"BrtEndPCDCalcItem", */
     T: -1
   },
-  /*::[*/
   247: {
     /* n:"BrtBeginPRule", */
     T: 1
   },
-  /*::[*/
   248: {
     /* n:"BrtEndPRule", */
     T: -1
   },
-  /*::[*/
   249: {
     /* n:"BrtBeginPRFilters", */
     T: 1
   },
-  /*::[*/
   250: {
     /* n:"BrtEndPRFilters", */
     T: -1
   },
-  /*::[*/
   251: {
     /* n:"BrtBeginPRFilter", */
     T: 1
   },
-  /*::[*/
   252: {
     /* n:"BrtEndPRFilter", */
     T: -1
   },
-  /*::[*/
   253: {
     /* n:"BrtBeginPNames", */
     T: 1
   },
-  /*::[*/
   254: {
     /* n:"BrtEndPNames", */
     T: -1
   },
-  /*::[*/
   255: {
     /* n:"BrtBeginPName", */
     T: 1
   },
-  /*::[*/
   256: {
     /* n:"BrtEndPName", */
     T: -1
   },
-  /*::[*/
   257: {
     /* n:"BrtBeginPNPairs", */
     T: 1
   },
-  /*::[*/
   258: {
     /* n:"BrtEndPNPairs", */
     T: -1
   },
-  /*::[*/
   259: {
     /* n:"BrtBeginPNPair", */
     T: 1
   },
-  /*::[*/
   260: {
     /* n:"BrtEndPNPair", */
     T: -1
   },
-  /*::[*/
   261: {
     /* n:"BrtBeginECWebProps", */
     T: 1
   },
-  /*::[*/
   262: {
     /* n:"BrtEndECWebProps", */
     T: -1
   },
-  /*::[*/
   263: {
     /* n:"BrtBeginEcWpTables", */
     T: 1
   },
-  /*::[*/
   264: {
     /* n:"BrtEndECWPTables", */
     T: -1
   },
-  /*::[*/
   265: {
     /* n:"BrtBeginECParams", */
     T: 1
   },
-  /*::[*/
   266: {
     /* n:"BrtEndECParams", */
     T: -1
   },
-  /*::[*/
   267: {
     /* n:"BrtBeginECParam", */
     T: 1
   },
-  /*::[*/
   268: {
     /* n:"BrtEndECParam", */
     T: -1
   },
-  /*::[*/
   269: {
     /* n:"BrtBeginPCDKPIs", */
     T: 1
   },
-  /*::[*/
   270: {
     /* n:"BrtEndPCDKPIs", */
     T: -1
   },
-  /*::[*/
   271: {
     /* n:"BrtBeginPCDKPI", */
     T: 1
   },
-  /*::[*/
   272: {
     /* n:"BrtEndPCDKPI", */
     T: -1
   },
-  /*::[*/
   273: {
     /* n:"BrtBeginDims", */
     T: 1
   },
-  /*::[*/
   274: {
     /* n:"BrtEndDims", */
     T: -1
   },
-  /*::[*/
   275: {
     /* n:"BrtBeginDim", */
     T: 1
   },
-  /*::[*/
   276: {
     /* n:"BrtEndDim", */
     T: -1
   },
-  /*::[*/
   277: {
     /* n:"BrtIndexPartEnd" */
   },
-  /*::[*/
   278: {
     /* n:"BrtBeginStyleSheet", */
     T: 1
   },
-  /*::[*/
   279: {
     /* n:"BrtEndStyleSheet", */
     T: -1
   },
-  /*::[*/
   280: {
     /* n:"BrtBeginSXView", */
     T: 1
   },
-  /*::[*/
   281: {
     /* n:"BrtEndSXVI", */
     T: -1
   },
-  /*::[*/
   282: {
     /* n:"BrtBeginSXVI", */
     T: 1
   },
-  /*::[*/
   283: {
     /* n:"BrtBeginSXVIs", */
     T: 1
   },
-  /*::[*/
   284: {
     /* n:"BrtEndSXVIs", */
     T: -1
   },
-  /*::[*/
   285: {
     /* n:"BrtBeginSXVD", */
     T: 1
   },
-  /*::[*/
   286: {
     /* n:"BrtEndSXVD", */
     T: -1
   },
-  /*::[*/
   287: {
     /* n:"BrtBeginSXVDs", */
     T: 1
   },
-  /*::[*/
   288: {
     /* n:"BrtEndSXVDs", */
     T: -1
   },
-  /*::[*/
   289: {
     /* n:"BrtBeginSXPI", */
     T: 1
   },
-  /*::[*/
   290: {
     /* n:"BrtEndSXPI", */
     T: -1
   },
-  /*::[*/
   291: {
     /* n:"BrtBeginSXPIs", */
     T: 1
   },
-  /*::[*/
   292: {
     /* n:"BrtEndSXPIs", */
     T: -1
   },
-  /*::[*/
   293: {
     /* n:"BrtBeginSXDI", */
     T: 1
   },
-  /*::[*/
   294: {
     /* n:"BrtEndSXDI", */
     T: -1
   },
-  /*::[*/
   295: {
     /* n:"BrtBeginSXDIs", */
     T: 1
   },
-  /*::[*/
   296: {
     /* n:"BrtEndSXDIs", */
     T: -1
   },
-  /*::[*/
   297: {
     /* n:"BrtBeginSXLI", */
     T: 1
   },
-  /*::[*/
   298: {
     /* n:"BrtEndSXLI", */
     T: -1
   },
-  /*::[*/
   299: {
     /* n:"BrtBeginSXLIRws", */
     T: 1
   },
-  /*::[*/
   300: {
     /* n:"BrtEndSXLIRws", */
     T: -1
   },
-  /*::[*/
   301: {
     /* n:"BrtBeginSXLICols", */
     T: 1
   },
-  /*::[*/
   302: {
     /* n:"BrtEndSXLICols", */
     T: -1
   },
-  /*::[*/
   303: {
     /* n:"BrtBeginSXFormat", */
     T: 1
   },
-  /*::[*/
   304: {
     /* n:"BrtEndSXFormat", */
     T: -1
   },
-  /*::[*/
   305: {
     /* n:"BrtBeginSXFormats", */
     T: 1
   },
-  /*::[*/
   306: {
     /* n:"BrtEndSxFormats", */
     T: -1
   },
-  /*::[*/
   307: {
     /* n:"BrtBeginSxSelect", */
     T: 1
   },
-  /*::[*/
   308: {
     /* n:"BrtEndSxSelect", */
     T: -1
   },
-  /*::[*/
   309: {
     /* n:"BrtBeginISXVDRws", */
     T: 1
   },
-  /*::[*/
   310: {
     /* n:"BrtEndISXVDRws", */
     T: -1
   },
-  /*::[*/
   311: {
     /* n:"BrtBeginISXVDCols", */
     T: 1
   },
-  /*::[*/
   312: {
     /* n:"BrtEndISXVDCols", */
     T: -1
   },
-  /*::[*/
   313: {
     /* n:"BrtEndSXLocation", */
     T: -1
   },
-  /*::[*/
   314: {
     /* n:"BrtBeginSXLocation", */
     T: 1
   },
-  /*::[*/
   315: {
     /* n:"BrtEndSXView", */
     T: -1
   },
-  /*::[*/
   316: {
     /* n:"BrtBeginSXTHs", */
     T: 1
   },
-  /*::[*/
   317: {
     /* n:"BrtEndSXTHs", */
     T: -1
   },
-  /*::[*/
   318: {
     /* n:"BrtBeginSXTH", */
     T: 1
   },
-  /*::[*/
   319: {
     /* n:"BrtEndSXTH", */
     T: -1
   },
-  /*::[*/
   320: {
     /* n:"BrtBeginISXTHRws", */
     T: 1
   },
-  /*::[*/
   321: {
     /* n:"BrtEndISXTHRws", */
     T: -1
   },
-  /*::[*/
   322: {
     /* n:"BrtBeginISXTHCols", */
     T: 1
   },
-  /*::[*/
   323: {
     /* n:"BrtEndISXTHCols", */
     T: -1
   },
-  /*::[*/
   324: {
     /* n:"BrtBeginSXTDMPS", */
     T: 1
   },
-  /*::[*/
   325: {
     /* n:"BrtEndSXTDMPs", */
     T: -1
   },
-  /*::[*/
   326: {
     /* n:"BrtBeginSXTDMP", */
     T: 1
   },
-  /*::[*/
   327: {
     /* n:"BrtEndSXTDMP", */
     T: -1
   },
-  /*::[*/
   328: {
     /* n:"BrtBeginSXTHItems", */
     T: 1
   },
-  /*::[*/
   329: {
     /* n:"BrtEndSXTHItems", */
     T: -1
   },
-  /*::[*/
   330: {
     /* n:"BrtBeginSXTHItem", */
     T: 1
   },
-  /*::[*/
   331: {
     /* n:"BrtEndSXTHItem", */
     T: -1
   },
-  /*::[*/
   332: {
     /* n:"BrtBeginMetadata", */
     T: 1
   },
-  /*::[*/
   333: {
     /* n:"BrtEndMetadata", */
     T: -1
   },
-  /*::[*/
   334: {
     /* n:"BrtBeginEsmdtinfo", */
     T: 1
   },
-  /*::[*/
   335: {
     /* n:"BrtMdtinfo", */
     f: parse_BrtMdtinfo
   },
-  /*::[*/
   336: {
     /* n:"BrtEndEsmdtinfo", */
     T: -1
   },
-  /*::[*/
   337: {
     /* n:"BrtBeginEsmdb", */
     f: parse_BrtBeginEsmdb,
     T: 1
   },
-  /*::[*/
   338: {
     /* n:"BrtEndEsmdb", */
     T: -1
   },
-  /*::[*/
   339: {
     /* n:"BrtBeginEsfmd", */
     T: 1
   },
-  /*::[*/
   340: {
     /* n:"BrtEndEsfmd", */
     T: -1
   },
-  /*::[*/
   341: {
     /* n:"BrtBeginSingleCells", */
     T: 1
   },
-  /*::[*/
   342: {
     /* n:"BrtEndSingleCells", */
     T: -1
   },
-  /*::[*/
   343: {
     /* n:"BrtBeginList", */
     T: 1
   },
-  /*::[*/
   344: {
     /* n:"BrtEndList", */
     T: -1
   },
-  /*::[*/
   345: {
     /* n:"BrtBeginListCols", */
     T: 1
   },
-  /*::[*/
   346: {
     /* n:"BrtEndListCols", */
     T: -1
   },
-  /*::[*/
   347: {
     /* n:"BrtBeginListCol", */
     T: 1
   },
-  /*::[*/
   348: {
     /* n:"BrtEndListCol", */
     T: -1
   },
-  /*::[*/
   349: {
     /* n:"BrtBeginListXmlCPr", */
     T: 1
   },
-  /*::[*/
   350: {
     /* n:"BrtEndListXmlCPr", */
     T: -1
   },
-  /*::[*/
   351: {
     /* n:"BrtListCCFmla" */
   },
-  /*::[*/
   352: {
     /* n:"BrtListTrFmla" */
   },
-  /*::[*/
   353: {
     /* n:"BrtBeginExternals", */
     T: 1
   },
-  /*::[*/
   354: {
     /* n:"BrtEndExternals", */
     T: -1
   },
-  /*::[*/
   355: {
     /* n:"BrtSupBookSrc", */
     f: parse_RelID
   },
-  /*::[*/
   357: {
     /* n:"BrtSupSelf" */
   },
-  /*::[*/
   358: {
     /* n:"BrtSupSame" */
   },
-  /*::[*/
   359: {
     /* n:"BrtSupTabs" */
   },
-  /*::[*/
   360: {
     /* n:"BrtBeginSupBook", */
     T: 1
   },
-  /*::[*/
   361: {
     /* n:"BrtPlaceholderName" */
   },
-  /*::[*/
   362: {
     /* n:"BrtExternSheet", */
     f: parse_ExternSheet
   },
-  /*::[*/
   363: {
     /* n:"BrtExternTableStart" */
   },
-  /*::[*/
   364: {
     /* n:"BrtExternTableEnd" */
   },
-  /*::[*/
   366: {
     /* n:"BrtExternRowHdr" */
   },
-  /*::[*/
   367: {
     /* n:"BrtExternCellBlank" */
   },
-  /*::[*/
   368: {
     /* n:"BrtExternCellReal" */
   },
-  /*::[*/
   369: {
     /* n:"BrtExternCellBool" */
   },
-  /*::[*/
   370: {
     /* n:"BrtExternCellError" */
   },
-  /*::[*/
   371: {
     /* n:"BrtExternCellString" */
   },
-  /*::[*/
   372: {
     /* n:"BrtBeginEsmdx", */
     T: 1
   },
-  /*::[*/
   373: {
     /* n:"BrtEndEsmdx", */
     T: -1
   },
-  /*::[*/
   374: {
     /* n:"BrtBeginMdxSet", */
     T: 1
   },
-  /*::[*/
   375: {
     /* n:"BrtEndMdxSet", */
     T: -1
   },
-  /*::[*/
   376: {
     /* n:"BrtBeginMdxMbrProp", */
     T: 1
   },
-  /*::[*/
   377: {
     /* n:"BrtEndMdxMbrProp", */
     T: -1
   },
-  /*::[*/
   378: {
     /* n:"BrtBeginMdxKPI", */
     T: 1
   },
-  /*::[*/
   379: {
     /* n:"BrtEndMdxKPI", */
     T: -1
   },
-  /*::[*/
   380: {
     /* n:"BrtBeginEsstr", */
     T: 1
   },
-  /*::[*/
   381: {
     /* n:"BrtEndEsstr", */
     T: -1
   },
-  /*::[*/
   382: {
     /* n:"BrtBeginPRFItem", */
     T: 1
   },
-  /*::[*/
   383: {
     /* n:"BrtEndPRFItem", */
     T: -1
   },
-  /*::[*/
   384: {
     /* n:"BrtBeginPivotCacheIDs", */
     T: 1
   },
-  /*::[*/
   385: {
     /* n:"BrtEndPivotCacheIDs", */
     T: -1
   },
-  /*::[*/
   386: {
     /* n:"BrtBeginPivotCacheID", */
     T: 1
   },
-  /*::[*/
   387: {
     /* n:"BrtEndPivotCacheID", */
     T: -1
   },
-  /*::[*/
   388: {
     /* n:"BrtBeginISXVIs", */
     T: 1
   },
-  /*::[*/
   389: {
     /* n:"BrtEndISXVIs", */
     T: -1
   },
-  /*::[*/
   390: {
     /* n:"BrtBeginColInfos", */
     T: 1
   },
-  /*::[*/
   391: {
     /* n:"BrtEndColInfos", */
     T: -1
   },
-  /*::[*/
   392: {
     /* n:"BrtBeginRwBrk", */
     T: 1
   },
-  /*::[*/
   393: {
     /* n:"BrtEndRwBrk", */
     T: -1
   },
-  /*::[*/
   394: {
     /* n:"BrtBeginColBrk", */
     T: 1
   },
-  /*::[*/
   395: {
     /* n:"BrtEndColBrk", */
     T: -1
   },
-  /*::[*/
   396: {
     /* n:"BrtBrk" */
   },
-  /*::[*/
   397: {
     /* n:"BrtUserBookView" */
   },
-  /*::[*/
   398: {
     /* n:"BrtInfo" */
   },
-  /*::[*/
   399: {
     /* n:"BrtCUsr" */
   },
-  /*::[*/
   400: {
     /* n:"BrtUsr" */
   },
-  /*::[*/
   401: {
     /* n:"BrtBeginUsers", */
     T: 1
   },
-  /*::[*/
   403: {
     /* n:"BrtEOF" */
   },
-  /*::[*/
   404: {
     /* n:"BrtUCR" */
   },
-  /*::[*/
   405: {
     /* n:"BrtRRInsDel" */
   },
-  /*::[*/
   406: {
     /* n:"BrtRREndInsDel" */
   },
-  /*::[*/
   407: {
     /* n:"BrtRRMove" */
   },
-  /*::[*/
   408: {
     /* n:"BrtRREndMove" */
   },
-  /*::[*/
   409: {
     /* n:"BrtRRChgCell" */
   },
-  /*::[*/
   410: {
     /* n:"BrtRREndChgCell" */
   },
-  /*::[*/
   411: {
     /* n:"BrtRRHeader" */
   },
-  /*::[*/
   412: {
     /* n:"BrtRRUserView" */
   },
-  /*::[*/
   413: {
     /* n:"BrtRRRenSheet" */
   },
-  /*::[*/
   414: {
     /* n:"BrtRRInsertSh" */
   },
-  /*::[*/
   415: {
     /* n:"BrtRRDefName" */
   },
-  /*::[*/
   416: {
     /* n:"BrtRRNote" */
   },
-  /*::[*/
   417: {
     /* n:"BrtRRConflict" */
   },
-  /*::[*/
   418: {
     /* n:"BrtRRTQSIF" */
   },
-  /*::[*/
   419: {
     /* n:"BrtRRFormat" */
   },
-  /*::[*/
   420: {
     /* n:"BrtRREndFormat" */
   },
-  /*::[*/
   421: {
     /* n:"BrtRRAutoFmt" */
   },
-  /*::[*/
   422: {
     /* n:"BrtBeginUserShViews", */
     T: 1
   },
-  /*::[*/
   423: {
     /* n:"BrtBeginUserShView", */
     T: 1
   },
-  /*::[*/
   424: {
     /* n:"BrtEndUserShView", */
     T: -1
   },
-  /*::[*/
   425: {
     /* n:"BrtEndUserShViews", */
     T: -1
   },
-  /*::[*/
   426: {
     /* n:"BrtArrFmla", */
     f: parse_BrtArrFmla
   },
-  /*::[*/
   427: {
     /* n:"BrtShrFmla", */
     f: parse_BrtShrFmla
   },
-  /*::[*/
   428: {
     /* n:"BrtTable" */
   },
-  /*::[*/
   429: {
     /* n:"BrtBeginExtConnections", */
     T: 1
   },
-  /*::[*/
   430: {
     /* n:"BrtEndExtConnections", */
     T: -1
   },
-  /*::[*/
   431: {
     /* n:"BrtBeginPCDCalcMems", */
     T: 1
   },
-  /*::[*/
   432: {
     /* n:"BrtEndPCDCalcMems", */
     T: -1
   },
-  /*::[*/
   433: {
     /* n:"BrtBeginPCDCalcMem", */
     T: 1
   },
-  /*::[*/
   434: {
     /* n:"BrtEndPCDCalcMem", */
     T: -1
   },
-  /*::[*/
   435: {
     /* n:"BrtBeginPCDHGLevels", */
     T: 1
   },
-  /*::[*/
   436: {
     /* n:"BrtEndPCDHGLevels", */
     T: -1
   },
-  /*::[*/
   437: {
     /* n:"BrtBeginPCDHGLevel", */
     T: 1
   },
-  /*::[*/
   438: {
     /* n:"BrtEndPCDHGLevel", */
     T: -1
   },
-  /*::[*/
   439: {
     /* n:"BrtBeginPCDHGLGroups", */
     T: 1
   },
-  /*::[*/
   440: {
     /* n:"BrtEndPCDHGLGroups", */
     T: -1
   },
-  /*::[*/
   441: {
     /* n:"BrtBeginPCDHGLGroup", */
     T: 1
   },
-  /*::[*/
   442: {
     /* n:"BrtEndPCDHGLGroup", */
     T: -1
   },
-  /*::[*/
   443: {
     /* n:"BrtBeginPCDHGLGMembers", */
     T: 1
   },
-  /*::[*/
   444: {
     /* n:"BrtEndPCDHGLGMembers", */
     T: -1
   },
-  /*::[*/
   445: {
     /* n:"BrtBeginPCDHGLGMember", */
     T: 1
   },
-  /*::[*/
   446: {
     /* n:"BrtEndPCDHGLGMember", */
     T: -1
   },
-  /*::[*/
   447: {
     /* n:"BrtBeginQSI", */
     T: 1
   },
-  /*::[*/
   448: {
     /* n:"BrtEndQSI", */
     T: -1
   },
-  /*::[*/
   449: {
     /* n:"BrtBeginQSIR", */
     T: 1
   },
-  /*::[*/
   450: {
     /* n:"BrtEndQSIR", */
     T: -1
   },
-  /*::[*/
   451: {
     /* n:"BrtBeginDeletedNames", */
     T: 1
   },
-  /*::[*/
   452: {
     /* n:"BrtEndDeletedNames", */
     T: -1
   },
-  /*::[*/
   453: {
     /* n:"BrtBeginDeletedName", */
     T: 1
   },
-  /*::[*/
   454: {
     /* n:"BrtEndDeletedName", */
     T: -1
   },
-  /*::[*/
   455: {
     /* n:"BrtBeginQSIFs", */
     T: 1
   },
-  /*::[*/
   456: {
     /* n:"BrtEndQSIFs", */
     T: -1
   },
-  /*::[*/
   457: {
     /* n:"BrtBeginQSIF", */
     T: 1
   },
-  /*::[*/
   458: {
     /* n:"BrtEndQSIF", */
     T: -1
   },
-  /*::[*/
   459: {
     /* n:"BrtBeginAutoSortScope", */
     T: 1
   },
-  /*::[*/
   460: {
     /* n:"BrtEndAutoSortScope", */
     T: -1
   },
-  /*::[*/
   461: {
     /* n:"BrtBeginConditionalFormatting", */
     T: 1
   },
-  /*::[*/
   462: {
     /* n:"BrtEndConditionalFormatting", */
     T: -1
   },
-  /*::[*/
   463: {
     /* n:"BrtBeginCFRule", */
     T: 1
   },
-  /*::[*/
   464: {
     /* n:"BrtEndCFRule", */
     T: -1
   },
-  /*::[*/
   465: {
     /* n:"BrtBeginIconSet", */
     T: 1
   },
-  /*::[*/
   466: {
     /* n:"BrtEndIconSet", */
     T: -1
   },
-  /*::[*/
   467: {
     /* n:"BrtBeginDatabar", */
     T: 1
   },
-  /*::[*/
   468: {
     /* n:"BrtEndDatabar", */
     T: -1
   },
-  /*::[*/
   469: {
     /* n:"BrtBeginColorScale", */
     T: 1
   },
-  /*::[*/
   470: {
     /* n:"BrtEndColorScale", */
     T: -1
   },
-  /*::[*/
   471: {
     /* n:"BrtCFVO" */
   },
-  /*::[*/
   472: {
     /* n:"BrtExternValueMeta" */
   },
-  /*::[*/
   473: {
     /* n:"BrtBeginColorPalette", */
     T: 1
   },
-  /*::[*/
   474: {
     /* n:"BrtEndColorPalette", */
     T: -1
   },
-  /*::[*/
   475: {
     /* n:"BrtIndexedColor" */
   },
-  /*::[*/
   476: {
     /* n:"BrtMargins", */
     f: parse_BrtMargins
   },
-  /*::[*/
   477: {
     /* n:"BrtPrintOptions" */
   },
-  /*::[*/
   478: {
     /* n:"BrtPageSetup" */
   },
-  /*::[*/
   479: {
     /* n:"BrtBeginHeaderFooter", */
     T: 1
   },
-  /*::[*/
   480: {
     /* n:"BrtEndHeaderFooter", */
     T: -1
   },
-  /*::[*/
   481: {
     /* n:"BrtBeginSXCrtFormat", */
     T: 1
   },
-  /*::[*/
   482: {
     /* n:"BrtEndSXCrtFormat", */
     T: -1
   },
-  /*::[*/
   483: {
     /* n:"BrtBeginSXCrtFormats", */
     T: 1
   },
-  /*::[*/
   484: {
     /* n:"BrtEndSXCrtFormats", */
     T: -1
   },
-  /*::[*/
   485: {
     /* n:"BrtWsFmtInfo", */
     f: parse_BrtWsFmtInfo
   },
-  /*::[*/
   486: {
     /* n:"BrtBeginMgs", */
     T: 1
   },
-  /*::[*/
   487: {
     /* n:"BrtEndMGs", */
     T: -1
   },
-  /*::[*/
   488: {
     /* n:"BrtBeginMGMaps", */
     T: 1
   },
-  /*::[*/
   489: {
     /* n:"BrtEndMGMaps", */
     T: -1
   },
-  /*::[*/
   490: {
     /* n:"BrtBeginMG", */
     T: 1
   },
-  /*::[*/
   491: {
     /* n:"BrtEndMG", */
     T: -1
   },
-  /*::[*/
   492: {
     /* n:"BrtBeginMap", */
     T: 1
   },
-  /*::[*/
   493: {
     /* n:"BrtEndMap", */
     T: -1
   },
-  /*::[*/
   494: {
     /* n:"BrtHLink", */
     f: parse_BrtHLink
   },
-  /*::[*/
   495: {
     /* n:"BrtBeginDCon", */
     T: 1
   },
-  /*::[*/
   496: {
     /* n:"BrtEndDCon", */
     T: -1
   },
-  /*::[*/
   497: {
     /* n:"BrtBeginDRefs", */
     T: 1
   },
-  /*::[*/
   498: {
     /* n:"BrtEndDRefs", */
     T: -1
   },
-  /*::[*/
   499: {
     /* n:"BrtDRef" */
   },
-  /*::[*/
   500: {
     /* n:"BrtBeginScenMan", */
     T: 1
   },
-  /*::[*/
   501: {
     /* n:"BrtEndScenMan", */
     T: -1
   },
-  /*::[*/
   502: {
     /* n:"BrtBeginSct", */
     T: 1
   },
-  /*::[*/
   503: {
     /* n:"BrtEndSct", */
     T: -1
   },
-  /*::[*/
   504: {
     /* n:"BrtSlc" */
   },
-  /*::[*/
   505: {
     /* n:"BrtBeginDXFs", */
     T: 1
   },
-  /*::[*/
   506: {
     /* n:"BrtEndDXFs", */
     T: -1
   },
-  /*::[*/
   507: {
     /* n:"BrtDXF" */
   },
-  /*::[*/
   508: {
     /* n:"BrtBeginTableStyles", */
     T: 1
   },
-  /*::[*/
   509: {
     /* n:"BrtEndTableStyles", */
     T: -1
   },
-  /*::[*/
   510: {
     /* n:"BrtBeginTableStyle", */
     T: 1
   },
-  /*::[*/
   511: {
     /* n:"BrtEndTableStyle", */
     T: -1
   },
-  /*::[*/
   512: {
     /* n:"BrtTableStyleElement" */
   },
-  /*::[*/
   513: {
     /* n:"BrtTableStyleClient" */
   },
-  /*::[*/
   514: {
     /* n:"BrtBeginVolDeps", */
     T: 1
   },
-  /*::[*/
   515: {
     /* n:"BrtEndVolDeps", */
     T: -1
   },
-  /*::[*/
   516: {
     /* n:"BrtBeginVolType", */
     T: 1
   },
-  /*::[*/
   517: {
     /* n:"BrtEndVolType", */
     T: -1
   },
-  /*::[*/
   518: {
     /* n:"BrtBeginVolMain", */
     T: 1
   },
-  /*::[*/
   519: {
     /* n:"BrtEndVolMain", */
     T: -1
   },
-  /*::[*/
   520: {
     /* n:"BrtBeginVolTopic", */
     T: 1
   },
-  /*::[*/
   521: {
     /* n:"BrtEndVolTopic", */
     T: -1
   },
-  /*::[*/
   522: {
     /* n:"BrtVolSubtopic" */
   },
-  /*::[*/
   523: {
     /* n:"BrtVolRef" */
   },
-  /*::[*/
   524: {
     /* n:"BrtVolNum" */
   },
-  /*::[*/
   525: {
     /* n:"BrtVolErr" */
   },
-  /*::[*/
   526: {
     /* n:"BrtVolStr" */
   },
-  /*::[*/
   527: {
     /* n:"BrtVolBool" */
   },
-  /*::[*/
   528: {
     /* n:"BrtBeginCalcChain$", */
     T: 1
   },
-  /*::[*/
   529: {
     /* n:"BrtEndCalcChain$", */
     T: -1
   },
-  /*::[*/
   530: {
     /* n:"BrtBeginSortState", */
     T: 1
   },
-  /*::[*/
   531: {
     /* n:"BrtEndSortState", */
     T: -1
   },
-  /*::[*/
   532: {
     /* n:"BrtBeginSortCond", */
     T: 1
   },
-  /*::[*/
   533: {
     /* n:"BrtEndSortCond", */
     T: -1
   },
-  /*::[*/
   534: {
     /* n:"BrtBookProtection" */
   },
-  /*::[*/
   535: {
     /* n:"BrtSheetProtection" */
   },
-  /*::[*/
   536: {
     /* n:"BrtRangeProtection" */
   },
-  /*::[*/
   537: {
     /* n:"BrtPhoneticInfo" */
   },
-  /*::[*/
   538: {
     /* n:"BrtBeginECTxtWiz", */
     T: 1
   },
-  /*::[*/
   539: {
     /* n:"BrtEndECTxtWiz", */
     T: -1
   },
-  /*::[*/
   540: {
     /* n:"BrtBeginECTWFldInfoLst", */
     T: 1
   },
-  /*::[*/
   541: {
     /* n:"BrtEndECTWFldInfoLst", */
     T: -1
   },
-  /*::[*/
   542: {
     /* n:"BrtBeginECTwFldInfo", */
     T: 1
   },
-  /*::[*/
   548: {
     /* n:"BrtFileSharing" */
   },
-  /*::[*/
   549: {
     /* n:"BrtOleSize" */
   },
-  /*::[*/
   550: {
     /* n:"BrtDrawing", */
     f: parse_RelID
   },
-  /*::[*/
   551: {
-    /* n:"BrtLegacyDrawing" */
+    /* n:"BrtLegacyDrawing", */
+    f: parse_XLNullableWideString
   },
-  /*::[*/
   552: {
     /* n:"BrtLegacyDrawingHF" */
   },
-  /*::[*/
   553: {
     /* n:"BrtWebOpt" */
   },
-  /*::[*/
   554: {
     /* n:"BrtBeginWebPubItems", */
     T: 1
   },
-  /*::[*/
   555: {
     /* n:"BrtEndWebPubItems", */
     T: -1
   },
-  /*::[*/
   556: {
     /* n:"BrtBeginWebPubItem", */
     T: 1
   },
-  /*::[*/
   557: {
     /* n:"BrtEndWebPubItem", */
     T: -1
   },
-  /*::[*/
   558: {
     /* n:"BrtBeginSXCondFmt", */
     T: 1
   },
-  /*::[*/
   559: {
     /* n:"BrtEndSXCondFmt", */
     T: -1
   },
-  /*::[*/
   560: {
     /* n:"BrtBeginSXCondFmts", */
     T: 1
   },
-  /*::[*/
   561: {
     /* n:"BrtEndSXCondFmts", */
     T: -1
   },
-  /*::[*/
   562: {
     /* n:"BrtBkHim" */
   },
-  /*::[*/
   564: {
     /* n:"BrtColor" */
   },
-  /*::[*/
   565: {
     /* n:"BrtBeginIndexedColors", */
     T: 1
   },
-  /*::[*/
   566: {
     /* n:"BrtEndIndexedColors", */
     T: -1
   },
-  /*::[*/
   569: {
     /* n:"BrtBeginMRUColors", */
     T: 1
   },
-  /*::[*/
   570: {
     /* n:"BrtEndMRUColors", */
     T: -1
   },
-  /*::[*/
   572: {
     /* n:"BrtMRUColor" */
   },
-  /*::[*/
   573: {
     /* n:"BrtBeginDVals", */
     T: 1
   },
-  /*::[*/
   574: {
     /* n:"BrtEndDVals", */
     T: -1
   },
-  /*::[*/
   577: {
     /* n:"BrtSupNameStart" */
   },
-  /*::[*/
   578: {
     /* n:"BrtSupNameValueStart" */
   },
-  /*::[*/
   579: {
     /* n:"BrtSupNameValueEnd" */
   },
-  /*::[*/
   580: {
     /* n:"BrtSupNameNum" */
   },
-  /*::[*/
   581: {
     /* n:"BrtSupNameErr" */
   },
-  /*::[*/
   582: {
     /* n:"BrtSupNameSt" */
   },
-  /*::[*/
   583: {
     /* n:"BrtSupNameNil" */
   },
-  /*::[*/
   584: {
     /* n:"BrtSupNameBool" */
   },
-  /*::[*/
   585: {
     /* n:"BrtSupNameFmla" */
   },
-  /*::[*/
   586: {
     /* n:"BrtSupNameBits" */
   },
-  /*::[*/
   587: {
     /* n:"BrtSupNameEnd" */
   },
-  /*::[*/
   588: {
     /* n:"BrtEndSupBook", */
     T: -1
   },
-  /*::[*/
   589: {
     /* n:"BrtCellSmartTagProperty" */
   },
-  /*::[*/
   590: {
     /* n:"BrtBeginCellSmartTag", */
     T: 1
   },
-  /*::[*/
   591: {
     /* n:"BrtEndCellSmartTag", */
     T: -1
   },
-  /*::[*/
   592: {
     /* n:"BrtBeginCellSmartTags", */
     T: 1
   },
-  /*::[*/
   593: {
     /* n:"BrtEndCellSmartTags", */
     T: -1
   },
-  /*::[*/
   594: {
     /* n:"BrtBeginSmartTags", */
     T: 1
   },
-  /*::[*/
   595: {
     /* n:"BrtEndSmartTags", */
     T: -1
   },
-  /*::[*/
   596: {
     /* n:"BrtSmartTagType" */
   },
-  /*::[*/
   597: {
     /* n:"BrtBeginSmartTagTypes", */
     T: 1
   },
-  /*::[*/
   598: {
     /* n:"BrtEndSmartTagTypes", */
     T: -1
   },
-  /*::[*/
   599: {
     /* n:"BrtBeginSXFilters", */
     T: 1
   },
-  /*::[*/
   600: {
     /* n:"BrtEndSXFilters", */
     T: -1
   },
-  /*::[*/
   601: {
     /* n:"BrtBeginSXFILTER", */
     T: 1
   },
-  /*::[*/
   602: {
     /* n:"BrtEndSXFilter", */
     T: -1
   },
-  /*::[*/
   603: {
     /* n:"BrtBeginFills", */
     T: 1
   },
-  /*::[*/
   604: {
     /* n:"BrtEndFills", */
     T: -1
   },
-  /*::[*/
   605: {
     /* n:"BrtBeginCellWatches", */
     T: 1
   },
-  /*::[*/
   606: {
     /* n:"BrtEndCellWatches", */
     T: -1
   },
-  /*::[*/
   607: {
     /* n:"BrtCellWatch" */
   },
-  /*::[*/
   608: {
     /* n:"BrtBeginCRErrs", */
     T: 1
   },
-  /*::[*/
   609: {
     /* n:"BrtEndCRErrs", */
     T: -1
   },
-  /*::[*/
   610: {
     /* n:"BrtCrashRecErr" */
   },
-  /*::[*/
   611: {
     /* n:"BrtBeginFonts", */
     T: 1
   },
-  /*::[*/
   612: {
     /* n:"BrtEndFonts", */
     T: -1
   },
-  /*::[*/
   613: {
     /* n:"BrtBeginBorders", */
     T: 1
   },
-  /*::[*/
   614: {
     /* n:"BrtEndBorders", */
     T: -1
   },
-  /*::[*/
   615: {
     /* n:"BrtBeginFmts", */
     T: 1
   },
-  /*::[*/
   616: {
     /* n:"BrtEndFmts", */
     T: -1
   },
-  /*::[*/
   617: {
     /* n:"BrtBeginCellXFs", */
     T: 1
   },
-  /*::[*/
   618: {
     /* n:"BrtEndCellXFs", */
     T: -1
   },
-  /*::[*/
   619: {
     /* n:"BrtBeginStyles", */
     T: 1
   },
-  /*::[*/
   620: {
     /* n:"BrtEndStyles", */
     T: -1
   },
-  /*::[*/
   625: {
     /* n:"BrtBigName" */
   },
-  /*::[*/
   626: {
     /* n:"BrtBeginCellStyleXFs", */
     T: 1
   },
-  /*::[*/
   627: {
     /* n:"BrtEndCellStyleXFs", */
     T: -1
   },
-  /*::[*/
   628: {
     /* n:"BrtBeginComments", */
     T: 1
   },
-  /*::[*/
   629: {
     /* n:"BrtEndComments", */
     T: -1
   },
-  /*::[*/
   630: {
     /* n:"BrtBeginCommentAuthors", */
     T: 1
   },
-  /*::[*/
   631: {
     /* n:"BrtEndCommentAuthors", */
     T: -1
   },
-  /*::[*/
   632: {
     /* n:"BrtCommentAuthor", */
     f: parse_BrtCommentAuthor
   },
-  /*::[*/
   633: {
     /* n:"BrtBeginCommentList", */
     T: 1
   },
-  /*::[*/
   634: {
     /* n:"BrtEndCommentList", */
     T: -1
   },
-  /*::[*/
   635: {
     /* n:"BrtBeginComment", */
     T: 1,
     f: parse_BrtBeginComment
   },
-  /*::[*/
   636: {
     /* n:"BrtEndComment", */
     T: -1
   },
-  /*::[*/
   637: {
     /* n:"BrtCommentText", */
     f: parse_BrtCommentText
   },
-  /*::[*/
   638: {
     /* n:"BrtBeginOleObjects", */
     T: 1
   },
-  /*::[*/
   639: {
     /* n:"BrtOleObject" */
   },
-  /*::[*/
   640: {
     /* n:"BrtEndOleObjects", */
     T: -1
   },
-  /*::[*/
   641: {
     /* n:"BrtBeginSxrules", */
     T: 1
   },
-  /*::[*/
   642: {
     /* n:"BrtEndSxRules", */
     T: -1
   },
-  /*::[*/
   643: {
     /* n:"BrtBeginActiveXControls", */
     T: 1
   },
-  /*::[*/
   644: {
     /* n:"BrtActiveX" */
   },
-  /*::[*/
   645: {
     /* n:"BrtEndActiveXControls", */
     T: -1
   },
-  /*::[*/
   646: {
     /* n:"BrtBeginPCDSDTCEMembersSortBy", */
     T: 1
   },
-  /*::[*/
   648: {
     /* n:"BrtBeginCellIgnoreECs", */
     T: 1
   },
-  /*::[*/
   649: {
     /* n:"BrtCellIgnoreEC" */
   },
-  /*::[*/
   650: {
     /* n:"BrtEndCellIgnoreECs", */
     T: -1
   },
-  /*::[*/
   651: {
     /* n:"BrtCsProp", */
     f: parse_BrtCsProp
   },
-  /*::[*/
   652: {
     /* n:"BrtCsPageSetup" */
   },
-  /*::[*/
   653: {
     /* n:"BrtBeginUserCsViews", */
     T: 1
   },
-  /*::[*/
   654: {
     /* n:"BrtEndUserCsViews", */
     T: -1
   },
-  /*::[*/
   655: {
     /* n:"BrtBeginUserCsView", */
     T: 1
   },
-  /*::[*/
   656: {
     /* n:"BrtEndUserCsView", */
     T: -1
   },
-  /*::[*/
   657: {
     /* n:"BrtBeginPcdSFCIEntries", */
     T: 1
   },
-  /*::[*/
   658: {
     /* n:"BrtEndPCDSFCIEntries", */
     T: -1
   },
-  /*::[*/
   659: {
     /* n:"BrtPCDSFCIEntry" */
   },
-  /*::[*/
   660: {
     /* n:"BrtBeginListParts", */
     T: 1
   },
-  /*::[*/
   661: {
     /* n:"BrtListPart" */
   },
-  /*::[*/
   662: {
     /* n:"BrtEndListParts", */
     T: -1
   },
-  /*::[*/
   663: {
     /* n:"BrtSheetCalcProp" */
   },
-  /*::[*/
   664: {
     /* n:"BrtBeginFnGroup", */
     T: 1
   },
-  /*::[*/
   665: {
     /* n:"BrtFnGroup" */
   },
-  /*::[*/
   666: {
     /* n:"BrtEndFnGroup", */
     T: -1
   },
-  /*::[*/
   667: {
     /* n:"BrtSupAddin" */
   },
-  /*::[*/
   668: {
     /* n:"BrtSXTDMPOrder" */
   },
-  /*::[*/
   669: {
     /* n:"BrtCsProtection" */
   },
-  /*::[*/
   671: {
     /* n:"BrtBeginWsSortMap", */
     T: 1
   },
-  /*::[*/
   672: {
     /* n:"BrtEndWsSortMap", */
     T: -1
   },
-  /*::[*/
   673: {
     /* n:"BrtBeginRRSort", */
     T: 1
   },
-  /*::[*/
   674: {
     /* n:"BrtEndRRSort", */
     T: -1
   },
-  /*::[*/
   675: {
     /* n:"BrtRRSortItem" */
   },
-  /*::[*/
   676: {
     /* n:"BrtFileSharingIso" */
   },
-  /*::[*/
   677: {
     /* n:"BrtBookProtectionIso" */
   },
-  /*::[*/
   678: {
     /* n:"BrtSheetProtectionIso" */
   },
-  /*::[*/
   679: {
     /* n:"BrtCsProtectionIso" */
   },
-  /*::[*/
   680: {
     /* n:"BrtRangeProtectionIso" */
   },
-  /*::[*/
   681: {
     /* n:"BrtDValList" */
   },
-  /*::[*/
   1024: {
     /* n:"BrtRwDescent" */
   },
-  /*::[*/
   1025: {
     /* n:"BrtKnownFonts" */
   },
-  /*::[*/
   1026: {
     /* n:"BrtBeginSXTupleSet", */
     T: 1
   },
-  /*::[*/
   1027: {
     /* n:"BrtEndSXTupleSet", */
     T: -1
   },
-  /*::[*/
   1028: {
     /* n:"BrtBeginSXTupleSetHeader", */
     T: 1
   },
-  /*::[*/
   1029: {
     /* n:"BrtEndSXTupleSetHeader", */
     T: -1
   },
-  /*::[*/
   1030: {
     /* n:"BrtSXTupleSetHeaderItem" */
   },
-  /*::[*/
   1031: {
     /* n:"BrtBeginSXTupleSetData", */
     T: 1
   },
-  /*::[*/
   1032: {
     /* n:"BrtEndSXTupleSetData", */
     T: -1
   },
-  /*::[*/
   1033: {
     /* n:"BrtBeginSXTupleSetRow", */
     T: 1
   },
-  /*::[*/
   1034: {
     /* n:"BrtEndSXTupleSetRow", */
     T: -1
   },
-  /*::[*/
   1035: {
     /* n:"BrtSXTupleSetRowItem" */
   },
-  /*::[*/
   1036: {
     /* n:"BrtNameExt" */
   },
-  /*::[*/
   1037: {
     /* n:"BrtPCDH14" */
   },
-  /*::[*/
   1038: {
     /* n:"BrtBeginPCDCalcMem14", */
     T: 1
   },
-  /*::[*/
   1039: {
     /* n:"BrtEndPCDCalcMem14", */
     T: -1
   },
-  /*::[*/
   1040: {
     /* n:"BrtSXTH14" */
   },
-  /*::[*/
   1041: {
     /* n:"BrtBeginSparklineGroup", */
     T: 1
   },
-  /*::[*/
   1042: {
     /* n:"BrtEndSparklineGroup", */
     T: -1
   },
-  /*::[*/
   1043: {
     /* n:"BrtSparkline" */
   },
-  /*::[*/
   1044: {
     /* n:"BrtSXDI14" */
   },
-  /*::[*/
   1045: {
     /* n:"BrtWsFmtInfoEx14" */
   },
-  /*::[*/
   1046: {
     /* n:"BrtBeginConditionalFormatting14", */
     T: 1
   },
-  /*::[*/
   1047: {
     /* n:"BrtEndConditionalFormatting14", */
     T: -1
   },
-  /*::[*/
   1048: {
     /* n:"BrtBeginCFRule14", */
     T: 1
   },
-  /*::[*/
   1049: {
     /* n:"BrtEndCFRule14", */
     T: -1
   },
-  /*::[*/
   1050: {
     /* n:"BrtCFVO14" */
   },
-  /*::[*/
   1051: {
     /* n:"BrtBeginDatabar14", */
     T: 1
   },
-  /*::[*/
   1052: {
     /* n:"BrtBeginIconSet14", */
     T: 1
   },
-  /*::[*/
   1053: {
     /* n:"BrtDVal14", */
     f: parse_BrtDVal14
   },
-  /*::[*/
   1054: {
     /* n:"BrtBeginDVals14", */
     T: 1
   },
-  /*::[*/
   1055: {
     /* n:"BrtColor14" */
   },
-  /*::[*/
   1056: {
     /* n:"BrtBeginSparklines", */
     T: 1
   },
-  /*::[*/
   1057: {
     /* n:"BrtEndSparklines", */
     T: -1
   },
-  /*::[*/
   1058: {
     /* n:"BrtBeginSparklineGroups", */
     T: 1
   },
-  /*::[*/
   1059: {
     /* n:"BrtEndSparklineGroups", */
     T: -1
   },
-  /*::[*/
   1061: {
     /* n:"BrtSXVD14" */
   },
-  /*::[*/
   1062: {
     /* n:"BrtBeginSXView14", */
     T: 1
   },
-  /*::[*/
   1063: {
     /* n:"BrtEndSXView14", */
     T: -1
   },
-  /*::[*/
   1064: {
     /* n:"BrtBeginSXView16", */
     T: 1
   },
-  /*::[*/
   1065: {
     /* n:"BrtEndSXView16", */
     T: -1
   },
-  /*::[*/
   1066: {
     /* n:"BrtBeginPCD14", */
     T: 1
   },
-  /*::[*/
   1067: {
     /* n:"BrtEndPCD14", */
     T: -1
   },
-  /*::[*/
   1068: {
     /* n:"BrtBeginExtConn14", */
     T: 1
   },
-  /*::[*/
   1069: {
     /* n:"BrtEndExtConn14", */
     T: -1
   },
-  /*::[*/
   1070: {
     /* n:"BrtBeginSlicerCacheIDs", */
     T: 1
   },
-  /*::[*/
   1071: {
     /* n:"BrtEndSlicerCacheIDs", */
     T: -1
   },
-  /*::[*/
   1072: {
     /* n:"BrtBeginSlicerCacheID", */
     T: 1
   },
-  /*::[*/
   1073: {
     /* n:"BrtEndSlicerCacheID", */
     T: -1
   },
-  /*::[*/
   1075: {
     /* n:"BrtBeginSlicerCache", */
     T: 1
   },
-  /*::[*/
   1076: {
     /* n:"BrtEndSlicerCache", */
     T: -1
   },
-  /*::[*/
   1077: {
     /* n:"BrtBeginSlicerCacheDef", */
     T: 1
   },
-  /*::[*/
   1078: {
     /* n:"BrtEndSlicerCacheDef", */
     T: -1
   },
-  /*::[*/
   1079: {
     /* n:"BrtBeginSlicersEx", */
     T: 1
   },
-  /*::[*/
   1080: {
     /* n:"BrtEndSlicersEx", */
     T: -1
   },
-  /*::[*/
   1081: {
     /* n:"BrtBeginSlicerEx", */
     T: 1
   },
-  /*::[*/
   1082: {
     /* n:"BrtEndSlicerEx", */
     T: -1
   },
-  /*::[*/
   1083: {
     /* n:"BrtBeginSlicer", */
     T: 1
   },
-  /*::[*/
   1084: {
     /* n:"BrtEndSlicer", */
     T: -1
   },
-  /*::[*/
   1085: {
     /* n:"BrtSlicerCachePivotTables" */
   },
-  /*::[*/
   1086: {
     /* n:"BrtBeginSlicerCacheOlapImpl", */
     T: 1
   },
-  /*::[*/
   1087: {
     /* n:"BrtEndSlicerCacheOlapImpl", */
     T: -1
   },
-  /*::[*/
   1088: {
     /* n:"BrtBeginSlicerCacheLevelsData", */
     T: 1
   },
-  /*::[*/
   1089: {
     /* n:"BrtEndSlicerCacheLevelsData", */
     T: -1
   },
-  /*::[*/
   1090: {
     /* n:"BrtBeginSlicerCacheLevelData", */
     T: 1
   },
-  /*::[*/
   1091: {
     /* n:"BrtEndSlicerCacheLevelData", */
     T: -1
   },
-  /*::[*/
   1092: {
     /* n:"BrtBeginSlicerCacheSiRanges", */
     T: 1
   },
-  /*::[*/
   1093: {
     /* n:"BrtEndSlicerCacheSiRanges", */
     T: -1
   },
-  /*::[*/
   1094: {
     /* n:"BrtBeginSlicerCacheSiRange", */
     T: 1
   },
-  /*::[*/
   1095: {
     /* n:"BrtEndSlicerCacheSiRange", */
     T: -1
   },
-  /*::[*/
   1096: {
     /* n:"BrtSlicerCacheOlapItem" */
   },
-  /*::[*/
   1097: {
     /* n:"BrtBeginSlicerCacheSelections", */
     T: 1
   },
-  /*::[*/
   1098: {
     /* n:"BrtSlicerCacheSelection" */
   },
-  /*::[*/
   1099: {
     /* n:"BrtEndSlicerCacheSelections", */
     T: -1
   },
-  /*::[*/
   1100: {
     /* n:"BrtBeginSlicerCacheNative", */
     T: 1
   },
-  /*::[*/
   1101: {
     /* n:"BrtEndSlicerCacheNative", */
     T: -1
   },
-  /*::[*/
   1102: {
     /* n:"BrtSlicerCacheNativeItem" */
   },
-  /*::[*/
   1103: {
     /* n:"BrtRangeProtection14" */
   },
-  /*::[*/
   1104: {
     /* n:"BrtRangeProtectionIso14" */
   },
-  /*::[*/
   1105: {
     /* n:"BrtCellIgnoreEC14" */
   },
-  /*::[*/
   1111: {
     /* n:"BrtList14" */
   },
-  /*::[*/
   1112: {
     /* n:"BrtCFIcon" */
   },
-  /*::[*/
   1113: {
     /* n:"BrtBeginSlicerCachesPivotCacheIDs", */
     T: 1
   },
-  /*::[*/
   1114: {
     /* n:"BrtEndSlicerCachesPivotCacheIDs", */
     T: -1
   },
-  /*::[*/
   1115: {
     /* n:"BrtBeginSlicers", */
     T: 1
   },
-  /*::[*/
   1116: {
     /* n:"BrtEndSlicers", */
     T: -1
   },
-  /*::[*/
   1117: {
     /* n:"BrtWbProp14" */
   },
-  /*::[*/
   1118: {
     /* n:"BrtBeginSXEdit", */
     T: 1
   },
-  /*::[*/
   1119: {
     /* n:"BrtEndSXEdit", */
     T: -1
   },
-  /*::[*/
   1120: {
     /* n:"BrtBeginSXEdits", */
     T: 1
   },
-  /*::[*/
   1121: {
     /* n:"BrtEndSXEdits", */
     T: -1
   },
-  /*::[*/
   1122: {
     /* n:"BrtBeginSXChange", */
     T: 1
   },
-  /*::[*/
   1123: {
     /* n:"BrtEndSXChange", */
     T: -1
   },
-  /*::[*/
   1124: {
     /* n:"BrtBeginSXChanges", */
     T: 1
   },
-  /*::[*/
   1125: {
     /* n:"BrtEndSXChanges", */
     T: -1
   },
-  /*::[*/
   1126: {
     /* n:"BrtSXTupleItems" */
   },
-  /*::[*/
   1128: {
     /* n:"BrtBeginSlicerStyle", */
     T: 1
   },
-  /*::[*/
   1129: {
     /* n:"BrtEndSlicerStyle", */
     T: -1
   },
-  /*::[*/
   1130: {
     /* n:"BrtSlicerStyleElement" */
   },
-  /*::[*/
   1131: {
     /* n:"BrtBeginStyleSheetExt14", */
     T: 1
   },
-  /*::[*/
   1132: {
     /* n:"BrtEndStyleSheetExt14", */
     T: -1
   },
-  /*::[*/
   1133: {
     /* n:"BrtBeginSlicerCachesPivotCacheID", */
     T: 1
   },
-  /*::[*/
   1134: {
     /* n:"BrtEndSlicerCachesPivotCacheID", */
     T: -1
   },
-  /*::[*/
   1135: {
     /* n:"BrtBeginConditionalFormattings", */
     T: 1
   },
-  /*::[*/
   1136: {
     /* n:"BrtEndConditionalFormattings", */
     T: -1
   },
-  /*::[*/
   1137: {
     /* n:"BrtBeginPCDCalcMemExt", */
     T: 1
   },
-  /*::[*/
   1138: {
     /* n:"BrtEndPCDCalcMemExt", */
     T: -1
   },
-  /*::[*/
   1139: {
     /* n:"BrtBeginPCDCalcMemsExt", */
     T: 1
   },
-  /*::[*/
   1140: {
     /* n:"BrtEndPCDCalcMemsExt", */
     T: -1
   },
-  /*::[*/
   1141: {
     /* n:"BrtPCDField14" */
   },
-  /*::[*/
   1142: {
     /* n:"BrtBeginSlicerStyles", */
     T: 1
   },
-  /*::[*/
   1143: {
     /* n:"BrtEndSlicerStyles", */
     T: -1
   },
-  /*::[*/
   1144: {
     /* n:"BrtBeginSlicerStyleElements", */
     T: 1
   },
-  /*::[*/
   1145: {
     /* n:"BrtEndSlicerStyleElements", */
     T: -1
   },
-  /*::[*/
   1146: {
     /* n:"BrtCFRuleExt" */
   },
-  /*::[*/
   1147: {
     /* n:"BrtBeginSXCondFmt14", */
     T: 1
   },
-  /*::[*/
   1148: {
     /* n:"BrtEndSXCondFmt14", */
     T: -1
   },
-  /*::[*/
   1149: {
     /* n:"BrtBeginSXCondFmts14", */
     T: 1
   },
-  /*::[*/
   1150: {
     /* n:"BrtEndSXCondFmts14", */
     T: -1
   },
-  /*::[*/
   1152: {
     /* n:"BrtBeginSortCond14", */
     T: 1
   },
-  /*::[*/
   1153: {
     /* n:"BrtEndSortCond14", */
     T: -1
   },
-  /*::[*/
   1154: {
     /* n:"BrtEndDVals14", */
     T: -1
   },
-  /*::[*/
   1155: {
     /* n:"BrtEndIconSet14", */
     T: -1
   },
-  /*::[*/
   1156: {
     /* n:"BrtEndDatabar14", */
     T: -1
   },
-  /*::[*/
   1157: {
     /* n:"BrtBeginColorScale14", */
     T: 1
   },
-  /*::[*/
   1158: {
     /* n:"BrtEndColorScale14", */
     T: -1
   },
-  /*::[*/
   1159: {
     /* n:"BrtBeginSxrules14", */
     T: 1
   },
-  /*::[*/
   1160: {
     /* n:"BrtEndSxrules14", */
     T: -1
   },
-  /*::[*/
   1161: {
     /* n:"BrtBeginPRule14", */
     T: 1
   },
-  /*::[*/
   1162: {
     /* n:"BrtEndPRule14", */
     T: -1
   },
-  /*::[*/
   1163: {
     /* n:"BrtBeginPRFilters14", */
     T: 1
   },
-  /*::[*/
   1164: {
     /* n:"BrtEndPRFilters14", */
     T: -1
   },
-  /*::[*/
   1165: {
     /* n:"BrtBeginPRFilter14", */
     T: 1
   },
-  /*::[*/
   1166: {
     /* n:"BrtEndPRFilter14", */
     T: -1
   },
-  /*::[*/
   1167: {
     /* n:"BrtBeginPRFItem14", */
     T: 1
   },
-  /*::[*/
   1168: {
     /* n:"BrtEndPRFItem14", */
     T: -1
   },
-  /*::[*/
   1169: {
     /* n:"BrtBeginCellIgnoreECs14", */
     T: 1
   },
-  /*::[*/
   1170: {
     /* n:"BrtEndCellIgnoreECs14", */
     T: -1
   },
-  /*::[*/
   1171: {
     /* n:"BrtDxf14" */
   },
-  /*::[*/
   1172: {
     /* n:"BrtBeginDxF14s", */
     T: 1
   },
-  /*::[*/
   1173: {
     /* n:"BrtEndDxf14s", */
     T: -1
   },
-  /*::[*/
   1177: {
     /* n:"BrtFilter14" */
   },
-  /*::[*/
   1178: {
     /* n:"BrtBeginCustomFilters14", */
     T: 1
   },
-  /*::[*/
   1180: {
     /* n:"BrtCustomFilter14" */
   },
-  /*::[*/
   1181: {
     /* n:"BrtIconFilter14" */
   },
-  /*::[*/
   1182: {
     /* n:"BrtPivotCacheConnectionName" */
   },
-  /*::[*/
   2048: {
     /* n:"BrtBeginDecoupledPivotCacheIDs", */
     T: 1
   },
-  /*::[*/
   2049: {
     /* n:"BrtEndDecoupledPivotCacheIDs", */
     T: -1
   },
-  /*::[*/
   2050: {
     /* n:"BrtDecoupledPivotCacheID" */
   },
-  /*::[*/
   2051: {
     /* n:"BrtBeginPivotTableRefs", */
     T: 1
   },
-  /*::[*/
   2052: {
     /* n:"BrtEndPivotTableRefs", */
     T: -1
   },
-  /*::[*/
   2053: {
     /* n:"BrtPivotTableRef" */
   },
-  /*::[*/
   2054: {
     /* n:"BrtSlicerCacheBookPivotTables" */
   },
-  /*::[*/
   2055: {
     /* n:"BrtBeginSxvcells", */
     T: 1
   },
-  /*::[*/
   2056: {
     /* n:"BrtEndSxvcells", */
     T: -1
   },
-  /*::[*/
   2057: {
     /* n:"BrtBeginSxRow", */
     T: 1
   },
-  /*::[*/
   2058: {
     /* n:"BrtEndSxRow", */
     T: -1
   },
-  /*::[*/
   2060: {
     /* n:"BrtPcdCalcMem15" */
   },
-  /*::[*/
   2067: {
     /* n:"BrtQsi15" */
   },
-  /*::[*/
   2068: {
     /* n:"BrtBeginWebExtensions", */
     T: 1
   },
-  /*::[*/
   2069: {
     /* n:"BrtEndWebExtensions", */
     T: -1
   },
-  /*::[*/
   2070: {
     /* n:"BrtWebExtension" */
   },
-  /*::[*/
   2071: {
     /* n:"BrtAbsPath15" */
   },
-  /*::[*/
   2072: {
     /* n:"BrtBeginPivotTableUISettings", */
     T: 1
   },
-  /*::[*/
   2073: {
     /* n:"BrtEndPivotTableUISettings", */
     T: -1
   },
-  /*::[*/
   2075: {
     /* n:"BrtTableSlicerCacheIDs" */
   },
-  /*::[*/
   2076: {
     /* n:"BrtTableSlicerCacheID" */
   },
-  /*::[*/
   2077: {
     /* n:"BrtBeginTableSlicerCache", */
     T: 1
   },
-  /*::[*/
   2078: {
     /* n:"BrtEndTableSlicerCache", */
     T: -1
   },
-  /*::[*/
   2079: {
     /* n:"BrtSxFilter15" */
   },
-  /*::[*/
   2080: {
     /* n:"BrtBeginTimelineCachePivotCacheIDs", */
     T: 1
   },
-  /*::[*/
   2081: {
     /* n:"BrtEndTimelineCachePivotCacheIDs", */
     T: -1
   },
-  /*::[*/
   2082: {
     /* n:"BrtTimelineCachePivotCacheID" */
   },
-  /*::[*/
   2083: {
     /* n:"BrtBeginTimelineCacheIDs", */
     T: 1
   },
-  /*::[*/
   2084: {
     /* n:"BrtEndTimelineCacheIDs", */
     T: -1
   },
-  /*::[*/
   2085: {
     /* n:"BrtBeginTimelineCacheID", */
     T: 1
   },
-  /*::[*/
   2086: {
     /* n:"BrtEndTimelineCacheID", */
     T: -1
   },
-  /*::[*/
   2087: {
     /* n:"BrtBeginTimelinesEx", */
     T: 1
   },
-  /*::[*/
   2088: {
     /* n:"BrtEndTimelinesEx", */
     T: -1
   },
-  /*::[*/
   2089: {
     /* n:"BrtBeginTimelineEx", */
     T: 1
   },
-  /*::[*/
   2090: {
     /* n:"BrtEndTimelineEx", */
     T: -1
   },
-  /*::[*/
   2091: {
     /* n:"BrtWorkBookPr15" */
   },
-  /*::[*/
   2092: {
     /* n:"BrtPCDH15" */
   },
-  /*::[*/
   2093: {
     /* n:"BrtBeginTimelineStyle", */
     T: 1
   },
-  /*::[*/
   2094: {
     /* n:"BrtEndTimelineStyle", */
     T: -1
   },
-  /*::[*/
   2095: {
     /* n:"BrtTimelineStyleElement" */
   },
-  /*::[*/
   2096: {
     /* n:"BrtBeginTimelineStylesheetExt15", */
     T: 1
   },
-  /*::[*/
   2097: {
     /* n:"BrtEndTimelineStylesheetExt15", */
     T: -1
   },
-  /*::[*/
   2098: {
     /* n:"BrtBeginTimelineStyles", */
     T: 1
   },
-  /*::[*/
   2099: {
     /* n:"BrtEndTimelineStyles", */
     T: -1
   },
-  /*::[*/
   2100: {
     /* n:"BrtBeginTimelineStyleElements", */
     T: 1
   },
-  /*::[*/
   2101: {
     /* n:"BrtEndTimelineStyleElements", */
     T: -1
   },
-  /*::[*/
   2102: {
     /* n:"BrtDxf15" */
   },
-  /*::[*/
   2103: {
     /* n:"BrtBeginDxfs15", */
     T: 1
   },
-  /*::[*/
   2104: {
     /* n:"BrtEndDxfs15", */
     T: -1
   },
-  /*::[*/
   2105: {
     /* n:"BrtSlicerCacheHideItemsWithNoData" */
   },
-  /*::[*/
   2106: {
     /* n:"BrtBeginItemUniqueNames", */
     T: 1
   },
-  /*::[*/
   2107: {
     /* n:"BrtEndItemUniqueNames", */
     T: -1
   },
-  /*::[*/
   2108: {
     /* n:"BrtItemUniqueName" */
   },
-  /*::[*/
   2109: {
     /* n:"BrtBeginExtConn15", */
     T: 1
   },
-  /*::[*/
   2110: {
     /* n:"BrtEndExtConn15", */
     T: -1
   },
-  /*::[*/
   2111: {
     /* n:"BrtBeginOledbPr15", */
     T: 1
   },
-  /*::[*/
   2112: {
     /* n:"BrtEndOledbPr15", */
     T: -1
   },
-  /*::[*/
   2113: {
     /* n:"BrtBeginDataFeedPr15", */
     T: 1
   },
-  /*::[*/
   2114: {
     /* n:"BrtEndDataFeedPr15", */
     T: -1
   },
-  /*::[*/
   2115: {
     /* n:"BrtTextPr15" */
   },
-  /*::[*/
   2116: {
     /* n:"BrtRangePr15" */
   },
-  /*::[*/
   2117: {
     /* n:"BrtDbCommand15" */
   },
-  /*::[*/
   2118: {
     /* n:"BrtBeginDbTables15", */
     T: 1
   },
-  /*::[*/
   2119: {
     /* n:"BrtEndDbTables15", */
     T: -1
   },
-  /*::[*/
   2120: {
     /* n:"BrtDbTable15" */
   },
-  /*::[*/
   2121: {
     /* n:"BrtBeginDataModel", */
     T: 1
   },
-  /*::[*/
   2122: {
     /* n:"BrtEndDataModel", */
     T: -1
   },
-  /*::[*/
   2123: {
     /* n:"BrtBeginModelTables", */
     T: 1
   },
-  /*::[*/
   2124: {
     /* n:"BrtEndModelTables", */
     T: -1
   },
-  /*::[*/
   2125: {
     /* n:"BrtModelTable" */
   },
-  /*::[*/
   2126: {
     /* n:"BrtBeginModelRelationships", */
     T: 1
   },
-  /*::[*/
   2127: {
     /* n:"BrtEndModelRelationships", */
     T: -1
   },
-  /*::[*/
   2128: {
     /* n:"BrtModelRelationship" */
   },
-  /*::[*/
   2129: {
     /* n:"BrtBeginECTxtWiz15", */
     T: 1
   },
-  /*::[*/
   2130: {
     /* n:"BrtEndECTxtWiz15", */
     T: -1
   },
-  /*::[*/
   2131: {
     /* n:"BrtBeginECTWFldInfoLst15", */
     T: 1
   },
-  /*::[*/
   2132: {
     /* n:"BrtEndECTWFldInfoLst15", */
     T: -1
   },
-  /*::[*/
   2133: {
     /* n:"BrtBeginECTWFldInfo15", */
     T: 1
   },
-  /*::[*/
   2134: {
     /* n:"BrtFieldListActiveItem" */
   },
-  /*::[*/
   2135: {
     /* n:"BrtPivotCacheIdVersion" */
   },
-  /*::[*/
   2136: {
     /* n:"BrtSXDI15" */
   },
-  /*::[*/
   2137: {
     /* n:"BrtBeginModelTimeGroupings", */
     T: 1
   },
-  /*::[*/
   2138: {
     /* n:"BrtEndModelTimeGroupings", */
     T: -1
   },
-  /*::[*/
   2139: {
     /* n:"BrtBeginModelTimeGrouping", */
     T: 1
   },
-  /*::[*/
   2140: {
     /* n:"BrtEndModelTimeGrouping", */
     T: -1
   },
-  /*::[*/
   2141: {
     /* n:"BrtModelTimeGroupingCalcCol" */
   },
-  /*::[*/
   3072: {
     /* n:"BrtUid" */
   },
-  /*::[*/
   3073: {
     /* n:"BrtRevisionPtr" */
   },
-  /*::[*/
   4096: {
     /* n:"BrtBeginDynamicArrayPr", */
     T: 1
   },
-  /*::[*/
   4097: {
     /* n:"BrtEndDynamicArrayPr", */
     T: -1
   },
-  /*::[*/
   5002: {
     /* n:"BrtBeginRichValueBlock", */
     T: 1
   },
-  /*::[*/
   5003: {
     /* n:"BrtEndRichValueBlock", */
     T: -1
   },
-  /*::[*/
   5081: {
     /* n:"BrtBeginRichFilters", */
     T: 1
   },
-  /*::[*/
   5082: {
     /* n:"BrtEndRichFilters", */
     T: -1
   },
-  /*::[*/
   5083: {
     /* n:"BrtRichFilter" */
   },
-  /*::[*/
   5084: {
     /* n:"BrtBeginRichFilterColumn", */
     T: 1
   },
-  /*::[*/
   5085: {
     /* n:"BrtEndRichFilterColumn", */
     T: -1
   },
-  /*::[*/
   5086: {
     /* n:"BrtBeginCustomRichFilters", */
     T: 1
   },
-  /*::[*/
   5087: {
     /* n:"BrtEndCustomRichFilters", */
     T: -1
   },
-  /*::[*/
   5088: {
     /* n:"BrtCustomRichFilter" */
   },
-  /*::[*/
   5089: {
     /* n:"BrtTop10RichFilter" */
   },
-  /*::[*/
   5090: {
     /* n:"BrtDynamicRichFilter" */
   },
-  /*::[*/
   5092: {
     /* n:"BrtBeginRichSortCondition", */
     T: 1
   },
-  /*::[*/
   5093: {
     /* n:"BrtEndRichSortCondition", */
     T: -1
   },
-  /*::[*/
   5094: {
     /* n:"BrtRichFilterDateGroupItem" */
   },
-  /*::[*/
   5095: {
     /* n:"BrtBeginCalcFeatures", */
     T: 1
   },
-  /*::[*/
   5096: {
     /* n:"BrtEndCalcFeatures", */
     T: -1
   },
-  /*::[*/
   5097: {
     /* n:"BrtCalcFeature" */
   },
-  /*::[*/
   5099: {
     /* n:"BrtExternalLinksPr" */
   },
-  /*::[*/
   65535: { n: "" }
 };
 var XLSRecordEnum = {
   /* [MS-XLS] 2.3 Record Enumeration 2021-08-17 */
-  /*::[*/
   6: {
     /* n:"Formula", */
     f: parse_Formula
   },
-  /*::[*/
   10: {
     /* n:"EOF", */
     f: parsenoop2
   },
-  /*::[*/
   12: {
     /* n:"CalcCount", */
     f: parseuint16
   },
   //
-  /*::[*/
   13: {
     /* n:"CalcMode", */
     f: parseuint16
   },
   //
-  /*::[*/
   14: {
     /* n:"CalcPrecision", */
     f: parsebool
   },
   //
-  /*::[*/
   15: {
     /* n:"CalcRefMode", */
     f: parsebool
   },
   //
-  /*::[*/
   16: {
     /* n:"CalcDelta", */
     f: parse_Xnum
   },
   //
-  /*::[*/
   17: {
     /* n:"CalcIter", */
     f: parsebool
   },
   //
-  /*::[*/
   18: {
     /* n:"Protect", */
     f: parsebool
   },
-  /*::[*/
   19: {
     /* n:"Password", */
     f: parseuint16
   },
-  /*::[*/
   20: {
     /* n:"Header", */
     f: parse_XLHeaderFooter
   },
-  /*::[*/
   21: {
     /* n:"Footer", */
     f: parse_XLHeaderFooter
   },
-  /*::[*/
   23: {
     /* n:"ExternSheet", */
     f: parse_ExternSheet
   },
-  /*::[*/
   24: {
     /* n:"Lbl", */
     f: parse_Lbl
   },
-  /*::[*/
   25: {
     /* n:"WinProtect", */
     f: parsebool
   },
-  /*::[*/
   26: {
     /* n:"VerticalPageBreaks", */
   },
-  /*::[*/
   27: {
     /* n:"HorizontalPageBreaks", */
   },
-  /*::[*/
   28: {
     /* n:"Note", */
     f: parse_Note
   },
-  /*::[*/
   29: {
     /* n:"Selection", */
   },
-  /*::[*/
   34: {
     /* n:"Date1904", */
     f: parsebool
   },
-  /*::[*/
   35: {
     /* n:"ExternName", */
     f: parse_ExternName
   },
-  /*::[*/
   38: {
     /* n:"LeftMargin", */
     f: parse_Xnum
   },
   // *
-  /*::[*/
   39: {
     /* n:"RightMargin", */
     f: parse_Xnum
   },
   // *
-  /*::[*/
   40: {
     /* n:"TopMargin", */
     f: parse_Xnum
   },
   // *
-  /*::[*/
   41: {
     /* n:"BottomMargin", */
     f: parse_Xnum
   },
   // *
-  /*::[*/
   42: {
     /* n:"PrintRowCol", */
     f: parsebool
   },
-  /*::[*/
   43: {
     /* n:"PrintGrid", */
     f: parsebool
   },
-  /*::[*/
   47: {
     /* n:"FilePass", */
     f: parse_FilePass
   },
-  /*::[*/
   49: {
     /* n:"Font", */
     f: parse_Font
   },
-  /*::[*/
   51: {
     /* n:"PrintSize", */
     f: parseuint16
   },
-  /*::[*/
   60: {
     /* n:"Continue", */
   },
-  /*::[*/
   61: {
     /* n:"Window1", */
     f: parse_Window1
   },
-  /*::[*/
   64: {
     /* n:"Backup", */
     f: parsebool
   },
-  /*::[*/
   65: {
     /* n:"Pane", */
     f: parse_Pane
   },
-  /*::[*/
   66: {
     /* n:"CodePage", */
     f: parseuint16
   },
-  /*::[*/
   77: {
     /* n:"Pls", */
   },
-  /*::[*/
   80: {
     /* n:"DCon", */
   },
-  /*::[*/
   81: {
     /* n:"DConRef", */
   },
-  /*::[*/
   82: {
     /* n:"DConName", */
   },
-  /*::[*/
   85: {
     /* n:"DefColWidth", */
     f: parseuint16
   },
-  /*::[*/
   89: {
     /* n:"XCT", */
   },
-  /*::[*/
   90: {
     /* n:"CRN", */
   },
-  /*::[*/
   91: {
     /* n:"FileSharing", */
   },
-  /*::[*/
   92: {
     /* n:"WriteAccess", */
     f: parse_WriteAccess
   },
-  /*::[*/
   93: {
     /* n:"Obj", */
     f: parse_Obj
   },
-  /*::[*/
   94: {
     /* n:"Uncalced", */
   },
-  /*::[*/
   95: {
     /* n:"CalcSaveRecalc", */
     f: parsebool
   },
   //
-  /*::[*/
   96: {
     /* n:"Template", */
   },
-  /*::[*/
   97: {
     /* n:"Intl", */
   },
-  /*::[*/
   99: {
     /* n:"ObjProtect", */
     f: parsebool
   },
-  /*::[*/
   125: {
     /* n:"ColInfo", */
     f: parse_ColInfo
   },
-  /*::[*/
   128: {
     /* n:"Guts", */
     f: parse_Guts
   },
-  /*::[*/
   129: {
     /* n:"WsBool", */
     f: parse_WsBool
   },
-  /*::[*/
   130: {
     /* n:"GridSet", */
     f: parseuint16
   },
-  /*::[*/
   131: {
     /* n:"HCenter", */
     f: parsebool
   },
-  /*::[*/
   132: {
     /* n:"VCenter", */
     f: parsebool
   },
-  /*::[*/
   133: {
     /* n:"BoundSheet8", */
     f: parse_BoundSheet8
   },
-  /*::[*/
   134: {
     /* n:"WriteProtect", */
   },
-  /*::[*/
   140: {
     /* n:"Country", */
     f: parse_Country
   },
-  /*::[*/
   141: {
     /* n:"HideObj", */
     f: parseuint16
   },
-  /*::[*/
   144: {
     /* n:"Sort", */
   },
-  /*::[*/
   146: {
     /* n:"Palette", */
     f: parse_Palette
   },
-  /*::[*/
   151: {
     /* n:"Sync", */
   },
-  /*::[*/
   152: {
     /* n:"LPr", */
   },
-  /*::[*/
   153: {
     /* n:"DxGCol", */
   },
-  /*::[*/
   154: {
     /* n:"FnGroupName", */
   },
-  /*::[*/
   155: {
     /* n:"FilterMode", */
   },
-  /*::[*/
   156: {
     /* n:"BuiltInFnGroupCount", */
     f: parseuint16
   },
-  /*::[*/
   157: {
     /* n:"AutoFilterInfo", */
   },
-  /*::[*/
   158: {
     /* n:"AutoFilter", */
   },
-  /*::[*/
   160: {
     /* n:"Scl", */
     f: parse_Scl
   },
-  /*::[*/
   161: {
     /* n:"Setup", */
     f: parse_Setup
   },
-  /*::[*/
   174: {
     /* n:"ScenMan", */
   },
-  /*::[*/
   175: {
     /* n:"SCENARIO", */
   },
-  /*::[*/
   176: {
     /* n:"SxView", */
   },
-  /*::[*/
   177: {
     /* n:"Sxvd", */
   },
-  /*::[*/
   178: {
     /* n:"SXVI", */
   },
-  /*::[*/
   180: {
     /* n:"SxIvd", */
   },
-  /*::[*/
   181: {
     /* n:"SXLI", */
   },
-  /*::[*/
   182: {
     /* n:"SXPI", */
   },
-  /*::[*/
   184: {
     /* n:"DocRoute", */
   },
-  /*::[*/
   185: {
     /* n:"RecipName", */
   },
-  /*::[*/
   189: {
     /* n:"MulRk", */
     f: parse_MulRk
   },
-  /*::[*/
   190: {
     /* n:"MulBlank", */
     f: parse_MulBlank
   },
-  /*::[*/
   193: {
     /* n:"Mms", */
     f: parsenoop2
   },
-  /*::[*/
   197: {
     /* n:"SXDI", */
   },
-  /*::[*/
   198: {
     /* n:"SXDB", */
   },
-  /*::[*/
   199: {
     /* n:"SXFDB", */
   },
-  /*::[*/
   200: {
     /* n:"SXDBB", */
   },
-  /*::[*/
   201: {
     /* n:"SXNum", */
   },
-  /*::[*/
   202: {
     /* n:"SxBool", */
     f: parsebool
   },
-  /*::[*/
   203: {
     /* n:"SxErr", */
   },
-  /*::[*/
   204: {
     /* n:"SXInt", */
   },
-  /*::[*/
   205: {
     /* n:"SXString", */
   },
-  /*::[*/
   206: {
     /* n:"SXDtr", */
   },
-  /*::[*/
   207: {
     /* n:"SxNil", */
   },
-  /*::[*/
   208: {
     /* n:"SXTbl", */
   },
-  /*::[*/
   209: {
     /* n:"SXTBRGIITM", */
   },
-  /*::[*/
   210: {
     /* n:"SxTbpg", */
   },
-  /*::[*/
   211: {
     /* n:"ObProj", */
   },
-  /*::[*/
   213: {
     /* n:"SXStreamID", */
   },
-  /*::[*/
   215: {
     /* n:"DBCell", */
   },
-  /*::[*/
   216: {
     /* n:"SXRng", */
   },
-  /*::[*/
   217: {
     /* n:"SxIsxoper", */
   },
-  /*::[*/
   218: {
     /* n:"BookBool", */
     f: parseuint16
   },
-  /*::[*/
   220: {
     /* n:"DbOrParamQry", */
   },
-  /*::[*/
   221: {
     /* n:"ScenarioProtect", */
     f: parsebool
   },
-  /*::[*/
   222: {
     /* n:"OleObjectSize", */
   },
-  /*::[*/
   224: {
     /* n:"XF", */
     f: parse_XF
   },
-  /*::[*/
   225: {
     /* n:"InterfaceHdr", */
     f: parse_InterfaceHdr
   },
-  /*::[*/
   226: {
     /* n:"InterfaceEnd", */
     f: parsenoop2
   },
-  /*::[*/
   227: {
     /* n:"SXVS", */
   },
-  /*::[*/
   229: {
     /* n:"MergeCells", */
     f: parse_MergeCells
   },
-  /*::[*/
   233: {
     /* n:"BkHim", */
   },
-  /*::[*/
   235: {
     /* n:"MsoDrawingGroup", */
   },
-  /*::[*/
   236: {
     /* n:"MsoDrawing", */
   },
-  /*::[*/
   237: {
     /* n:"MsoDrawingSelection", */
   },
-  /*::[*/
   239: {
     /* n:"PhoneticInfo", */
   },
-  /*::[*/
   240: {
     /* n:"SxRule", */
   },
-  /*::[*/
   241: {
     /* n:"SXEx", */
   },
-  /*::[*/
   242: {
     /* n:"SxFilt", */
   },
-  /*::[*/
   244: {
     /* n:"SxDXF", */
   },
-  /*::[*/
   245: {
     /* n:"SxItm", */
   },
-  /*::[*/
   246: {
     /* n:"SxName", */
   },
-  /*::[*/
   247: {
     /* n:"SxSelect", */
   },
-  /*::[*/
   248: {
     /* n:"SXPair", */
   },
-  /*::[*/
   249: {
     /* n:"SxFmla", */
   },
-  /*::[*/
   251: {
     /* n:"SxFormat", */
   },
-  /*::[*/
   252: {
     /* n:"SST", */
     f: parse_SST
   },
-  /*::[*/
   253: {
     /* n:"LabelSst", */
     f: parse_LabelSst
   },
-  /*::[*/
   255: {
     /* n:"ExtSST", */
     f: parse_ExtSST
   },
-  /*::[*/
   256: {
     /* n:"SXVDEx", */
   },
-  /*::[*/
   259: {
     /* n:"SXFormula", */
   },
-  /*::[*/
   290: {
     /* n:"SXDBEx", */
   },
-  /*::[*/
   311: {
     /* n:"RRDInsDel", */
   },
-  /*::[*/
   312: {
     /* n:"RRDHead", */
   },
-  /*::[*/
   315: {
     /* n:"RRDChgCell", */
   },
-  /*::[*/
   317: {
     /* n:"RRTabId", */
     f: parseuint16a
   },
-  /*::[*/
   318: {
     /* n:"RRDRenSheet", */
   },
-  /*::[*/
   319: {
     /* n:"RRSort", */
   },
-  /*::[*/
   320: {
     /* n:"RRDMove", */
   },
-  /*::[*/
   330: {
     /* n:"RRFormat", */
   },
-  /*::[*/
   331: {
     /* n:"RRAutoFmt", */
   },
-  /*::[*/
   333: {
     /* n:"RRInsertSh", */
   },
-  /*::[*/
   334: {
     /* n:"RRDMoveBegin", */
   },
-  /*::[*/
   335: {
     /* n:"RRDMoveEnd", */
   },
-  /*::[*/
   336: {
     /* n:"RRDInsDelBegin", */
   },
-  /*::[*/
   337: {
     /* n:"RRDInsDelEnd", */
   },
-  /*::[*/
   338: {
     /* n:"RRDConflict", */
   },
-  /*::[*/
   339: {
     /* n:"RRDDefName", */
   },
-  /*::[*/
   340: {
     /* n:"RRDRstEtxp", */
   },
-  /*::[*/
   351: {
     /* n:"LRng", */
   },
-  /*::[*/
   352: {
     /* n:"UsesELFs", */
     f: parsebool
   },
-  /*::[*/
   353: {
     /* n:"DSF", */
     f: parsenoop2
   },
-  /*::[*/
   401: {
     /* n:"CUsr", */
   },
-  /*::[*/
   402: {
     /* n:"CbUsr", */
   },
-  /*::[*/
   403: {
     /* n:"UsrInfo", */
   },
-  /*::[*/
   404: {
     /* n:"UsrExcl", */
   },
-  /*::[*/
   405: {
     /* n:"FileLock", */
   },
-  /*::[*/
   406: {
     /* n:"RRDInfo", */
   },
-  /*::[*/
   407: {
     /* n:"BCUsrs", */
   },
-  /*::[*/
   408: {
     /* n:"UsrChk", */
   },
-  /*::[*/
   425: {
     /* n:"UserBView", */
   },
-  /*::[*/
   426: {
     /* n:"UserSViewBegin", */
   },
-  /*::[*/
   427: {
     /* n:"UserSViewEnd", */
   },
-  /*::[*/
   428: {
     /* n:"RRDUserView", */
   },
-  /*::[*/
   429: {
     /* n:"Qsi", */
   },
-  /*::[*/
   430: {
     /* n:"SupBook", */
     f: parse_SupBook
   },
-  /*::[*/
   431: {
     /* n:"Prot4Rev", */
     f: parsebool
   },
-  /*::[*/
   432: {
     /* n:"CondFmt", */
   },
-  /*::[*/
   433: {
     /* n:"CF", */
   },
-  /*::[*/
   434: {
     /* n:"DVal", */
   },
-  /*::[*/
   437: {
     /* n:"DConBin", */
   },
-  /*::[*/
   438: {
     /* n:"TxO", */
     f: parse_TxO
   },
-  /*::[*/
   439: {
     /* n:"RefreshAll", */
     f: parsebool
   },
   //
-  /*::[*/
   440: {
     /* n:"HLink", */
     f: parse_HLink
   },
-  /*::[*/
   441: {
     /* n:"Lel", */
   },
-  /*::[*/
   442: {
     /* n:"CodeName", */
     f: parse_XLUnicodeString
   },
-  /*::[*/
   443: {
     /* n:"SXFDBType", */
   },
-  /*::[*/
   444: {
     /* n:"Prot4RevPass", */
     f: parseuint16
   },
-  /*::[*/
   445: {
     /* n:"ObNoMacros", */
   },
-  /*::[*/
   446: {
     /* n:"Dv", */
   },
-  /*::[*/
   448: {
     /* n:"Excel9File", */
     f: parsenoop2
   },
-  /*::[*/
   449: {
     /* n:"RecalcId", */
     f: parse_RecalcId,
     r: 2
   },
-  /*::[*/
   450: {
     /* n:"EntExU2", */
     f: parsenoop2
   },
-  /*::[*/
   512: {
     /* n:"Dimensions", */
     f: parse_Dimensions
   },
-  /*::[*/
   513: {
     /* n:"Blank", */
     f: parse_Blank
   },
-  /*::[*/
   515: {
     /* n:"Number", */
     f: parse_Number
   },
-  /*::[*/
   516: {
     /* n:"Label", */
     f: parse_Label
   },
-  /*::[*/
   517: {
     /* n:"BoolErr", */
     f: parse_BoolErr
   },
-  /*::[*/
   519: {
     /* n:"String", */
     f: parse_String
   },
-  /*::[*/
   520: {
     /* n:"Row", */
     f: parse_Row
   },
-  /*::[*/
   523: {
     /* n:"Index", */
   },
-  /*::[*/
   545: {
     /* n:"Array", */
     f: parse_Array
   },
-  /*::[*/
   549: {
     /* n:"DefaultRowHeight", */
     f: parse_DefaultRowHeight
   },
-  /*::[*/
   566: {
     /* n:"Table", */
   },
-  /*::[*/
   574: {
     /* n:"Window2", */
     f: parse_Window2
   },
-  /*::[*/
   638: {
     /* n:"RK", */
     f: parse_RK
   },
-  /*::[*/
   659: {
     /* n:"Style", */
   },
-  /*::[*/
   1048: {
     /* n:"BigName", */
   },
-  /*::[*/
   1054: {
     /* n:"Format", */
     f: parse_Format
   },
-  /*::[*/
   1084: {
     /* n:"ContinueBigName", */
   },
-  /*::[*/
   1212: {
     /* n:"ShrFmla", */
     f: parse_ShrFmla
   },
-  /*::[*/
   2048: {
     /* n:"HLinkTooltip", */
     f: parse_HLinkTooltip
   },
-  /*::[*/
   2049: {
     /* n:"WebPub", */
   },
-  /*::[*/
   2050: {
     /* n:"QsiSXTag", */
   },
-  /*::[*/
   2051: {
     /* n:"DBQueryExt", */
   },
-  /*::[*/
   2052: {
     /* n:"ExtString", */
   },
-  /*::[*/
   2053: {
     /* n:"TxtQry", */
   },
-  /*::[*/
   2054: {
     /* n:"Qsir", */
   },
-  /*::[*/
   2055: {
     /* n:"Qsif", */
   },
-  /*::[*/
   2056: {
     /* n:"RRDTQSIF", */
   },
-  /*::[*/
   2057: {
     /* n:"BOF", */
     f: parse_BOF
   },
-  /*::[*/
   2058: {
     /* n:"OleDbConn", */
   },
-  /*::[*/
   2059: {
     /* n:"WOpt", */
   },
-  /*::[*/
   2060: {
     /* n:"SXViewEx", */
   },
-  /*::[*/
   2061: {
     /* n:"SXTH", */
   },
-  /*::[*/
   2062: {
     /* n:"SXPIEx", */
   },
-  /*::[*/
   2063: {
     /* n:"SXVDTEx", */
   },
-  /*::[*/
   2064: {
     /* n:"SXViewEx9", */
   },
-  /*::[*/
   2066: {
     /* n:"ContinueFrt", */
   },
-  /*::[*/
   2067: {
     /* n:"RealTimeData", */
   },
-  /*::[*/
   2128: {
     /* n:"ChartFrtInfo", */
   },
-  /*::[*/
   2129: {
     /* n:"FrtWrapper", */
   },
-  /*::[*/
   2130: {
     /* n:"StartBlock", */
   },
-  /*::[*/
   2131: {
     /* n:"EndBlock", */
   },
-  /*::[*/
   2132: {
     /* n:"StartObject", */
   },
-  /*::[*/
   2133: {
     /* n:"EndObject", */
   },
-  /*::[*/
   2134: {
     /* n:"CatLab", */
   },
-  /*::[*/
   2135: {
     /* n:"YMult", */
   },
-  /*::[*/
   2136: {
     /* n:"SXViewLink", */
   },
-  /*::[*/
   2137: {
     /* n:"PivotChartBits", */
   },
-  /*::[*/
   2138: {
     /* n:"FrtFontList", */
   },
-  /*::[*/
   2146: {
     /* n:"SheetExt", */
   },
-  /*::[*/
   2147: {
     /* n:"BookExt", */
     r: 12
   },
-  /*::[*/
   2148: {
     /* n:"SXAddl", */
   },
-  /*::[*/
   2149: {
     /* n:"CrErr", */
   },
-  /*::[*/
   2150: {
     /* n:"HFPicture", */
   },
-  /*::[*/
   2151: {
     /* n:"FeatHdr", */
     f: parsenoop2
   },
-  /*::[*/
   2152: {
     /* n:"Feat", */
   },
-  /*::[*/
   2154: {
     /* n:"DataLabExt", */
   },
-  /*::[*/
   2155: {
     /* n:"DataLabExtContents", */
   },
-  /*::[*/
   2156: {
     /* n:"CellWatch", */
   },
-  /*::[*/
   2161: {
     /* n:"FeatHdr11", */
   },
-  /*::[*/
   2162: {
     /* n:"Feature11", */
   },
-  /*::[*/
   2164: {
     /* n:"DropDownObjIds", */
   },
-  /*::[*/
   2165: {
     /* n:"ContinueFrt11", */
   },
-  /*::[*/
   2166: {
     /* n:"DConn", */
   },
-  /*::[*/
   2167: {
     /* n:"List12", */
   },
-  /*::[*/
   2168: {
     /* n:"Feature12", */
   },
-  /*::[*/
   2169: {
     /* n:"CondFmt12", */
   },
-  /*::[*/
   2170: {
     /* n:"CF12", */
   },
-  /*::[*/
   2171: {
     /* n:"CFEx", */
   },
-  /*::[*/
   2172: {
     /* n:"XFCRC", */
     f: parse_XFCRC,
     r: 12
   },
-  /*::[*/
   2173: {
     /* n:"XFExt", */
     f: parse_XFExt,
     r: 12
   },
-  /*::[*/
   2174: {
     /* n:"AutoFilter12", */
   },
-  /*::[*/
   2175: {
     /* n:"ContinueFrt12", */
   },
-  /*::[*/
   2180: {
     /* n:"MDTInfo", */
   },
-  /*::[*/
   2181: {
     /* n:"MDXStr", */
   },
-  /*::[*/
   2182: {
     /* n:"MDXTuple", */
   },
-  /*::[*/
   2183: {
     /* n:"MDXSet", */
   },
-  /*::[*/
   2184: {
     /* n:"MDXProp", */
   },
-  /*::[*/
   2185: {
     /* n:"MDXKPI", */
   },
-  /*::[*/
   2186: {
     /* n:"MDB", */
   },
-  /*::[*/
   2187: {
     /* n:"PLV", */
   },
-  /*::[*/
   2188: {
     /* n:"Compat12", */
     f: parsebool,
     r: 12
   },
-  /*::[*/
   2189: {
     /* n:"DXF", */
   },
-  /*::[*/
   2190: {
     /* n:"TableStyles", */
     r: 12
   },
-  /*::[*/
   2191: {
     /* n:"TableStyle", */
   },
-  /*::[*/
   2192: {
     /* n:"TableStyleElement", */
   },
-  /*::[*/
   2194: {
     /* n:"StyleExt", */
   },
-  /*::[*/
   2195: {
     /* n:"NamePublish", */
   },
-  /*::[*/
   2196: {
     /* n:"NameCmt", */
     f: parse_NameCmt,
     r: 12
   },
-  /*::[*/
   2197: {
     /* n:"SortData", */
   },
-  /*::[*/
   2198: {
     /* n:"Theme", */
     f: parse_Theme,
     r: 12
   },
-  /*::[*/
   2199: {
     /* n:"GUIDTypeLib", */
   },
-  /*::[*/
   2200: {
     /* n:"FnGrp12", */
   },
-  /*::[*/
   2201: {
     /* n:"NameFnGrp12", */
   },
-  /*::[*/
   2202: {
     /* n:"MTRSettings", */
     f: parse_MTRSettings,
     r: 12
   },
-  /*::[*/
   2203: {
     /* n:"CompressPictures", */
     f: parsenoop2
   },
-  /*::[*/
   2204: {
     /* n:"HeaderFooter", */
   },
-  /*::[*/
   2205: {
     /* n:"CrtLayout12", */
   },
-  /*::[*/
   2206: {
     /* n:"CrtMlFrt", */
   },
-  /*::[*/
   2207: {
     /* n:"CrtMlFrtContinue", */
   },
-  /*::[*/
   2211: {
     /* n:"ForceFullCalculation", */
     f: parse_ForceFullCalculation
   },
-  /*::[*/
   2212: {
     /* n:"ShapePropsStream", */
   },
-  /*::[*/
   2213: {
     /* n:"TextPropsStream", */
   },
-  /*::[*/
   2214: {
     /* n:"RichTextStream", */
   },
-  /*::[*/
   2215: {
     /* n:"CrtLayout12A", */
   },
-  /*::[*/
   4097: {
     /* n:"Units", */
   },
-  /*::[*/
   4098: {
     /* n:"Chart", */
   },
-  /*::[*/
   4099: {
     /* n:"Series", */
   },
-  /*::[*/
   4102: {
     /* n:"DataFormat", */
   },
-  /*::[*/
   4103: {
     /* n:"LineFormat", */
   },
-  /*::[*/
   4105: {
     /* n:"MarkerFormat", */
   },
-  /*::[*/
   4106: {
     /* n:"AreaFormat", */
   },
-  /*::[*/
   4107: {
     /* n:"PieFormat", */
   },
-  /*::[*/
   4108: {
     /* n:"AttachedLabel", */
   },
-  /*::[*/
   4109: {
     /* n:"SeriesText", */
   },
-  /*::[*/
   4116: {
     /* n:"ChartFormat", */
   },
-  /*::[*/
   4117: {
     /* n:"Legend", */
   },
-  /*::[*/
   4118: {
     /* n:"SeriesList", */
   },
-  /*::[*/
   4119: {
     /* n:"Bar", */
   },
-  /*::[*/
   4120: {
     /* n:"Line", */
   },
-  /*::[*/
   4121: {
     /* n:"Pie", */
   },
-  /*::[*/
   4122: {
     /* n:"Area", */
   },
-  /*::[*/
   4123: {
     /* n:"Scatter", */
   },
-  /*::[*/
   4124: {
     /* n:"CrtLine", */
   },
-  /*::[*/
   4125: {
     /* n:"Axis", */
   },
-  /*::[*/
   4126: {
     /* n:"Tick", */
   },
-  /*::[*/
   4127: {
     /* n:"ValueRange", */
   },
-  /*::[*/
   4128: {
     /* n:"CatSerRange", */
   },
-  /*::[*/
   4129: {
     /* n:"AxisLine", */
   },
-  /*::[*/
   4130: {
     /* n:"CrtLink", */
   },
-  /*::[*/
   4132: {
     /* n:"DefaultText", */
   },
-  /*::[*/
   4133: {
     /* n:"Text", */
   },
-  /*::[*/
   4134: {
     /* n:"FontX", */
     f: parseuint16
   },
-  /*::[*/
   4135: {
     /* n:"ObjectLink", */
   },
-  /*::[*/
   4146: {
     /* n:"Frame", */
   },
-  /*::[*/
   4147: {
     /* n:"Begin", */
   },
-  /*::[*/
   4148: {
     /* n:"End", */
   },
-  /*::[*/
   4149: {
     /* n:"PlotArea", */
   },
-  /*::[*/
   4154: {
     /* n:"Chart3d", */
   },
-  /*::[*/
   4156: {
     /* n:"PicF", */
   },
-  /*::[*/
   4157: {
     /* n:"DropBar", */
   },
-  /*::[*/
   4158: {
     /* n:"Radar", */
   },
-  /*::[*/
   4159: {
     /* n:"Surf", */
   },
-  /*::[*/
   4160: {
     /* n:"RadarArea", */
   },
-  /*::[*/
   4161: {
     /* n:"AxisParent", */
   },
-  /*::[*/
   4163: {
     /* n:"LegendException", */
   },
-  /*::[*/
   4164: {
     /* n:"ShtProps", */
     f: parse_ShtProps
   },
-  /*::[*/
   4165: {
     /* n:"SerToCrt", */
   },
-  /*::[*/
   4166: {
     /* n:"AxesUsed", */
   },
-  /*::[*/
   4168: {
     /* n:"SBaseRef", */
   },
-  /*::[*/
   4170: {
     /* n:"SerParent", */
   },
-  /*::[*/
   4171: {
     /* n:"SerAuxTrend", */
   },
-  /*::[*/
   4174: {
     /* n:"IFmtRecord", */
   },
-  /*::[*/
   4175: {
     /* n:"Pos", */
   },
-  /*::[*/
   4176: {
     /* n:"AlRuns", */
   },
-  /*::[*/
   4177: {
     /* n:"BRAI", */
   },
-  /*::[*/
   4187: {
     /* n:"SerAuxErrBar", */
   },
-  /*::[*/
   4188: {
     /* n:"ClrtClient", */
     f: parse_ClrtClient
   },
-  /*::[*/
   4189: {
     /* n:"SerFmt", */
   },
-  /*::[*/
   4191: {
     /* n:"Chart3DBarShape", */
   },
-  /*::[*/
   4192: {
     /* n:"Fbi", */
   },
-  /*::[*/
   4193: {
     /* n:"BopPop", */
   },
-  /*::[*/
   4194: {
     /* n:"AxcExt", */
   },
-  /*::[*/
   4195: {
     /* n:"Dat", */
   },
-  /*::[*/
   4196: {
     /* n:"PlotGrowth", */
   },
-  /*::[*/
   4197: {
     /* n:"SIIndex", */
   },
-  /*::[*/
   4198: {
     /* n:"GelFrame", */
   },
-  /*::[*/
   4199: {
     /* n:"BopPopCustom", */
   },
-  /*::[*/
   4200: {
     /* n:"Fbi2", */
   },
-  /*::[*/
   0: {
     /* n:"Dimensions", */
     f: parse_Dimensions
   },
-  /*::[*/
   1: {
     /* n:"BIFF2BLANK", */
   },
-  /*::[*/
   2: {
     /* n:"BIFF2INT", */
     f: parse_BIFF2INT
   },
-  /*::[*/
   3: {
     /* n:"BIFF2NUM", */
     f: parse_BIFF2NUM
   },
-  /*::[*/
   4: {
     /* n:"BIFF2STR", */
     f: parse_BIFF2STR
   },
-  /*::[*/
   5: {
-    /* n:"BoolErr", */
-    f: parse_BoolErr
+    /* n:"BIFF2BOOLERR", */
+    f: parse_BIFF2BOOLERR
   },
-  /*::[*/
   7: {
     /* n:"String", */
     f: parse_BIFF2STRING
   },
-  /*::[*/
   8: {
     /* n:"BIFF2ROW", */
   },
-  /*::[*/
   9: {
     /* n:"BOF", */
     f: parse_BOF
   },
-  /*::[*/
   11: {
     /* n:"Index", */
   },
-  /*::[*/
   22: {
     /* n:"ExternCount", */
     f: parseuint16
   },
-  /*::[*/
   30: {
     /* n:"BIFF2FORMAT", */
     f: parse_BIFF2Format
   },
-  /*::[*/
   31: {
     /* n:"BIFF2FMTCNT", */
   },
   /* 16-bit cnt of BIFF2FORMAT records */
-  /*::[*/
   32: {
     /* n:"BIFF2COLINFO", */
   },
-  /*::[*/
   33: {
     /* n:"Array", */
     f: parse_Array
   },
-  /*::[*/
   36: {
     /* n:"COLWIDTH", */
   },
-  /*::[*/
   37: {
     /* n:"DefaultRowHeight", */
     f: parse_DefaultRowHeight
   },
-  // 0x2c ??
-  // 0x2d ??
-  // 0x2e ??
-  // 0x30 FONTCOUNT: number of fonts
-  /*::[*/
+  // 0x002c ??
+  // 0x002d ??
+  // 0x002e ??
+  // 0x0030 FONTCOUNT: number of fonts
   50: {
     /* n:"BIFF2FONTXTRA", */
     f: parse_BIFF2FONTXTRA
   },
-  // 0x35: INFOOPTS
-  // 0x36: TABLE (BIFF2 only)
-  // 0x37: TABLE2 (BIFF2 only)
-  // 0x38: WNDESK
-  // 0x39 ??
-  // 0x3a: BEGINPREF
-  // 0x3b: ENDPREF
-  /*::[*/
+  // 0x0035: INFOOPTS
+  // 0x0036: TABLE (BIFF2 only)
+  // 0x0037: TABLE2 (BIFF2 only)
+  // 0x0038: WNDESK
+  // 0x0039 ??
+  // 0x003a: BEGINPREF
+  // 0x003b: ENDPREF
   62: {
     /* n:"BIFF2WINDOW2", */
   },
-  // 0x3f ??
-  // 0x46: SHOWSCROLL
-  // 0x47: SHOWFORMULA
-  // 0x48: STATUSBAR
-  // 0x49: SHORTMENUS
-  // 0x4A:
-  // 0x4B:
-  // 0x4C:
-  // 0x4E:
-  // 0x4F:
-  // 0x58: TOOLBAR (BIFF3)
+  // 0x003f ??
+  // 0x0046: SHOWSCROLL
+  // 0x0047: SHOWFORMULA
+  // 0x0048: STATUSBAR
+  // 0x0049: SHORTMENUS
+  // 0x004A:
+  // 0x004B:
+  // 0x004C:
+  // 0x004E:
+  // 0x004F:
+  // 0x0058: TOOLBAR (BIFF3)
   /* - - - */
-  /*::[*/
   52: {
     /* n:"DDEObjName", */
   },
-  /*::[*/
   67: {
     /* n:"BIFF2XF", */
+    f: parse_BIFF2XF
   },
-  /*::[*/
   68: {
     /* n:"BIFF2XFINDEX", */
     f: parseuint16
   },
-  /*::[*/
   69: {
     /* n:"BIFF2FONTCLR", */
   },
-  /*::[*/
   86: {
     /* n:"BIFF4FMTCNT", */
   },
   /* 16-bit cnt, similar to BIFF2 */
-  /*::[*/
   126: {
     /* n:"RK", */
   },
   /* Not necessarily same as 0x027e */
-  /*::[*/
   127: {
     /* n:"ImData", */
     f: parse_ImData
   },
-  /*::[*/
   135: {
     /* n:"Addin", */
   },
-  /*::[*/
   136: {
     /* n:"Edg", */
   },
-  /*::[*/
   137: {
     /* n:"Pub", */
   },
   // 0x8A
   // 0x8B LH: alternate menu key flag (BIFF3/4)
   // 0x8E
-  // 0x8F
-  /*::[*/
+  143: {
+    /* n:"BIFF4SheetInfo", */
+    f: parse_BIFF4SheetInfo
+  },
   145: {
     /* n:"Sub", */
   },
   // 0x93 STYLE
-  /*::[*/
   148: {
     /* n:"LHRecord", */
   },
-  /*::[*/
   149: {
     /* n:"LHNGraph", */
   },
-  /*::[*/
   150: {
     /* n:"Sound", */
   },
   // 0xA2 FNPROTO: function prototypes (BIFF4)
   // 0xA3
   // 0xA8
-  /*::[*/
   169: {
     /* n:"CoordList", */
   },
-  /*::[*/
   171: {
     /* n:"GCW", */
   },
-  /*::[*/
   188: {
     /* n:"ShrFmla", */
   },
   /* Not necessarily same as 0x04bc */
-  /*::[*/
   191: {
     /* n:"ToolbarHdr", */
   },
-  /*::[*/
   192: {
     /* n:"ToolbarEnd", */
   },
-  /*::[*/
   194: {
     /* n:"AddMenu", */
   },
-  /*::[*/
   195: {
     /* n:"DelMenu", */
   },
-  /*::[*/
   214: {
     /* n:"RString", */
     f: parse_RString
   },
-  /*::[*/
   223: {
     /* n:"UDDesc", */
   },
-  /*::[*/
   234: {
     /* n:"TabIdConf", */
   },
-  /*::[*/
   354: {
     /* n:"XL5Modify", */
   },
-  /*::[*/
   421: {
     /* n:"FileSharing2", */
   },
-  /*::[*/
   518: {
     /* n:"Formula", */
     f: parse_Formula
   },
-  /*::[*/
   521: {
     /* n:"BOF", */
     f: parse_BOF
   },
-  /*::[*/
   536: {
     /* n:"Lbl", */
     f: parse_Lbl
   },
-  /*::[*/
   547: {
     /* n:"ExternName", */
     f: parse_ExternName
   },
-  /*::[*/
   561: {
     /* n:"Font", */
   },
-  /*::[*/
   579: {
     /* n:"BIFF3XF", */
+    f: parse_BIFF3XF
   },
-  /*::[*/
   1030: {
     /* n:"Formula", */
     f: parse_Formula
   },
-  /*::[*/
   1033: {
     /* n:"BOF", */
     f: parse_BOF
   },
-  /*::[*/
   1091: {
     /* n:"BIFF4XF", */
+    f: parse_BIFF4XF
   },
-  /*::[*/
   2157: {
     /* n:"FeatInfo", */
   },
-  /*::[*/
   2163: {
     /* n:"FeatInfo11", */
   },
-  /*::[*/
   2177: {
     /* n:"SXAddl12", */
   },
-  /*::[*/
   2240: {
     /* n:"AutoWebPub", */
   },
-  /*::[*/
   2241: {
     /* n:"ListObj", */
   },
-  /*::[*/
   2242: {
     /* n:"ListField", */
   },
-  /*::[*/
   2243: {
     /* n:"ListDV", */
   },
-  /*::[*/
   2244: {
     /* n:"ListCondFmt", */
   },
-  /*::[*/
   2245: {
     /* n:"ListCF", */
   },
-  /*::[*/
   2246: {
     /* n:"FMQry", */
   },
-  /*::[*/
   2247: {
     /* n:"FMSQry", */
   },
-  /*::[*/
   2248: {
     /* n:"PLV", */
   },
-  /*::[*/
   2249: {
     /* n:"LnExt", */
   },
-  /*::[*/
   2250: {
     /* n:"MkrExt", */
   },
-  /*::[*/
   2251: {
     /* n:"CrtCoopt", */
   },
-  /*::[*/
   2262: {
     /* n:"FRTArchId$", */
     r: 12
   },
-  /*::[*/
+  /* --- multiplan 4 records --- */
+  101: {
+    /* n:"", */
+  },
+  // one per window
+  102: {
+    /* n:"", */
+  },
+  // calc settings
+  105: {
+    /* n:"", */
+  },
+  // print header
+  106: {
+    /* n:"", */
+  },
+  // print footer
+  107: {
+    /* n:"", */
+  },
+  // print settings
+  109: {
+    /* n:"", */
+  },
+  // one per window
+  112: {
+    /* n:"", */
+  },
+  // includes default col width
+  114: {
+    /* n:"", */
+  },
+  // includes selected cell
   29282: {}
 };
 function write_biff_rec(ba2, type, payload, length) {
@@ -30666,14 +29954,15 @@ function write_biff_rec(ba2, type, payload, length) {
 }
 function html_to_sheet(str, _opts) {
   var opts = _opts || {};
-  if (DENSE != null && opts.dense == null) opts.dense = DENSE;
-  var ws2 = opts.dense ? [] : {};
-  str = str.replace(/<!--.*?-->/g, "");
+  var dense = opts.dense != null ? opts.dense : DENSE;
+  var ws2 = {};
+  if (dense) ws2["!data"] = [];
+  str = str_remove_ng(str, "<!--", "-->");
   var mtch = str.match(/<table/i);
   if (!mtch) throw new Error("Invalid HTML: could not find <table>");
   var mtch2 = str.match(/<\/table/i);
   var i3 = mtch.index, j3 = mtch2 && mtch2.index || str.length;
-  var rows = split_regex(str.slice(i3, j3), /(:?<tr[^>]*>)/i, "<tr>");
+  var rows = split_regex(str.slice(i3, j3), /(:?<tr[^<>]*>)/i, "<tr>");
   var R3 = -1, C3 = 0, RS = 0, CS = 0;
   var range = { s: { r: 1e7, c: 1e7 }, e: { r: 0, c: 0 } };
   var merges = [];
@@ -30727,12 +30016,18 @@ function html_to_sheet(str, _opts) {
       else if (!isNaN(fuzzynum(m3))) o3 = { t: "n", v: fuzzynum(m3) };
       else if (!isNaN(fuzzydate(m3).getDate())) {
         o3 = { t: "d", v: parseDate(m3) };
+        if (opts.UTC === false) o3.v = utc_to_local(o3.v);
         if (!opts.cellDates) o3 = { t: "n", v: datenum(o3.v) };
         o3.z = opts.dateNF || table_fmt[14];
+      } else if (m3.charCodeAt(0) == 35 && RBErr[m3] != null) {
+        o3.t = "e";
+        o3.w = m3;
+        o3.v = RBErr[m3];
       }
-      if (opts.dense) {
-        if (!ws2[R3]) ws2[R3] = [];
-        ws2[R3][C3] = o3;
+      if (o3.cellText !== false) o3.w = m3;
+      if (dense) {
+        if (!ws2["!data"][R3]) ws2["!data"][R3] = [];
+        ws2["!data"][R3][C3] = o3;
       } else ws2[encode_cell({ r: R3, c: C3 })] = o3;
       C3 += CS;
     }
@@ -30744,6 +30039,8 @@ function html_to_sheet(str, _opts) {
 function make_html_row(ws2, r3, R3, o3) {
   var M3 = ws2["!merges"] || [];
   var oo2 = [];
+  var sp = {};
+  var dense = ws2["!data"] != null;
   for (var C3 = r3.s.c; C3 <= r3.e.c; ++C3) {
     var RS = 0, CS = 0;
     for (var j3 = 0; j3 < M3.length; ++j3) {
@@ -30758,18 +30055,22 @@ function make_html_row(ws2, r3, R3, o3) {
       break;
     }
     if (RS < 0) continue;
-    var coord = encode_cell({ r: R3, c: C3 });
-    var cell = o3.dense ? (ws2[R3] || [])[C3] : ws2[coord];
+    var coord = encode_col(C3) + encode_row(R3);
+    var cell = dense ? (ws2["!data"][R3] || [])[C3] : ws2[coord];
+    if (cell && cell.t == "n" && cell.v != null && !isFinite(cell.v)) {
+      if (isNaN(cell.v)) cell = { t: "e", v: 36, w: BErr[36] };
+      else cell = { t: "e", v: 7, w: BErr[7] };
+    }
     var w3 = cell && cell.v != null && (cell.h || escapehtml(cell.w || (format_cell(cell), cell.w) || "")) || "";
-    var sp = {};
+    sp = {};
     if (RS > 1) sp.rowspan = RS;
     if (CS > 1) sp.colspan = CS;
     if (o3.editable) w3 = '<span contenteditable="true">' + w3 + "</span>";
     else if (cell) {
       sp["data-t"] = cell && cell.t || "z";
-      if (cell.v != null) sp["data-v"] = cell.v;
+      if (cell.v != null) sp["data-v"] = escapehtml(cell.v instanceof Date ? cell.v.toISOString() : cell.v);
       if (cell.z != null) sp["data-z"] = cell.z;
-      if (cell.l && (cell.l.Target || "#").charAt(0) != "#") w3 = '<a href="' + cell.l.Target + '">' + w3 + "</a>";
+      if (cell.l && (cell.l.Target || "#").charAt(0) != "#") w3 = '<a href="' + escapehtml(cell.l.Target) + '">' + w3 + "</a>";
     }
     sp.id = (o3.id || "sjs") + "-" + coord;
     oo2.push(writextag("td", w3, sp));
@@ -30780,13 +30081,18 @@ function make_html_row(ws2, r3, R3, o3) {
 var HTML_BEGIN = '<html><head><meta charset="utf-8"/><title>SheetJS Table Export</title></head><body>';
 var HTML_END = "</body></html>";
 function html_to_workbook(str, opts) {
-  var mtch = str.match(/<table[\s\S]*?>[\s\S]*?<\/table>/gi);
+  var mtch = str_match_xml_ig(str, "table");
   if (!mtch || mtch.length == 0) throw new Error("Invalid HTML: could not find <table>");
-  if (mtch.length == 1) return sheet_to_workbook(html_to_sheet(mtch[0], opts), opts);
+  if (mtch.length == 1) {
+    var w3 = sheet_to_workbook(html_to_sheet(mtch[0], opts), opts);
+    w3.bookType = "html";
+    return w3;
+  }
   var wb = book_new();
   mtch.forEach(function(s3, idx) {
     book_append_sheet(wb, html_to_sheet(s3, opts), "Sheet" + (idx + 1));
   });
+  wb.bookType = "html";
   return wb;
 }
 function make_html_preamble(ws2, R3, o3) {
@@ -30798,16 +30104,19 @@ function sheet_to_html(ws2, opts) {
   var header = o3.header != null ? o3.header : HTML_BEGIN;
   var footer = o3.footer != null ? o3.footer : HTML_END;
   var out = [header];
-  var r3 = decode_range(ws2["!ref"]);
-  o3.dense = Array.isArray(ws2);
+  var r3 = decode_range(ws2["!ref"] || "A1");
   out.push(make_html_preamble(ws2, r3, o3));
-  for (var R3 = r3.s.r; R3 <= r3.e.r; ++R3) out.push(make_html_row(ws2, r3, R3, o3));
+  if (ws2["!ref"]) for (var R3 = r3.s.r; R3 <= r3.e.r; ++R3) out.push(make_html_row(ws2, r3, R3, o3));
   out.push("</table>" + footer);
   return out.join("");
 }
 function sheet_add_dom(ws2, table, _opts) {
+  var rows = table.rows;
+  if (!rows) {
+    throw "Unsupported origin when " + table.tagName + " is not a TABLE";
+  }
   var opts = _opts || {};
-  if (DENSE != null) opts.dense = DENSE;
+  var dense = ws2["!data"] != null;
   var or_R = 0, or_C = 0;
   if (opts.origin != null) {
     if (typeof opts.origin == "number") or_R = opts.origin;
@@ -30817,7 +30126,6 @@ function sheet_add_dom(ws2, table, _opts) {
       or_C = _origin.c;
     }
   }
-  var rows = table.getElementsByTagName("tr");
   var sheetRows = Math.min(opts.sheetRows || 1e7, rows.length);
   var range = { s: { r: 0, c: 0 }, e: { r: or_R, c: or_C } };
   if (ws2["!ref"]) {
@@ -30838,7 +30146,7 @@ function sheet_add_dom(ws2, table, _opts) {
       if (opts.display) continue;
       rowinfo[R3] = { hidden: true };
     }
-    var elts = row.children;
+    var elts = row.cells;
     for (_C = C3 = 0; _C < elts.length; ++_C) {
       var elt = elts[_C];
       if (opts.display && is_dom_element_hidden(elt)) continue;
@@ -30858,14 +30166,16 @@ function sheet_add_dom(ws2, table, _opts) {
       if (v3 != null) {
         if (v3.length == 0) o3.t = _t3 || "z";
         else if (opts.raw || v3.trim().length == 0 || _t3 == "s") {
-        } else if (v3 === "TRUE") o3 = { t: "b", v: true };
+        } else if (_t3 == "e" && BErr[+v3]) o3 = { t: "e", v: +v3, w: BErr[+v3] };
+        else if (v3 === "TRUE") o3 = { t: "b", v: true };
         else if (v3 === "FALSE") o3 = { t: "b", v: false };
         else if (!isNaN(fuzzynum(v3))) o3 = { t: "n", v: fuzzynum(v3) };
         else if (!isNaN(fuzzydate(v3).getDate())) {
           o3 = { t: "d", v: parseDate(v3) };
+          if (opts.UTC) o3.v = local_to_utc(o3.v);
           if (!opts.cellDates) o3 = { t: "n", v: datenum(o3.v) };
           o3.z = opts.dateNF || table_fmt[14];
-        }
+        } else if (v3.charCodeAt(0) == 35 && RBErr[v3] != null) o3 = { t: "e", v: RBErr[v3], w: v3 };
       }
       if (o3.z === void 0 && z3 != null) o3.z = z3;
       var l3 = "", Aelts = elt.getElementsByTagName("A");
@@ -30875,10 +30185,10 @@ function sheet_add_dom(ws2, table, _opts) {
           if (l3.charAt(0) != "#") break;
         }
       }
-      if (l3 && l3.charAt(0) != "#") o3.l = { Target: l3 };
-      if (opts.dense) {
-        if (!ws2[R3 + or_R]) ws2[R3 + or_R] = [];
-        ws2[R3 + or_R][C3 + or_C] = o3;
+      if (l3 && l3.charAt(0) != "#" && l3.slice(0, 11).toLowerCase() != "javascript:") o3.l = { Target: l3 };
+      if (dense) {
+        if (!ws2["!data"][R3 + or_R]) ws2["!data"][R3 + or_R] = [];
+        ws2["!data"][R3 + or_R][C3 + or_C] = o3;
       } else ws2[encode_cell({ c: C3 + or_C, r: R3 + or_R })] = o3;
       if (range.e.c < C3 + or_C) range.e.c = C3 + or_C;
       C3 += CS;
@@ -30893,11 +30203,13 @@ function sheet_add_dom(ws2, table, _opts) {
 }
 function parse_dom_table(table, _opts) {
   var opts = _opts || {};
-  var ws2 = opts.dense ? [] : {};
+  var ws2 = {};
+  if (opts.dense) ws2["!data"] = [];
   return sheet_add_dom(ws2, table, _opts);
 }
 function table_to_book(table, opts) {
-  return sheet_to_workbook(parse_dom_table(table, opts), opts);
+  var o3 = sheet_to_workbook(parse_dom_table(table, opts), opts);
+  return o3;
 }
 function is_dom_element_hidden(element) {
   var display = "";
@@ -30914,46 +30226,301 @@ function get_get_computed_style_function(element) {
 function parse_text_p(text) {
   var fixed = text.replace(/[\t\r\n]/g, " ").trim().replace(/ +/g, " ").replace(/<text:s\/>/g, " ").replace(/<text:s text:c="(\d+)"\/>/g, function($$, $1) {
     return Array(parseInt($1, 10) + 1).join(" ");
-  }).replace(/<text:tab[^>]*\/>/g, "	").replace(/<text:line-break\/>/g, "\n");
-  var v3 = unescapexml(fixed.replace(/<[^>]*>/g, ""));
+  }).replace(/<text:tab[^<>]*\/>/g, "	").replace(/<text:line-break\/>/g, "\n");
+  var v3 = unescapexml(fixed.replace(/<[^<>]*>/g, ""));
   return [v3];
 }
-var number_formats_ods = {
-  /* ods name: [short ssf fmt, long ssf fmt] */
-  day: ["d", "dd"],
-  month: ["m", "mm"],
-  year: ["y", "yy"],
-  hours: ["h", "hh"],
-  minutes: ["m", "mm"],
-  seconds: ["s", "ss"],
-  "am-pm": ["A/P", "AM/PM"],
-  "day-of-week": ["ddd", "dddd"],
-  era: ["e", "ee"],
-  /* there is no native representation of LO "Q" format */
-  quarter: ["\\Qm", 'm\\"th quarter"']
-};
-function parse_content_xml(d3, _opts) {
+function parse_ods_styles(d3, _opts, _nfm) {
+  var number_format_map = _nfm || {};
+  var str = xlml_normalize(d3);
+  xlmlregex.lastIndex = 0;
+  str = remove_doctype(str_remove_ng(str, "<!--", "-->"));
+  var Rn2, NFtag, NF = "", tNF = "", y3, etpos = 0, tidx = -1, infmt = false, payload = "";
+  while (Rn2 = xlmlregex.exec(str)) {
+    switch (Rn2[3] = Rn2[3].replace(/_[\s\S]*$/, "")) {
+      /* Number Format Definitions */
+      case "number-style":
+      // <number:number-style> 16.29.2
+      case "currency-style":
+      // <number:currency-style> 16.29.8
+      case "percentage-style":
+      // <number:percentage-style> 16.29.10
+      case "date-style":
+      // <number:date-style> 16.29.11
+      case "time-style":
+      // <number:time-style> 16.29.19
+      case "text-style":
+        if (Rn2[1] === "/") {
+          infmt = false;
+          if (NFtag["truncate-on-overflow"] == "false") {
+            if (NF.match(/h/)) NF = NF.replace(/h+/, "[$&]");
+            else if (NF.match(/m/)) NF = NF.replace(/m+/, "[$&]");
+            else if (NF.match(/s/)) NF = NF.replace(/s+/, "[$&]");
+          }
+          number_format_map[NFtag.name] = NF;
+          NF = "";
+        } else if (Rn2[0].charAt(Rn2[0].length - 2) !== "/") {
+          infmt = true;
+          NF = "";
+          NFtag = parsexmltag(Rn2[0], false);
+        }
+        break;
+      // LibreOffice bug https://bugs.documentfoundation.org/show_bug.cgi?id=149484
+      case "boolean-style":
+        if (Rn2[1] === "/") {
+          infmt = false;
+          number_format_map[NFtag.name] = "General";
+          NF = "";
+        } else if (Rn2[0].charAt(Rn2[0].length - 2) !== "/") {
+          infmt = true;
+          NF = "";
+          NFtag = parsexmltag(Rn2[0], false);
+        }
+        break;
+      /* Number Format Elements */
+      case "boolean":
+        NF += "General";
+        break;
+      case "text":
+        if (Rn2[1] === "/") {
+          payload = str.slice(tidx, xlmlregex.lastIndex - Rn2[0].length);
+          if (payload == "%" && NFtag[0] == "<number:percentage-style") NF += "%";
+          else NF += '"' + payload.replace(/"/g, '""') + '"';
+        } else if (Rn2[0].charAt(Rn2[0].length - 2) !== "/") {
+          tidx = xlmlregex.lastIndex;
+        }
+        break;
+      case "day":
+        {
+          y3 = parsexmltag(Rn2[0], false);
+          switch (y3["style"]) {
+            case "short":
+              NF += "d";
+              break;
+            case "long":
+              NF += "dd";
+              break;
+            default:
+              NF += "dd";
+              break;
+          }
+        }
+        break;
+      case "day-of-week":
+        {
+          y3 = parsexmltag(Rn2[0], false);
+          switch (y3["style"]) {
+            case "short":
+              NF += "ddd";
+              break;
+            case "long":
+              NF += "dddd";
+              break;
+            default:
+              NF += "ddd";
+              break;
+          }
+        }
+        break;
+      case "era":
+        {
+          y3 = parsexmltag(Rn2[0], false);
+          switch (y3["style"]) {
+            case "short":
+              NF += "ee";
+              break;
+            case "long":
+              NF += "eeee";
+              break;
+            default:
+              NF += "eeee";
+              break;
+          }
+        }
+        break;
+      case "hours":
+        {
+          y3 = parsexmltag(Rn2[0], false);
+          switch (y3["style"]) {
+            case "short":
+              NF += "h";
+              break;
+            case "long":
+              NF += "hh";
+              break;
+            default:
+              NF += "hh";
+              break;
+          }
+        }
+        break;
+      case "minutes":
+        {
+          y3 = parsexmltag(Rn2[0], false);
+          switch (y3["style"]) {
+            case "short":
+              NF += "m";
+              break;
+            case "long":
+              NF += "mm";
+              break;
+            default:
+              NF += "mm";
+              break;
+          }
+        }
+        break;
+      case "month":
+        {
+          y3 = parsexmltag(Rn2[0], false);
+          if (y3["textual"]) NF += "mm";
+          switch (y3["style"]) {
+            case "short":
+              NF += "m";
+              break;
+            case "long":
+              NF += "mm";
+              break;
+            default:
+              NF += "m";
+              break;
+          }
+        }
+        break;
+      case "seconds":
+        {
+          y3 = parsexmltag(Rn2[0], false);
+          switch (y3["style"]) {
+            case "short":
+              NF += "s";
+              break;
+            case "long":
+              NF += "ss";
+              break;
+            default:
+              NF += "ss";
+              break;
+          }
+          if (y3["decimal-places"]) NF += "." + fill("0", +y3["decimal-places"]);
+        }
+        break;
+      case "year":
+        {
+          y3 = parsexmltag(Rn2[0], false);
+          switch (y3["style"]) {
+            case "short":
+              NF += "yy";
+              break;
+            case "long":
+              NF += "yyyy";
+              break;
+            default:
+              NF += "yy";
+              break;
+          }
+        }
+        break;
+      case "am-pm":
+        NF += "AM/PM";
+        break;
+      case "week-of-year":
+      // <number:week-of-year> 16.29.17
+      case "quarter":
+        console.error("Excel does not support ODS format token " + Rn2[3]);
+        break;
+      case "fill-character":
+        if (Rn2[1] === "/") {
+          payload = str.slice(tidx, xlmlregex.lastIndex - Rn2[0].length);
+          NF += '"' + payload.replace(/"/g, '""') + '"*';
+        } else if (Rn2[0].charAt(Rn2[0].length - 2) !== "/") {
+          tidx = xlmlregex.lastIndex;
+        }
+        break;
+      case "scientific-number":
+        y3 = parsexmltag(Rn2[0], false);
+        NF += "0." + fill("0", +y3["min-decimal-places"] || +y3["decimal-places"] || 2) + fill("?", +y3["decimal-places"] - +y3["min-decimal-places"] || 0) + "E" + (parsexmlbool(y3["forced-exponent-sign"]) ? "+" : "") + fill("0", +y3["min-exponent-digits"] || 2);
+        break;
+      case "fraction":
+        y3 = parsexmltag(Rn2[0], false);
+        if (!+y3["min-integer-digits"]) NF += "#";
+        else NF += fill("0", +y3["min-integer-digits"]);
+        NF += " ";
+        NF += fill("?", +y3["min-numerator-digits"] || 1);
+        NF += "/";
+        if (+y3["denominator-value"]) NF += y3["denominator-value"];
+        else NF += fill("?", +y3["min-denominator-digits"] || 1);
+        break;
+      case "currency-symbol":
+        if (Rn2[1] === "/") {
+          NF += '"' + str.slice(tidx, xlmlregex.lastIndex - Rn2[0].length).replace(/"/g, '""') + '"';
+        } else if (Rn2[0].charAt(Rn2[0].length - 2) !== "/") {
+          tidx = xlmlregex.lastIndex;
+        } else NF += "$";
+        break;
+      case "text-properties":
+        y3 = parsexmltag(Rn2[0], false);
+        switch ((y3["color"] || "").toLowerCase().replace("#", "")) {
+          case "ff0000":
+          case "red":
+            NF = "[Red]" + NF;
+            break;
+        }
+        break;
+      case "text-content":
+        NF += "@";
+        break;
+      case "map":
+        y3 = parsexmltag(Rn2[0], false);
+        if (unescapexml(y3["condition"]) == "value()>=0") NF = number_format_map[y3["apply-style-name"]] + ";" + NF;
+        else console.error("ODS number format may be incorrect: " + y3["condition"]);
+        break;
+      case "number":
+        if (Rn2[1] === "/") break;
+        y3 = parsexmltag(Rn2[0], false);
+        tNF = "";
+        tNF += fill("0", +y3["min-integer-digits"] || 1);
+        if (parsexmlbool(y3["grouping"])) tNF = commaify(fill("#", Math.max(0, 4 - tNF.length)) + tNF);
+        if (+y3["min-decimal-places"] || +y3["decimal-places"]) tNF += ".";
+        if (+y3["min-decimal-places"]) tNF += fill("0", +y3["min-decimal-places"] || 1);
+        if (+y3["decimal-places"] - (+y3["min-decimal-places"] || 0)) tNF += fill("0", +y3["decimal-places"] - (+y3["min-decimal-places"] || 0));
+        NF += tNF;
+        break;
+      case "embedded-text":
+        if (Rn2[1] === "/") {
+          if (etpos == 0) NF += '"' + str.slice(tidx, xlmlregex.lastIndex - Rn2[0].length).replace(/"/g, '""') + '"';
+          else NF = NF.slice(0, etpos) + '"' + str.slice(tidx, xlmlregex.lastIndex - Rn2[0].length).replace(/"/g, '""') + '"' + NF.slice(etpos);
+        } else if (Rn2[0].charAt(Rn2[0].length - 2) !== "/") {
+          tidx = xlmlregex.lastIndex;
+          etpos = -+parsexmltag(Rn2[0], false)["position"] || 0;
+        }
+        break;
+    }
+  }
+  return number_format_map;
+}
+function parse_content_xml(d3, _opts, _nfm) {
   var opts = _opts || {};
   if (DENSE != null && opts.dense == null) opts.dense = DENSE;
   var str = xlml_normalize(d3);
   var state = [], tmp;
   var tag;
-  var NFtag = { name: "" }, NF = "", pidx = 0;
+  var nfidx, NF = "", pidx = 0;
   var sheetag;
   var rowtag;
   var Sheets = {}, SheetNames = [];
-  var ws2 = opts.dense ? [] : {};
+  var ws2 = {};
+  if (opts.dense) ws2["!data"] = [];
   var Rn2, q3;
-  var ctag = { value: "" };
-  var textp = "", textpidx = 0, textptag;
-  var textR = [];
+  var ctag = { value: "" }, ctag2 = {};
+  var textp = "", textpidx = 0, textptag, oldtextp = "", oldtextpidx = 0;
+  var textR = [], oldtextR = [];
   var R3 = -1, C3 = -1, range = { s: { r: 1e6, c: 1e7 }, e: { r: 0, c: 0 } };
   var row_ol = 0;
-  var number_format_map = {};
+  var number_format_map = _nfm || {}, styles = {};
   var merges = [], mrange = {}, mR = 0, mC = 0;
   var rowinfo = [], rowpeat = 1, colpeat = 1;
   var arrayf = [];
-  var WB = { Names: [] };
+  var WB = { Names: [], WBProps: {} };
   var atag = {};
   var _Ref = ["", ""];
   var comments = [], comment = {};
@@ -30961,8 +30528,8 @@ function parse_content_xml(d3, _opts) {
   var isstub = false, intable = false;
   var i3 = 0;
   xlmlregex.lastIndex = 0;
-  str = str.replace(/<!--([\s\S]*?)-->/mg, "").replace(/<!DOCTYPE[^\[]*\[[^\]]*\]>/gm, "");
-  while (Rn2 = xlmlregex.exec(str)) switch (Rn2[3] = Rn2[3].replace(/_.*$/, "")) {
+  str = remove_doctype(str_remove_ng(str, "<!--", "-->"));
+  while (Rn2 = xlmlregex.exec(str)) switch (Rn2[3] = Rn2[3].replace(/_[\s\S]*$/, "")) {
     case "table":
     case "\u5DE5\u4F5C\u8868":
       if (Rn2[1] === "/") {
@@ -30985,7 +30552,8 @@ function parse_content_xml(d3, _opts) {
         R3 = C3 = -1;
         range.s.r = range.s.c = 1e7;
         range.e.r = range.e.c = 0;
-        ws2 = opts.dense ? [] : {};
+        ws2 = {};
+        if (opts.dense) ws2["!data"] = [];
         merges = [];
         rowinfo = [];
         intable = true;
@@ -31012,12 +30580,20 @@ function parse_content_xml(d3, _opts) {
       C3 = -1;
       break;
     case "covered-table-cell":
-      if (Rn2[1] !== "/") ++C3;
-      if (opts.sheetStubs) {
-        if (opts.dense) {
-          if (!ws2[R3]) ws2[R3] = [];
-          ws2[R3][C3] = { t: "z" };
-        } else ws2[encode_cell({ r: R3, c: C3 })] = { t: "z" };
+      if (Rn2[1] !== "/") {
+        ++C3;
+        ctag = parsexmltag(Rn2[0], false);
+        colpeat = parseInt(ctag["number-columns-repeated"] || "1", 10) || 1;
+        if (opts.sheetStubs) {
+          while (colpeat-- > 0) {
+            if (opts.dense) {
+              if (!ws2["!data"][R3]) ws2["!data"][R3] = [];
+              ws2["!data"][R3][C3] = { t: "z" };
+            } else ws2[encode_cell({ r: R3, c: C3 })] = { t: "z" };
+            ++C3;
+          }
+          --C3;
+        } else C3 += colpeat - 1;
       }
       textp = "";
       textR = [];
@@ -31028,29 +30604,31 @@ function parse_content_xml(d3, _opts) {
       if (Rn2[0].charAt(Rn2[0].length - 2) === "/") {
         ++C3;
         ctag = parsexmltag(Rn2[0], false);
-        colpeat = parseInt(ctag["number-columns-repeated"] || "1", 10);
+        colpeat = parseInt(ctag["number-columns-repeated"] || "1", 10) || 1;
         q3 = {
           t: "z",
           v: null
           /*:: , z:null, w:"",c:[]*/
         };
         if (ctag.formula && opts.cellFormula != false) q3.f = ods_to_csf_formula(unescapexml(ctag.formula));
+        if (ctag["style-name"] && styles[ctag["style-name"]]) q3.z = styles[ctag["style-name"]];
         if ((ctag["\u6570\u636E\u7C7B\u578B"] || ctag["value-type"]) == "string") {
           q3.t = "s";
           q3.v = unescapexml(ctag["string-value"] || "");
           if (opts.dense) {
-            if (!ws2[R3]) ws2[R3] = [];
-            ws2[R3][C3] = q3;
+            if (!ws2["!data"][R3]) ws2["!data"][R3] = [];
+            ws2["!data"][R3][C3] = q3;
           } else {
-            ws2[encode_cell({ r: R3, c: C3 })] = q3;
+            ws2[encode_col(C3) + encode_row(R3)] = q3;
           }
         }
         C3 += colpeat - 1;
       } else if (Rn2[1] !== "/") {
         ++C3;
-        textp = "";
-        textpidx = 0;
+        textp = oldtextp = "";
+        textpidx = oldtextpidx = 0;
         textR = [];
+        oldtextR = [];
         colpeat = 1;
         var rptR = rowpeat ? R3 + rowpeat - 1 : R3;
         if (C3 > range.e.c) range.e.c = C3;
@@ -31058,6 +30636,7 @@ function parse_content_xml(d3, _opts) {
         if (R3 < range.s.r) range.s.r = R3;
         if (rptR > range.e.r) range.e.r = rptR;
         ctag = parsexmltag(Rn2[0], false);
+        ctag2 = parsexmltagraw(Rn2[0], true);
         comments = [];
         comment = {};
         q3 = {
@@ -31065,6 +30644,7 @@ function parse_content_xml(d3, _opts) {
           v: null
           /*:: , z:null, w:"",c:[]*/
         };
+        if (ctag["style-name"] && styles[ctag["style-name"]]) q3.z = styles[ctag["style-name"]];
         if (opts.cellFormula) {
           if (ctag.formula) ctag.formula = unescapexml(ctag.formula);
           if (ctag["number-matrix-columns-spanned"] && ctag["number-matrix-rows-spanned"]) {
@@ -31082,20 +30662,26 @@ function parse_content_xml(d3, _opts) {
             }
         }
         if (ctag["number-columns-spanned"] || ctag["number-rows-spanned"]) {
-          mR = parseInt(ctag["number-rows-spanned"], 10) || 0;
-          mC = parseInt(ctag["number-columns-spanned"], 10) || 0;
-          mrange = { s: { r: R3, c: C3 }, e: { r: R3 + mR - 1, c: C3 + mC - 1 } };
-          merges.push(mrange);
+          mR = parseInt(ctag["number-rows-spanned"] || "1", 10) || 1;
+          mC = parseInt(ctag["number-columns-spanned"] || "1", 10) || 1;
+          if (mR * mC > 1) {
+            mrange = { s: { r: R3, c: C3 }, e: { r: R3 + mR - 1, c: C3 + mC - 1 } };
+            merges.push(mrange);
+          }
         }
         if (ctag["number-columns-repeated"]) colpeat = parseInt(ctag["number-columns-repeated"], 10);
         switch (q3.t) {
           case "boolean":
             q3.t = "b";
-            q3.v = parsexmlbool(ctag["boolean-value"]);
+            q3.v = parsexmlbool(ctag["boolean-value"]) || +ctag["boolean-value"] >= 1;
             break;
           case "float":
             q3.t = "n";
             q3.v = parseFloat(ctag.value);
+            if (opts.cellDates && q3.z && fmt_is_date(q3.z)) {
+              q3.v = numdate(q3.v + (WB.WBProps.date1904 ? 1462 : 0));
+              q3.t = typeof q3.v == "number" ? "n" : "d";
+            }
             break;
           case "percentage":
             q3.t = "n";
@@ -31107,21 +30693,22 @@ function parse_content_xml(d3, _opts) {
             break;
           case "date":
             q3.t = "d";
-            q3.v = parseDate(ctag["date-value"]);
+            q3.v = parseDate(ctag["date-value"], WB.WBProps.date1904);
             if (!opts.cellDates) {
               q3.t = "n";
-              q3.v = datenum(q3.v);
+              q3.v = datenum(q3.v, WB.WBProps.date1904);
             }
-            q3.z = "m/d/yy";
+            if (!q3.z) q3.z = "m/d/yy";
             break;
+          /* NOTE: for `time`, Excel ODS export incorrectly uses durations relative to 1900 epoch even if 1904 is specified */
           case "time":
             q3.t = "n";
             q3.v = parse_isodur(ctag["time-value"]) / 86400;
             if (opts.cellDates) {
-              q3.t = "d";
               q3.v = numdate(q3.v);
+              q3.t = typeof q3.v == "number" ? "n" : "d";
             }
-            q3.z = "HH:MM:SS";
+            if (!q3.z) q3.z = "HH:MM:SS";
             break;
           case "number":
             q3.t = "n";
@@ -31138,6 +30725,11 @@ function parse_content_xml(d3, _opts) {
         }
       } else {
         isstub = false;
+        if (ctag2["calcext:value-type"] == "error" && RBErr[textp] != null) {
+          q3.t = "e";
+          q3.w = textp;
+          q3.v = RBErr[textp];
+        }
         if (q3.t === "s") {
           q3.v = textp || "";
           if (textR.length) q3.R = textR;
@@ -31158,9 +30750,9 @@ function parse_content_xml(d3, _opts) {
             for (var rpt = 0; rpt < rowpeat; ++rpt) {
               colpeat = parseInt(ctag["number-columns-repeated"] || "1", 10);
               if (opts.dense) {
-                if (!ws2[R3 + rpt]) ws2[R3 + rpt] = [];
-                ws2[R3 + rpt][C3] = rpt == 0 ? q3 : dup(q3);
-                while (--colpeat > 0) ws2[R3 + rpt][C3 + colpeat] = dup(q3);
+                if (!ws2["!data"][R3 + rpt]) ws2["!data"][R3 + rpt] = [];
+                ws2["!data"][R3 + rpt][C3] = rpt == 0 ? q3 : dup(q3);
+                while (--colpeat > 0) ws2["!data"][R3 + rpt][C3 + colpeat] = dup(q3);
               } else {
                 ws2[encode_cell({ r: R3 + rpt, c: C3 })] = q3;
                 while (--colpeat > 0) ws2[encode_cell({ r: R3 + rpt, c: C3 + colpeat })] = dup(q3);
@@ -31208,14 +30800,22 @@ function parse_content_xml(d3, _opts) {
         if (textR.length) comment.R = textR;
         comment.a = creator;
         comments.push(comment);
+        textp = oldtextp;
+        textpidx = oldtextpidx;
+        textR = oldtextR;
       } else if (Rn2[0].charAt(Rn2[0].length - 2) !== "/") {
         state.push([Rn2[3], false]);
+        var annotag = parsexmltag(Rn2[0], true);
+        if (!(annotag["display"] && parsexmlbool(annotag["display"]))) comments.hidden = true;
+        oldtextp = textp;
+        oldtextpidx = textpidx;
+        oldtextR = textR;
+        textp = "";
+        textpidx = 0;
+        textR = [];
       }
       creator = "";
       creatoridx = 0;
-      textp = "";
-      textpidx = 0;
-      textR = [];
       break;
     case "creator":
       if (Rn2[1] === "/") {
@@ -31263,25 +30863,30 @@ function parse_content_xml(d3, _opts) {
       textR = [];
       break;
     case "scientific-number":
-      break;
+    // <number:scientific-number>
     case "currency-symbol":
+    // <number:currency-symbol>
+    case "fill-character":
       break;
-    case "currency-style":
-      break;
+    case "text-style":
+    // 16.27.25 <number:text-style>
+    case "boolean-style":
+    // 16.27.23 <number:boolean-style>
     case "number-style":
     // 16.27.2 <number:number-style>
+    case "currency-style":
+    // 16.29.8 <number:currency-style>
     case "percentage-style":
     // 16.27.9 <number:percentage-style>
     case "date-style":
     // 16.27.10 <number:date-style>
     case "time-style":
       if (Rn2[1] === "/") {
-        number_format_map[NFtag.name] = NF;
-        if ((tmp = state.pop())[0] !== Rn2[3]) throw "Bad state: " + tmp;
+        var xlmlidx = xlmlregex.lastIndex;
+        parse_ods_styles(str.slice(nfidx, xlmlregex.lastIndex), _opts, number_format_map);
+        xlmlregex.lastIndex = xlmlidx;
       } else if (Rn2[0].charAt(Rn2[0].length - 2) !== "/") {
-        NF = "";
-        NFtag = parsexmltag(Rn2[0], false);
-        state.push([Rn2[3], true]);
+        nfidx = xlmlregex.lastIndex - Rn2[0].length;
       }
       break;
     case "script":
@@ -31299,6 +30904,10 @@ function parse_content_xml(d3, _opts) {
       break;
     // TODO: <style:page-layout>
     case "style":
+      {
+        var styletag = parsexmltag(Rn2[0], false);
+        if (styletag["family"] == "table-cell" && number_format_map[styletag["data-style-name"]]) styles[styletag["name"]] = number_format_map[styletag["data-style-name"]];
+      }
       break;
     case "map":
       break;
@@ -31322,13 +30931,6 @@ function parse_content_xml(d3, _opts) {
       break;
     // 17.18 <style:table-cell-properties>
     case "number":
-      switch (state[state.length - 1][0]) {
-        case "time-style":
-        case "date-style":
-          tag = parsexmltag(Rn2[0], false);
-          NF += number_formats_ods[Rn2[3]][tag.style === "long" ? 1 : 0];
-          break;
-      }
       break;
     case "fraction":
       break;
@@ -31354,23 +30956,10 @@ function parse_content_xml(d3, _opts) {
     case "seconds":
     // 16.27.21 <number:seconds>
     case "am-pm":
-      switch (state[state.length - 1][0]) {
-        case "time-style":
-        case "date-style":
-          tag = parsexmltag(Rn2[0], false);
-          NF += number_formats_ods[Rn2[3]][tag.style === "long" ? 1 : 0];
-          break;
-      }
       break;
-    case "boolean-style":
-      break;
-    // 16.27.23 <number:boolean-style>
     case "boolean":
       break;
     // 16.27.24 <number:boolean>
-    case "text-style":
-      break;
-    // 16.27.25 <number:text-style>
     case "text":
       if (Rn2[0].slice(-2) === "/>") break;
       else if (Rn2[1] === "/") switch (state[state.length - 1][0]) {
@@ -31425,8 +31014,13 @@ function parse_content_xml(d3, _opts) {
       break;
     // 9.1.12 <table:table-columns>
     case "null-date":
+      tag = parsexmltag(Rn2[0], false);
+      switch (tag["date-value"]) {
+        case "1904-01-01":
+          WB.WBProps.date1904 = true;
+          break;
+      }
       break;
-    // 9.4.2 <table:null-date> TODO: date1904
     case "graphic-properties":
       break;
     // 17.21 <style:graphic-properties>
@@ -31469,6 +31063,8 @@ function parse_content_xml(d3, _opts) {
       if (Rn2[1] === "/" && (!ctag || !ctag["string-value"])) {
         var ptp = parse_text_p(str.slice(textpidx, Rn2.index), textptag);
         textp = (textp.length > 0 ? textp + "\n" : "") + ptp[0];
+      } else if (Rn2[0].slice(-2) == "/>") {
+        textp += "\n";
       } else {
         textptag = parsexmltag(Rn2[0], false);
         textpidx = Rn2.index + Rn2[0].length;
@@ -31527,6 +31123,7 @@ function parse_content_xml(d3, _opts) {
     case "database-ranges":
       break;
     // 9.4.14 <table:database-ranges>
+    /* 9.5 Filters */
     case "filter":
       break;
     // 9.5.2 <table:filter>
@@ -31539,6 +31136,9 @@ function parse_content_xml(d3, _opts) {
     case "filter-condition":
       break;
     // 9.5.5 <table:filter-condition>
+    case "filter-set-item":
+      break;
+    // 9.5.6 <table:filter-condition>
     case "list-level-style-bullet":
       break;
     // 16.31 <text:
@@ -31743,15 +31343,38 @@ function parse_content_xml(d3, _opts) {
 function parse_ods(zip, opts) {
   opts = opts || {};
   if (safegetzipfile(zip, "META-INF/manifest.xml")) parse_manifest(getzipdata(zip, "META-INF/manifest.xml"), opts);
+  var styles = getzipstr(zip, "styles.xml");
+  var Styles = styles && parse_ods_styles(utf8read(styles), opts);
   var content = getzipstr(zip, "content.xml");
   if (!content) throw new Error("Missing content.xml in ODS / UOF file");
-  var wb = parse_content_xml(utf8read(content), opts);
+  var wb = parse_content_xml(utf8read(content), opts, Styles);
   if (safegetzipfile(zip, "meta.xml")) wb.Props = parse_core_props(getzipdata(zip, "meta.xml"));
+  wb.bookType = "ods";
   return wb;
 }
 function parse_fods(data, opts) {
-  return parse_content_xml(data, opts);
+  var wb = parse_content_xml(data, opts);
+  wb.bookType = "fods";
+  return wb;
 }
+var subarray = (function() {
+  try {
+    if (typeof Uint8Array == "undefined")
+      return "slice";
+    if (typeof Uint8Array.prototype.subarray == "undefined")
+      return "slice";
+    if (typeof Buffer !== "undefined") {
+      if (typeof Buffer.prototype.subarray == "undefined")
+        return "slice";
+      if ((typeof Buffer.from == "function" ? Buffer.from([72, 62]) : new Buffer([72, 62])) instanceof Uint8Array)
+        return "subarray";
+      return "slice";
+    }
+    return "subarray";
+  } catch (e3) {
+    return "slice";
+  }
+})();
 function u8_to_dataview(array) {
   return new DataView(array.buffer, array.byteOffset, array.byteLength);
 }
@@ -31759,15 +31382,21 @@ function u8str(u8) {
   return typeof TextDecoder != "undefined" ? new TextDecoder().decode(u8) : utf8read(a2s(u8));
 }
 function u8concat(u8a) {
-  var len = u8a.reduce(function(acc, x3) {
-    return acc + x3.length;
-  }, 0);
+  var len = 0;
+  for (var i3 = 0; i3 < u8a.length; ++i3)
+    len += u8a[i3].length;
   var out = new Uint8Array(len);
   var off = 0;
-  u8a.forEach(function(u8) {
-    out.set(u8, off);
-    off += u8.length;
-  });
+  for (i3 = 0; i3 < u8a.length; ++i3) {
+    var u8 = u8a[i3], L3 = u8.length;
+    if (L3 < 250) {
+      for (var j3 = 0; j3 < L3; ++j3)
+        out[off++] = u8[j3];
+    } else {
+      out.set(u8, off);
+      off += L3;
+    }
+  }
   return out;
 }
 function popcnt(x3) {
@@ -31783,7 +31412,7 @@ function readDecimal128LE(buf, offset) {
   return (buf[offset + 15] & 128 ? -mantissa : mantissa) * Math.pow(10, exp - 6176);
 }
 function parse_varint49(buf, ptr) {
-  var l3 = ptr ? ptr[0] : 0;
+  var l3 = ptr.l;
   var usz = buf[l3] & 127;
   varint:
     if (buf[l3++] >= 128) {
@@ -31809,72 +31438,69 @@ function parse_varint49(buf, ptr) {
       if (buf[l3++] < 128)
         break varint;
     }
-  if (ptr)
-    ptr[0] = l3;
+  ptr.l = l3;
   return usz;
 }
 function varint_to_i32(buf) {
   var l3 = 0, i32 = buf[l3] & 127;
-  varint:
-    if (buf[l3++] >= 128) {
-      i32 |= (buf[l3] & 127) << 7;
-      if (buf[l3++] < 128)
-        break varint;
-      i32 |= (buf[l3] & 127) << 14;
-      if (buf[l3++] < 128)
-        break varint;
-      i32 |= (buf[l3] & 127) << 21;
-      if (buf[l3++] < 128)
-        break varint;
-      i32 |= (buf[l3] & 127) << 28;
-    }
+  if (buf[l3++] < 128)
+    return i32;
+  i32 |= (buf[l3] & 127) << 7;
+  if (buf[l3++] < 128)
+    return i32;
+  i32 |= (buf[l3] & 127) << 14;
+  if (buf[l3++] < 128)
+    return i32;
+  i32 |= (buf[l3] & 127) << 21;
+  if (buf[l3++] < 128)
+    return i32;
+  i32 |= (buf[l3] & 15) << 28;
   return i32;
 }
 function parse_shallow(buf) {
-  var out = [], ptr = [0];
-  while (ptr[0] < buf.length) {
-    var off = ptr[0];
+  var out = [], ptr = { l: 0 };
+  while (ptr.l < buf.length) {
+    var off = ptr.l;
     var num = parse_varint49(buf, ptr);
     var type = num & 7;
-    num = Math.floor(num / 8);
-    var len = 0;
-    var res;
-    if (num == 0)
-      break;
+    num = num / 8 | 0;
+    var data;
+    var l3 = ptr.l;
     switch (type) {
       case 0:
         {
-          var l3 = ptr[0];
-          while (buf[ptr[0]++] >= 128)
+          while (buf[l3++] >= 128)
             ;
-          res = buf.slice(l3, ptr[0]);
+          data = buf[subarray](ptr.l, l3);
+          ptr.l = l3;
+        }
+        break;
+      case 1:
+        {
+          data = buf[subarray](l3, l3 + 8);
+          ptr.l = l3 + 8;
+        }
+        break;
+      case 2:
+        {
+          var len = parse_varint49(buf, ptr);
+          data = buf[subarray](ptr.l, ptr.l + len);
+          ptr.l += len;
         }
         break;
       case 5:
-        len = 4;
-        res = buf.slice(ptr[0], ptr[0] + len);
-        ptr[0] += len;
+        {
+          data = buf[subarray](l3, l3 + 4);
+          ptr.l = l3 + 4;
+        }
         break;
-      case 1:
-        len = 8;
-        res = buf.slice(ptr[0], ptr[0] + len);
-        ptr[0] += len;
-        break;
-      case 2:
-        len = parse_varint49(buf, ptr);
-        res = buf.slice(ptr[0], ptr[0] + len);
-        ptr[0] += len;
-        break;
-      case 3:
-      case 4:
       default:
         throw new Error("PB Type ".concat(type, " for Field ").concat(num, " at offset ").concat(off));
     }
-    var v3 = { data: res, type };
+    var v3 = { data, type };
     if (out[num] == null)
-      out[num] = [v3];
-    else
-      out[num].push(v3);
+      out[num] = [];
+    out[num].push(v3);
   }
   return out;
 }
@@ -31885,11 +31511,11 @@ function mappa(data, cb) {
 }
 function parse_iwa_file(buf) {
   var _a2;
-  var out = [], ptr = [0];
-  while (ptr[0] < buf.length) {
+  var out = [], ptr = { l: 0 };
+  while (ptr.l < buf.length) {
     var len = parse_varint49(buf, ptr);
-    var ai2 = parse_shallow(buf.slice(ptr[0], ptr[0] + len));
-    ptr[0] += len;
+    var ai2 = parse_shallow(buf[subarray](ptr.l, ptr.l + len));
+    ptr.l += len;
     var res = {
       id: varint_to_i32(ai2[1][0].data),
       messages: []
@@ -31899,9 +31525,9 @@ function parse_iwa_file(buf) {
       var fl2 = varint_to_i32(mi2[3][0].data);
       res.messages.push({
         meta: mi2,
-        data: buf.slice(ptr[0], ptr[0] + fl2)
+        data: buf[subarray](ptr.l, ptr.l + fl2)
       });
-      ptr[0] += fl2;
+      ptr.l += fl2;
     });
     if ((_a2 = ai2[3]) == null ? void 0 : _a2[0])
       res.merge = varint_to_i32(ai2[3][0].data) >>> 0 > 0;
@@ -31912,222 +31538,421 @@ function parse_iwa_file(buf) {
 function parse_snappy_chunk(type, buf) {
   if (type != 0)
     throw new Error("Unexpected Snappy chunk type ".concat(type));
-  var ptr = [0];
+  var ptr = { l: 0 };
   var usz = parse_varint49(buf, ptr);
   var chunks = [];
-  while (ptr[0] < buf.length) {
-    var tag = buf[ptr[0]] & 3;
+  var l3 = ptr.l;
+  while (l3 < buf.length) {
+    var tag = buf[l3] & 3;
     if (tag == 0) {
-      var len = buf[ptr[0]++] >> 2;
+      var len = buf[l3++] >> 2;
       if (len < 60)
         ++len;
       else {
         var c3 = len - 59;
-        len = buf[ptr[0]];
+        len = buf[l3];
         if (c3 > 1)
-          len |= buf[ptr[0] + 1] << 8;
+          len |= buf[l3 + 1] << 8;
         if (c3 > 2)
-          len |= buf[ptr[0] + 2] << 16;
+          len |= buf[l3 + 2] << 16;
         if (c3 > 3)
-          len |= buf[ptr[0] + 3] << 24;
+          len |= buf[l3 + 3] << 24;
         len >>>= 0;
         len++;
-        ptr[0] += c3;
+        l3 += c3;
       }
-      chunks.push(buf.slice(ptr[0], ptr[0] + len));
-      ptr[0] += len;
+      chunks.push(buf[subarray](l3, l3 + len));
+      l3 += len;
       continue;
     } else {
       var offset = 0, length = 0;
       if (tag == 1) {
-        length = (buf[ptr[0]] >> 2 & 7) + 4;
-        offset = (buf[ptr[0]++] & 224) << 3;
-        offset |= buf[ptr[0]++];
+        length = (buf[l3] >> 2 & 7) + 4;
+        offset = (buf[l3++] & 224) << 3;
+        offset |= buf[l3++];
       } else {
-        length = (buf[ptr[0]++] >> 2) + 1;
+        length = (buf[l3++] >> 2) + 1;
         if (tag == 2) {
-          offset = buf[ptr[0]] | buf[ptr[0] + 1] << 8;
-          ptr[0] += 2;
+          offset = buf[l3] | buf[l3 + 1] << 8;
+          l3 += 2;
         } else {
-          offset = (buf[ptr[0]] | buf[ptr[0] + 1] << 8 | buf[ptr[0] + 2] << 16 | buf[ptr[0] + 3] << 24) >>> 0;
-          ptr[0] += 4;
+          offset = (buf[l3] | buf[l3 + 1] << 8 | buf[l3 + 2] << 16 | buf[l3 + 3] << 24) >>> 0;
+          l3 += 4;
         }
       }
-      chunks = [u8concat(chunks)];
       if (offset == 0)
         throw new Error("Invalid offset 0");
-      if (offset > chunks[0].length)
-        throw new Error("Invalid offset beyond length");
-      if (length >= offset) {
-        chunks.push(chunks[0].slice(-offset));
-        length -= offset;
-        while (length >= chunks[chunks.length - 1].length) {
-          chunks.push(chunks[chunks.length - 1]);
-          length -= chunks[chunks.length - 1].length;
-        }
+      var j3 = chunks.length - 1, off = offset;
+      while (j3 >= 0 && off >= chunks[j3].length) {
+        off -= chunks[j3].length;
+        --j3;
       }
-      chunks.push(chunks[0].slice(-offset, -offset + length));
+      if (j3 < 0) {
+        if (off == 0)
+          off = chunks[j3 = 0].length;
+        else
+          throw new Error("Invalid offset beyond length");
+      }
+      if (length < off)
+        chunks.push(chunks[j3][subarray](chunks[j3].length - off, chunks[j3].length - off + length));
+      else {
+        if (off > 0) {
+          chunks.push(chunks[j3][subarray](chunks[j3].length - off));
+          length -= off;
+        }
+        ++j3;
+        while (length >= chunks[j3].length) {
+          chunks.push(chunks[j3]);
+          length -= chunks[j3].length;
+          ++j3;
+        }
+        if (length)
+          chunks.push(chunks[j3][subarray](0, length));
+      }
+      if (chunks.length > 25)
+        chunks = [u8concat(chunks)];
     }
   }
-  var o3 = u8concat(chunks);
-  if (o3.length != usz)
-    throw new Error("Unexpected length: ".concat(o3.length, " != ").concat(usz));
-  return o3;
+  var clen = 0;
+  for (var u8i = 0; u8i < chunks.length; ++u8i)
+    clen += chunks[u8i].length;
+  if (clen != usz)
+    throw new Error("Unexpected length: ".concat(clen, " != ").concat(usz));
+  return chunks;
 }
 function decompress_iwa_file(buf) {
+  if (Array.isArray(buf))
+    buf = new Uint8Array(buf);
   var out = [];
   var l3 = 0;
   while (l3 < buf.length) {
     var t3 = buf[l3++];
     var len = buf[l3] | buf[l3 + 1] << 8 | buf[l3 + 2] << 16;
     l3 += 3;
-    out.push(parse_snappy_chunk(t3, buf.slice(l3, l3 + len)));
+    out.push.apply(out, parse_snappy_chunk(t3, buf[subarray](l3, l3 + len)));
     l3 += len;
   }
   if (l3 !== buf.length)
     throw new Error("data is not a valid framed stream!");
-  return u8concat(out);
+  return out.length == 1 ? out[0] : u8concat(out);
 }
-function parse_old_storage(buf, sst, rsst, v3) {
+var numbers_lut_new = function() {
+  return { sst: [], rsst: [], ofmt: [], nfmt: [], fmla: [], ferr: [], cmnt: [] };
+};
+function numbers_format_cell(cell, t3, flags, ofmt, nfmt) {
+  var _a2, _b, _c, _d;
+  var ctype = t3 & 255, ver = t3 >> 8;
+  var fmt = ver >= 5 ? nfmt : ofmt;
+  dur:
+    if (flags & (ver > 4 ? 8 : 4) && cell.t == "n" && ctype == 7) {
+      var dstyle = ((_a2 = fmt[7]) == null ? void 0 : _a2[0]) ? varint_to_i32(fmt[7][0].data) : -1;
+      if (dstyle == -1)
+        break dur;
+      var dmin = ((_b = fmt[15]) == null ? void 0 : _b[0]) ? varint_to_i32(fmt[15][0].data) : -1;
+      var dmax = ((_c = fmt[16]) == null ? void 0 : _c[0]) ? varint_to_i32(fmt[16][0].data) : -1;
+      var auto = ((_d = fmt[40]) == null ? void 0 : _d[0]) ? varint_to_i32(fmt[40][0].data) : -1;
+      var d3 = cell.v, dd = d3;
+      autodur:
+        if (auto) {
+          if (d3 == 0) {
+            dmin = dmax = 2;
+            break autodur;
+          }
+          if (d3 >= 604800)
+            dmin = 1;
+          else if (d3 >= 86400)
+            dmin = 2;
+          else if (d3 >= 3600)
+            dmin = 4;
+          else if (d3 >= 60)
+            dmin = 8;
+          else if (d3 >= 1)
+            dmin = 16;
+          else
+            dmin = 32;
+          if (Math.floor(d3) != d3)
+            dmax = 32;
+          else if (d3 % 60)
+            dmax = 16;
+          else if (d3 % 3600)
+            dmax = 8;
+          else if (d3 % 86400)
+            dmax = 4;
+          else if (d3 % 604800)
+            dmax = 2;
+          if (dmax < dmin)
+            dmax = dmin;
+        }
+      if (dmin == -1 || dmax == -1)
+        break dur;
+      var dstr = [], zstr = [];
+      if (dmin == 1) {
+        dd = d3 / 604800;
+        if (dmax == 1) {
+          zstr.push('d"d"');
+        } else {
+          dd |= 0;
+          d3 -= 604800 * dd;
+        }
+        dstr.push(dd + (dstyle == 2 ? " week" + (dd == 1 ? "" : "s") : dstyle == 1 ? "w" : ""));
+      }
+      if (dmin <= 2 && dmax >= 2) {
+        dd = d3 / 86400;
+        if (dmax > 2) {
+          dd |= 0;
+          d3 -= 86400 * dd;
+        }
+        zstr.push('d"d"');
+        dstr.push(dd + (dstyle == 2 ? " day" + (dd == 1 ? "" : "s") : dstyle == 1 ? "d" : ""));
+      }
+      if (dmin <= 4 && dmax >= 4) {
+        dd = d3 / 3600;
+        if (dmax > 4) {
+          dd |= 0;
+          d3 -= 3600 * dd;
+        }
+        zstr.push((dmin >= 4 ? "[h]" : "h") + '"h"');
+        dstr.push(dd + (dstyle == 2 ? " hour" + (dd == 1 ? "" : "s") : dstyle == 1 ? "h" : ""));
+      }
+      if (dmin <= 8 && dmax >= 8) {
+        dd = d3 / 60;
+        if (dmax > 8) {
+          dd |= 0;
+          d3 -= 60 * dd;
+        }
+        zstr.push((dmin >= 8 ? "[m]" : "m") + '"m"');
+        if (dstyle == 0)
+          dstr.push((dmin == 8 && dmax == 8 || dd >= 10 ? "" : "0") + dd);
+        else
+          dstr.push(dd + (dstyle == 2 ? " minute" + (dd == 1 ? "" : "s") : dstyle == 1 ? "m" : ""));
+      }
+      if (dmin <= 16 && dmax >= 16) {
+        dd = d3;
+        if (dmax > 16) {
+          dd |= 0;
+          d3 -= dd;
+        }
+        zstr.push((dmin >= 16 ? "[s]" : "s") + '"s"');
+        if (dstyle == 0)
+          dstr.push((dmax == 16 && dmin == 16 || dd >= 10 ? "" : "0") + dd);
+        else
+          dstr.push(dd + (dstyle == 2 ? " second" + (dd == 1 ? "" : "s") : dstyle == 1 ? "s" : ""));
+      }
+      if (dmax >= 32) {
+        dd = Math.round(1e3 * d3);
+        if (dmin < 32)
+          zstr.push('.000"ms"');
+        if (dstyle == 0)
+          dstr.push((dd >= 100 ? "" : dd >= 10 ? "0" : "00") + dd);
+        else
+          dstr.push(dd + (dstyle == 2 ? " millisecond" + (dd == 1 ? "" : "s") : dstyle == 1 ? "ms" : ""));
+      }
+      cell.w = dstr.join(dstyle == 0 ? ":" : " ");
+      cell.z = zstr.join(dstyle == 0 ? '":"' : " ");
+      if (dstyle == 0)
+        cell.w = cell.w.replace(/:(\d\d\d)$/, ".$1");
+    }
+}
+function parse_old_storage(buf, lut, v3, opts) {
   var dv = u8_to_dataview(buf);
   var flags = dv.getUint32(4, true);
-  var data_offset = (v3 > 1 ? 12 : 8) + popcnt(flags & (v3 > 1 ? 3470 : 398)) * 4;
-  var ridx = -1, sidx = -1, ieee = NaN, dt3 = new Date(2001, 0, 1);
-  if (flags & 512) {
-    ridx = dv.getUint32(data_offset, true);
-    data_offset += 4;
+  var ridx = -1, sidx = -1, zidx = -1, ieee = NaN, dc2 = 0, dt3 = new Date(Date.UTC(2001, 0, 1));
+  var doff = v3 > 1 ? 12 : 8;
+  if (flags & 2) {
+    zidx = dv.getUint32(doff, true);
+    doff += 4;
   }
-  data_offset += popcnt(flags & (v3 > 1 ? 12288 : 4096)) * 4;
+  doff += popcnt(flags & (v3 > 1 ? 3468 : 396)) * 4;
+  if (flags & 512) {
+    ridx = dv.getUint32(doff, true);
+    doff += 4;
+  }
+  doff += popcnt(flags & (v3 > 1 ? 12288 : 4096)) * 4;
   if (flags & 16) {
-    sidx = dv.getUint32(data_offset, true);
-    data_offset += 4;
+    sidx = dv.getUint32(doff, true);
+    doff += 4;
   }
   if (flags & 32) {
-    ieee = dv.getFloat64(data_offset, true);
-    data_offset += 8;
+    ieee = dv.getFloat64(doff, true);
+    doff += 8;
   }
   if (flags & 64) {
-    dt3.setTime(dt3.getTime() + dv.getFloat64(data_offset, true) * 1e3);
-    data_offset += 8;
+    dt3.setTime(dt3.getTime() + (dc2 = dv.getFloat64(doff, true)) * 1e3);
+    doff += 8;
+  }
+  if (v3 > 1) {
+    flags = dv.getUint32(8, true) >>> 16;
+    if (flags & 255) {
+      if (zidx == -1)
+        zidx = dv.getUint32(doff, true);
+      doff += 4;
+    }
   }
   var ret;
-  switch (buf[2]) {
+  var t3 = buf[v3 >= 4 ? 1 : 2];
+  switch (t3) {
     case 0:
-      break;
+      return void 0;
     case 2:
       ret = { t: "n", v: ieee };
       break;
     case 3:
-      ret = { t: "s", v: sst[sidx] };
+      ret = { t: "s", v: lut.sst[sidx] };
       break;
     case 5:
-      ret = { t: "d", v: dt3 };
+      {
+        if (opts == null ? void 0 : opts.cellDates)
+          ret = { t: "d", v: dt3 };
+        else
+          ret = { t: "n", v: dc2 / 86400 + 35430, z: table_fmt[14] };
+      }
       break;
     case 6:
       ret = { t: "b", v: ieee > 0 };
       break;
     case 7:
-      ret = { t: "n", v: ieee / 86400 };
+      ret = { t: "n", v: ieee };
       break;
     case 8:
       ret = { t: "e", v: 0 };
       break;
     case 9:
       {
-        if (ridx > -1)
-          ret = { t: "s", v: rsst[ridx] };
-        else if (sidx > -1)
-          ret = { t: "s", v: sst[sidx] };
-        else if (!isNaN(ieee))
-          ret = { t: "n", v: ieee };
-        else
-          throw new Error("Unsupported cell type ".concat(buf.slice(0, 4)));
+        if (ridx > -1) {
+          var rts = lut.rsst[ridx];
+          ret = { t: "s", v: rts.v };
+          if (rts.l)
+            ret.l = { Target: rts.l };
+        } else
+          throw new Error("Unsupported cell type ".concat(buf[subarray](0, 4)));
       }
       break;
     default:
-      throw new Error("Unsupported cell type ".concat(buf.slice(0, 4)));
+      throw new Error("Unsupported cell type ".concat(buf[subarray](0, 4)));
   }
+  if (zidx > -1)
+    numbers_format_cell(ret, t3 | v3 << 8, flags, lut.ofmt[zidx], lut.nfmt[zidx]);
+  if (t3 == 7)
+    ret.v /= 86400;
   return ret;
 }
-function parse_new_storage(buf, sst, rsst) {
+function parse_new_storage(buf, lut, opts) {
   var dv = u8_to_dataview(buf);
-  var flags = dv.getUint32(8, true);
-  var data_offset = 12;
-  var ridx = -1, sidx = -1, d128 = NaN, ieee = NaN, dt3 = new Date(2001, 0, 1);
-  if (flags & 1) {
-    d128 = readDecimal128LE(buf, data_offset);
-    data_offset += 16;
+  var flags = dv.getUint32(4, true);
+  var fields = dv.getUint32(8, true);
+  var doff = 12;
+  var ridx = -1, sidx = -1, zidx = -1, d128 = NaN, ieee = NaN, dc2 = 0, dt3 = new Date(Date.UTC(2001, 0, 1)), eidx = -1, fidx = -1;
+  if (fields & 1) {
+    d128 = readDecimal128LE(buf, doff);
+    doff += 16;
   }
-  if (flags & 2) {
-    ieee = dv.getFloat64(data_offset, true);
-    data_offset += 8;
+  if (fields & 2) {
+    ieee = dv.getFloat64(doff, true);
+    doff += 8;
   }
-  if (flags & 4) {
-    dt3.setTime(dt3.getTime() + dv.getFloat64(data_offset, true) * 1e3);
-    data_offset += 8;
+  if (fields & 4) {
+    dt3.setTime(dt3.getTime() + (dc2 = dv.getFloat64(doff, true)) * 1e3);
+    doff += 8;
   }
-  if (flags & 8) {
-    sidx = dv.getUint32(data_offset, true);
-    data_offset += 4;
+  if (fields & 8) {
+    sidx = dv.getUint32(doff, true);
+    doff += 4;
   }
-  if (flags & 16) {
-    ridx = dv.getUint32(data_offset, true);
-    data_offset += 4;
+  if (fields & 16) {
+    ridx = dv.getUint32(doff, true);
+    doff += 4;
+  }
+  doff += popcnt(fields & 480) * 4;
+  if (fields & 512) {
+    fidx = dv.getUint32(doff, true);
+    doff += 4;
+  }
+  doff += popcnt(fields & 1024) * 4;
+  if (fields & 2048) {
+    eidx = dv.getUint32(doff, true);
+    doff += 4;
   }
   var ret;
-  switch (buf[1]) {
+  var t3 = buf[1];
+  switch (t3) {
     case 0:
+      ret = { t: "z" };
       break;
     case 2:
       ret = { t: "n", v: d128 };
       break;
     case 3:
-      ret = { t: "s", v: sst[sidx] };
+      ret = { t: "s", v: lut.sst[sidx] };
       break;
     case 5:
-      ret = { t: "d", v: dt3 };
+      {
+        if (opts == null ? void 0 : opts.cellDates)
+          ret = { t: "d", v: dt3 };
+        else
+          ret = { t: "n", v: dc2 / 86400 + 35430, z: table_fmt[14] };
+      }
       break;
     case 6:
       ret = { t: "b", v: ieee > 0 };
       break;
     case 7:
-      ret = { t: "n", v: ieee / 86400 };
+      ret = { t: "n", v: ieee };
       break;
     case 8:
       ret = { t: "e", v: 0 };
       break;
     case 9:
       {
-        if (ridx > -1)
-          ret = { t: "s", v: rsst[ridx] };
-        else
-          throw new Error("Unsupported cell type ".concat(buf[1], " : ").concat(flags & 31, " : ").concat(buf.slice(0, 4)));
+        if (ridx > -1) {
+          var rts = lut.rsst[ridx];
+          ret = { t: "s", v: rts.v };
+          if (rts.l)
+            ret.l = { Target: rts.l };
+        } else
+          throw new Error("Unsupported cell type ".concat(buf[1], " : ").concat(fields & 31, " : ").concat(buf[subarray](0, 4)));
       }
       break;
     case 10:
       ret = { t: "n", v: d128 };
       break;
     default:
-      throw new Error("Unsupported cell type ".concat(buf[1], " : ").concat(flags & 31, " : ").concat(buf.slice(0, 4)));
+      throw new Error("Unsupported cell type ".concat(buf[1], " : ").concat(fields & 31, " : ").concat(buf[subarray](0, 4)));
   }
+  doff += popcnt(fields & 4096) * 4;
+  if (fields & 516096) {
+    if (zidx == -1)
+      zidx = dv.getUint32(doff, true);
+    doff += 4;
+  }
+  if (fields & 524288) {
+    var cmntidx = dv.getUint32(doff, true);
+    doff += 4;
+    if (lut.cmnt[cmntidx])
+      ret.c = iwa_to_s5s_comment(lut.cmnt[cmntidx]);
+  }
+  if (zidx > -1)
+    numbers_format_cell(ret, t3 | 5 << 8, fields >> 13, lut.ofmt[zidx], lut.nfmt[zidx]);
+  if (t3 == 7)
+    ret.v /= 86400;
   return ret;
 }
-function parse_cell_storage(buf, sst, rsst) {
+function parse_cell_storage(buf, lut, opts) {
   switch (buf[0]) {
     case 0:
     case 1:
     case 2:
     case 3:
-      return parse_old_storage(buf, sst, rsst, buf[0]);
+    case 4:
+      return parse_old_storage(buf, lut, buf[0], opts);
     case 5:
-      return parse_new_storage(buf, sst, rsst);
+      return parse_new_storage(buf, lut, opts);
     default:
       throw new Error("Unsupported payload version ".concat(buf[0]));
   }
 }
 function parse_TSP_Reference(buf) {
   var pb = parse_shallow(buf);
-  return parse_varint49(pb[1][0].data);
+  return varint_to_i32(pb[1][0].data);
 }
 function parse_TST_TableDataList(M3, root) {
   var pb = parse_shallow(root.data);
@@ -32135,7 +31960,10 @@ function parse_TST_TableDataList(M3, root) {
   var entries = pb[3];
   var data = [];
   (entries || []).forEach(function(entry) {
+    var _a2, _b;
     var le2 = parse_shallow(entry.data);
+    if (!le2[1])
+      return;
     var key = varint_to_i32(le2[1][0].data) >>> 0;
     switch (type) {
       case 1:
@@ -32150,11 +31978,51 @@ function parse_TST_TableDataList(M3, root) {
           if (mtype != 2001)
             throw new Error("2000 unexpected reference to ".concat(mtype));
           var tswpsa = parse_shallow(rtpref.data);
-          data[key] = tswpsa[3].map(function(x3) {
+          var richtext = { v: tswpsa[3].map(function(x3) {
             return u8str(x3.data);
-          }).join("");
+          }).join("") };
+          data[key] = richtext;
+          sfields:
+            if ((_a2 = tswpsa == null ? void 0 : tswpsa[11]) == null ? void 0 : _a2[0]) {
+              var smartfields = (_b = parse_shallow(tswpsa[11][0].data)) == null ? void 0 : _b[1];
+              if (!smartfields)
+                break sfields;
+              smartfields.forEach(function(sf2) {
+                var _a22, _b2, _c;
+                var attr = parse_shallow(sf2.data);
+                if ((_a22 = attr[2]) == null ? void 0 : _a22[0]) {
+                  var obj = M3[parse_TSP_Reference((_b2 = attr[2]) == null ? void 0 : _b2[0].data)][0];
+                  var objtype = varint_to_i32(obj.meta[1][0].data);
+                  switch (objtype) {
+                    case 2032:
+                      var hlink = parse_shallow(obj.data);
+                      if (((_c = hlink == null ? void 0 : hlink[2]) == null ? void 0 : _c[0]) && !richtext.l)
+                        richtext.l = u8str(hlink[2][0].data);
+                      break;
+                    case 2039:
+                      break;
+                    default:
+                      console.log("unrecognized ObjectAttribute type ".concat(objtype));
+                  }
+                }
+              });
+            }
         }
         break;
+      case 2:
+        data[key] = parse_shallow(le2[6][0].data);
+        break;
+      case 3:
+        data[key] = parse_shallow(le2[5][0].data);
+        break;
+      case 10:
+        {
+          var cs2 = M3[parse_TSP_Reference(le2[10][0].data)][0];
+          data[key] = parse_TSD_CommentStorageArchive(M3, cs2.data);
+        }
+        break;
+      default:
+        throw type;
     }
   });
   return data;
@@ -32186,15 +32054,21 @@ function parse_TST_TileRowInfo(u8, type) {
     throw "Expected ".concat(cnt, " cells, found ").concat(offsets.length);
   var cells = [];
   for (C3 = 0; C3 < offsets.length - 1; ++C3)
-    cells[offsets[C3][0]] = used_storage.subarray(offsets[C3][1] * width, offsets[C3 + 1][1] * width);
+    cells[offsets[C3][0]] = used_storage[subarray](offsets[C3][1] * width, offsets[C3 + 1][1] * width);
   if (offsets.length >= 1)
-    cells[offsets[offsets.length - 1][0]] = used_storage.subarray(offsets[offsets.length - 1][1] * width);
+    cells[offsets[offsets.length - 1][0]] = used_storage[subarray](offsets[offsets.length - 1][1] * width);
   return { R: R3, cells };
 }
 function parse_TST_Tile(M3, root) {
   var _a2;
   var pb = parse_shallow(root.data);
-  var storage = ((_a2 = pb == null ? void 0 : pb[7]) == null ? void 0 : _a2[0]) ? varint_to_i32(pb[7][0].data) >>> 0 > 0 ? 1 : 0 : -1;
+  var storage = -1;
+  if ((_a2 = pb == null ? void 0 : pb[7]) == null ? void 0 : _a2[0]) {
+    if (varint_to_i32(pb[7][0].data) >>> 0)
+      storage = 1;
+    else
+      storage = 0;
+  }
   var ri2 = mappa(pb[5], function(u8) {
     return parse_TST_TileRowInfo(u8, storage);
   });
@@ -32212,8 +32086,38 @@ function parse_TST_Tile(M3, root) {
     }, [])
   };
 }
-function parse_TST_TableModelArchive(M3, root, ws2) {
-  var _a2;
+function parse_TSD_CommentStorageArchive(M3, data) {
+  var _a2, _b, _c, _d, _e2, _f2, _g, _h, _i2, _j;
+  var out = { t: "", a: "" };
+  var csp = parse_shallow(data);
+  if ((_b = (_a2 = csp == null ? void 0 : csp[1]) == null ? void 0 : _a2[0]) == null ? void 0 : _b.data)
+    out.t = u8str((_d = (_c = csp == null ? void 0 : csp[1]) == null ? void 0 : _c[0]) == null ? void 0 : _d.data) || "";
+  if ((_f2 = (_e2 = csp == null ? void 0 : csp[3]) == null ? void 0 : _e2[0]) == null ? void 0 : _f2.data) {
+    var as2 = M3[parse_TSP_Reference((_h = (_g = csp == null ? void 0 : csp[3]) == null ? void 0 : _g[0]) == null ? void 0 : _h.data)][0];
+    var asp = parse_shallow(as2.data);
+    if ((_j = (_i2 = asp[1]) == null ? void 0 : _i2[0]) == null ? void 0 : _j.data)
+      out.a = u8str(asp[1][0].data);
+  }
+  if (csp == null ? void 0 : csp[4]) {
+    out.replies = [];
+    csp[4].forEach(function(pi2) {
+      var cs2 = M3[parse_TSP_Reference(pi2.data)][0];
+      out.replies.push(parse_TSD_CommentStorageArchive(M3, cs2.data));
+    });
+  }
+  return out;
+}
+function iwa_to_s5s_comment(iwa) {
+  var out = [];
+  out.push({ t: iwa.t || "", a: iwa.a, T: iwa.replies && iwa.replies.length > 0 });
+  if (iwa.replies)
+    iwa.replies.forEach(function(reply) {
+      out.push({ t: reply.t || "", a: reply.a, T: true });
+    });
+  return out;
+}
+function parse_TST_TableModelArchive(M3, root, ws2, opts) {
+  var _a2, _b, _c, _d, _e2, _f2, _g, _h, _i2, _j, _k, _l2, _m, _n2;
   var pb = parse_shallow(root.data);
   var range = { s: { r: 0, c: 0 }, e: { r: 0, c: 0 } };
   range.e.r = (varint_to_i32(pb[6][0].data) >>> 0) - 1;
@@ -32223,40 +32127,121 @@ function parse_TST_TableModelArchive(M3, root, ws2) {
   if (range.e.c < 0)
     throw new Error("Invalid col varint ".concat(pb[7][0].data));
   ws2["!ref"] = encode_range(range);
+  var dense = ws2["!data"] != null, dws = ws2;
   var store = parse_shallow(pb[4][0].data);
-  var sst = parse_TST_TableDataList(M3, M3[parse_TSP_Reference(store[4][0].data)][0]);
-  var rsst = ((_a2 = store[17]) == null ? void 0 : _a2[0]) ? parse_TST_TableDataList(M3, M3[parse_TSP_Reference(store[17][0].data)][0]) : [];
+  var lut = numbers_lut_new();
+  if ((_a2 = store[4]) == null ? void 0 : _a2[0])
+    lut.sst = parse_TST_TableDataList(M3, M3[parse_TSP_Reference(store[4][0].data)][0]);
+  if ((_b = store[6]) == null ? void 0 : _b[0])
+    lut.fmla = parse_TST_TableDataList(M3, M3[parse_TSP_Reference(store[6][0].data)][0]);
+  if ((_c = store[11]) == null ? void 0 : _c[0])
+    lut.ofmt = parse_TST_TableDataList(M3, M3[parse_TSP_Reference(store[11][0].data)][0]);
+  if ((_d = store[12]) == null ? void 0 : _d[0])
+    lut.ferr = parse_TST_TableDataList(M3, M3[parse_TSP_Reference(store[12][0].data)][0]);
+  if ((_e2 = store[17]) == null ? void 0 : _e2[0])
+    lut.rsst = parse_TST_TableDataList(M3, M3[parse_TSP_Reference(store[17][0].data)][0]);
+  if ((_f2 = store[19]) == null ? void 0 : _f2[0])
+    lut.cmnt = parse_TST_TableDataList(M3, M3[parse_TSP_Reference(store[19][0].data)][0]);
+  if ((_g = store[22]) == null ? void 0 : _g[0])
+    lut.nfmt = parse_TST_TableDataList(M3, M3[parse_TSP_Reference(store[22][0].data)][0]);
   var tile = parse_shallow(store[3][0].data);
   var _R = 0;
-  tile[1].forEach(function(t3) {
+  if (!((_h = store[9]) == null ? void 0 : _h[0]))
+    throw "NUMBERS file missing row tree";
+  var rtt = parse_shallow(store[9][0].data)[1].map(function(p2) {
+    return parse_shallow(p2.data);
+  });
+  rtt.forEach(function(kv) {
+    _R = varint_to_i32(kv[1][0].data);
+    var tidx = varint_to_i32(kv[2][0].data);
+    var t3 = tile[1][tidx];
+    if (!t3)
+      throw "NUMBERS missing tile " + tidx;
     var tl2 = parse_shallow(t3.data);
-    var ref = M3[parse_TSP_Reference(tl2[2][0].data)][0];
-    var mtype = varint_to_i32(ref.meta[1][0].data);
-    if (mtype != 6002)
-      throw new Error("6001 unexpected reference to ".concat(mtype));
-    var _tile = parse_TST_Tile(M3, ref);
+    var ref2 = M3[parse_TSP_Reference(tl2[2][0].data)][0];
+    var mtype2 = varint_to_i32(ref2.meta[1][0].data);
+    if (mtype2 != 6002)
+      throw new Error("6001 unexpected reference to ".concat(mtype2));
+    var _tile = parse_TST_Tile(M3, ref2);
     _tile.data.forEach(function(row, R3) {
       row.forEach(function(buf, C3) {
-        var addr = encode_cell({ r: _R + R3, c: C3 });
-        var res = parse_cell_storage(buf, sst, rsst);
-        if (res)
-          ws2[addr] = res;
+        var res = parse_cell_storage(buf, lut, opts);
+        if (res) {
+          if (dense) {
+            if (!dws["!data"][_R + R3])
+              dws["!data"][_R + R3] = [];
+            dws["!data"][_R + R3][C3] = res;
+          } else {
+            ws2[encode_col(C3) + encode_row(_R + R3)] = res;
+          }
+        }
       });
     });
     _R += _tile.nrows;
   });
+  if ((_i2 = store[13]) == null ? void 0 : _i2[0]) {
+    var ref = M3[parse_TSP_Reference(store[13][0].data)][0];
+    var mtype = varint_to_i32(ref.meta[1][0].data);
+    if (mtype != 6144)
+      throw new Error("Expected merge type 6144, found ".concat(mtype));
+    ws2["!merges"] = (_j = parse_shallow(ref.data)) == null ? void 0 : _j[1].map(function(pi2) {
+      var merge = parse_shallow(pi2.data);
+      var origin = u8_to_dataview(parse_shallow(merge[1][0].data)[1][0].data), size = u8_to_dataview(parse_shallow(merge[2][0].data)[1][0].data);
+      return {
+        s: { r: origin.getUint16(0, true), c: origin.getUint16(2, true) },
+        e: {
+          r: origin.getUint16(0, true) + size.getUint16(0, true) - 1,
+          c: origin.getUint16(2, true) + size.getUint16(2, true) - 1
+        }
+      };
+    });
+  }
+  if (!((_k = ws2["!merges"]) == null ? void 0 : _k.length) && ((_l2 = pb[47]) == null ? void 0 : _l2[0])) {
+    var merge_owner = parse_shallow(pb[47][0].data);
+    if ((_m = merge_owner[2]) == null ? void 0 : _m[0]) {
+      var formula_store = parse_shallow(merge_owner[2][0].data);
+      if ((_n2 = formula_store[3]) == null ? void 0 : _n2[0]) {
+        ws2["!merges"] = mappa(formula_store[3], function(u3) {
+          var _a22, _b2, _c2, _d2, _e22;
+          var formula_pair = parse_shallow(u3);
+          var formula = parse_shallow(formula_pair[2][0].data);
+          var AST_node_array = parse_shallow(formula[1][0].data);
+          if (!((_a22 = AST_node_array[1]) == null ? void 0 : _a22[0]))
+            return;
+          var AST_node0 = parse_shallow(AST_node_array[1][0].data);
+          var AST_node_type = varint_to_i32(AST_node0[1][0].data);
+          if (AST_node_type != 67)
+            return;
+          var AST_colon_tract = parse_shallow(AST_node0[40][0].data);
+          if (!((_b2 = AST_colon_tract[3]) == null ? void 0 : _b2[0]) || !((_c2 = AST_colon_tract[4]) == null ? void 0 : _c2[0]))
+            return;
+          var colrange = parse_shallow(AST_colon_tract[3][0].data);
+          var rowrange = parse_shallow(AST_colon_tract[4][0].data);
+          var c3 = varint_to_i32(colrange[1][0].data);
+          var C3 = ((_d2 = colrange[2]) == null ? void 0 : _d2[0]) ? varint_to_i32(colrange[2][0].data) : c3;
+          var r3 = varint_to_i32(rowrange[1][0].data);
+          var R3 = ((_e22 = rowrange[2]) == null ? void 0 : _e22[0]) ? varint_to_i32(rowrange[2][0].data) : r3;
+          return { s: { r: r3, c: c3 }, e: { r: R3, c: C3 } };
+        }).filter(function(x3) {
+          return x3 != null;
+        });
+      }
+    }
+  }
 }
-function parse_TST_TableInfoArchive(M3, root) {
+function parse_TST_TableInfoArchive(M3, root, opts) {
   var pb = parse_shallow(root.data);
   var out = { "!ref": "A1" };
+  if (opts == null ? void 0 : opts.dense)
+    out["!data"] = [];
   var tableref = M3[parse_TSP_Reference(pb[2][0].data)];
   var mtype = varint_to_i32(tableref[0].meta[1][0].data);
   if (mtype != 6001)
     throw new Error("6000 unexpected reference to ".concat(mtype));
-  parse_TST_TableModelArchive(M3, tableref[0], out);
+  parse_TST_TableModelArchive(M3, tableref[0], out, opts);
   return out;
 }
-function parse_TN_SheetArchive(M3, root) {
+function parse_TN_SheetArchive(M3, root, opts) {
   var _a2;
   var pb = parse_shallow(root.data);
   var out = {
@@ -32268,20 +32253,24 @@ function parse_TN_SheetArchive(M3, root) {
     M3[off].forEach(function(m3) {
       var mtype = varint_to_i32(m3.meta[1][0].data);
       if (mtype == 6e3)
-        out.sheets.push(parse_TST_TableInfoArchive(M3, m3));
+        out.sheets.push(parse_TST_TableInfoArchive(M3, m3, opts));
     });
   });
   return out;
 }
-function parse_TN_DocumentArchive(M3, root) {
+function parse_TN_DocumentArchive(M3, root, opts) {
+  var _a2;
   var out = book_new();
+  out.Workbook = { WBProps: { date1904: true } };
   var pb = parse_shallow(root.data);
+  if ((_a2 = pb[2]) == null ? void 0 : _a2[0])
+    throw new Error("Keynote presentations are not supported");
   var sheetoffs = mappa(pb[1], parse_TSP_Reference);
   sheetoffs.forEach(function(off) {
     M3[off].forEach(function(m3) {
       var mtype = varint_to_i32(m3.meta[1][0].data);
       if (mtype == 2) {
-        var root2 = parse_TN_SheetArchive(M3, m3);
+        var root2 = parse_TN_SheetArchive(M3, m3, opts);
         root2.sheets.forEach(function(sheet, idx) {
           book_append_sheet(out, sheet, idx == 0 ? root2.name : root2.name + "_" + idx, true);
         });
@@ -32290,10 +32279,11 @@ function parse_TN_DocumentArchive(M3, root) {
   });
   if (out.SheetNames.length == 0)
     throw new Error("Empty NUMBERS file");
+  out.bookType = "numbers";
   return out;
 }
-function parse_numbers_iwa(cfb) {
-  var _a2, _b, _c, _d;
+function parse_numbers_iwa(cfb, opts) {
+  var _a2, _b, _c, _d, _e2, _f2, _g;
   var M3 = {}, indices = [];
   cfb.FullPaths.forEach(function(p2) {
     if (p2.match(/\.iwpv2/))
@@ -32301,6 +32291,8 @@ function parse_numbers_iwa(cfb) {
   });
   cfb.FileIndex.forEach(function(s3) {
     if (!s3.name.match(/\.iwa$/))
+      return;
+    if (s3.content[0] != 0)
       return;
     var o3;
     try {
@@ -32321,7 +32313,9 @@ function parse_numbers_iwa(cfb) {
   });
   if (!indices.length)
     throw new Error("File has no messages");
-  var docroot = ((_d = (_c = (_b = (_a2 = M3 == null ? void 0 : M3[1]) == null ? void 0 : _a2[0]) == null ? void 0 : _b.meta) == null ? void 0 : _c[1]) == null ? void 0 : _d[0].data) && varint_to_i32(M3[1][0].meta[1][0].data) == 1 && M3[1][0];
+  if (((_c = (_b = (_a2 = M3 == null ? void 0 : M3[1]) == null ? void 0 : _a2[0].meta) == null ? void 0 : _b[1]) == null ? void 0 : _c[0].data) && varint_to_i32(M3[1][0].meta[1][0].data) == 1e4)
+    throw new Error("Pages documents are not supported");
+  var docroot = ((_g = (_f2 = (_e2 = (_d = M3 == null ? void 0 : M3[1]) == null ? void 0 : _d[0]) == null ? void 0 : _e2.meta) == null ? void 0 : _f2[1]) == null ? void 0 : _g[0].data) && varint_to_i32(M3[1][0].meta[1][0].data) == 1 && M3[1][0];
   if (!docroot)
     indices.forEach(function(idx) {
       M3[idx].forEach(function(iwam) {
@@ -32336,7 +32330,7 @@ function parse_numbers_iwa(cfb) {
     });
   if (!docroot)
     throw new Error("Cannot find Document root");
-  return parse_TN_DocumentArchive(M3, docroot);
+  return parse_TN_DocumentArchive(M3, docroot, opts);
 }
 function fix_opts_func(defaults) {
   return function fix_opts(opts) {
@@ -32400,6 +32394,12 @@ function safe_parse_wbrels(wbrels, sheets) {
   }
   return !wbrels || wbrels.length === 0 ? null : wbrels;
 }
+function parse_sheet_legacy_drawing(sheet, type, zip, path, idx, opts, wb, comments) {
+  if (!sheet || !sheet["!legdrawel"]) return;
+  var dfile = resolve_path(sheet["!legdrawel"].Target, path);
+  var draw = getzipstr(zip, dfile, true);
+  if (draw) parse_vml(utf8read(draw), sheet, comments || []);
+}
 function safe_parse_sheet(zip, path, relsPath, sheet, idx, sheetRels, sheets, stype, opts, wb, themes, styles) {
   try {
     sheetRels[sheet] = parse_rels(getzipstr(zip, relsPath, true), path);
@@ -32429,12 +32429,12 @@ function safe_parse_sheet(zip, path, relsPath, sheet, idx, sheetRels, sheets, st
         throw new Error("Unrecognized sheet type " + stype);
     }
     sheets[sheet] = _ws;
-    var tcomments = [];
+    var comments = [], tcomments = [];
     if (sheetRels && sheetRels[sheet]) keys(sheetRels[sheet]).forEach(function(n3) {
       var dfile2 = "";
       if (sheetRels[sheet][n3].Type == RELS.CMNT) {
         dfile2 = resolve_path(sheetRels[sheet][n3].Target, path);
-        var comments = parse_cmnt(getzipdata(zip, dfile2, true), dfile2, opts);
+        comments = parse_cmnt(getzipdata(zip, dfile2, true), dfile2, opts);
         if (!comments || !comments.length) return;
         sheet_insert_comments(_ws, comments, false);
       }
@@ -32444,6 +32444,7 @@ function safe_parse_sheet(zip, path, relsPath, sheet, idx, sheetRels, sheets, st
       }
     });
     if (tcomments && tcomments.length) sheet_insert_comments(_ws, tcomments, true, opts.people || []);
+    parse_sheet_legacy_drawing(_ws, stype, zip, path, idx, opts, wb, comments);
   } catch (e3) {
     if (opts.WTF) throw e3;
   }
@@ -32460,18 +32461,26 @@ function parse_zip(zip, opts) {
   if (safegetzipfile(zip, "Index/Document.iwa")) {
     if (typeof Uint8Array == "undefined") throw new Error("NUMBERS file parsing requires Uint8Array support");
     if (typeof parse_numbers_iwa != "undefined") {
-      if (zip.FileIndex) return parse_numbers_iwa(zip);
+      if (zip.FileIndex) return parse_numbers_iwa(zip, opts);
       var _zip = CFB.utils.cfb_new();
       zipentries(zip).forEach(function(e3) {
         zip_add_file(_zip, e3, getzipbin(zip, e3));
       });
-      return parse_numbers_iwa(_zip);
+      return parse_numbers_iwa(_zip, opts);
     }
     throw new Error("Unsupported NUMBERS file");
   }
   if (!safegetzipfile(zip, "[Content_Types].xml")) {
     if (safegetzipfile(zip, "index.xml.gz")) throw new Error("Unsupported NUMBERS 08 file");
     if (safegetzipfile(zip, "index.xml")) throw new Error("Unsupported NUMBERS 09 file");
+    var index_zip = CFB.find(zip, "Index.zip");
+    if (index_zip) {
+      opts = dup(opts);
+      delete opts.type;
+      if (typeof index_zip.content == "string") opts.type = "binary";
+      if (typeof Bun !== "undefined" && Buffer.isBuffer(index_zip.content)) return readSync(new Uint8Array(index_zip.content), opts);
+      return readSync(index_zip.content, opts);
+    }
     throw new Error("Unsupported ZIP file");
   }
   var entries = zipentries(zip);
@@ -32498,7 +32507,7 @@ function parse_zip(zip, opts) {
     } catch (e3) {
       if (opts.WTF) throw e3;
     }
-    if (opts.cellStyles && dir.themes.length) themes = parse_theme(getzipstr(zip, dir.themes[0].replace(/^\//, ""), true) || "", dir.themes[0], opts);
+    if (opts.cellStyles && dir.themes.length) themes = parse_theme_xml(getzipstr(zip, dir.themes[0].replace(/^\//, ""), true) || "", opts);
     if (dir.style) styles = parse_sty(getzipdata(zip, strip_front_slash(dir.style)), dir.style, themes, opts);
   }
   dir.links.map(function(link) {
@@ -32570,7 +32579,7 @@ function parse_zip(zip, opts) {
     if (wbrels && wbrels[i3]) {
       path = "xl/" + wbrels[i3][1].replace(/[\/]?xl\//, "");
       if (!safegetzipfile(zip, path)) path = wbrels[i3][1];
-      if (!safegetzipfile(zip, path)) path = wbrelsfile.replace(/_rels\/.*$/, "") + wbrels[i3][1];
+      if (!safegetzipfile(zip, path)) path = wbrelsfile.replace(/_rels\/[\S\s]*$/, "") + wbrels[i3][1];
       stype = wbrels[i3][2];
     } else {
       path = "xl/worksheets/sheet" + (i3 + 1 - nmode) + "." + wbext;
@@ -32627,6 +32636,7 @@ function parse_zip(zip, opts) {
     if (dir.vba.length > 0) out.vbaraw = getzipdata(zip, strip_front_slash(dir.vba[0]), true);
     else if (dir.defaults && dir.defaults.bin === CT_VBA) out.vbaraw = getzipdata(zip, "xl/vbaProject.bin", true);
   }
+  out.bookType = xlsb ? "xlsb" : "xlsx";
   return out;
 }
 function parse_xlsxcfb(cfb, _opts) {
@@ -32735,7 +32745,8 @@ function read_plaintext_raw(data, o3) {
 function read_utf16(data, o3) {
   var d3 = data;
   if (o3.type == "base64") d3 = Base64_decode(d3);
-  d3 = $cptable.utils.decode(1200, d3.slice(2), "str");
+  if (typeof ArrayBuffer !== "undefined" && data instanceof ArrayBuffer) d3 = new Uint8Array(data);
+  d3 = typeof $cptable !== "undefined" ? $cptable.utils.decode(1200, d3.slice(2), "str") : has_buf && Buffer.isBuffer(data) ? data.slice(2).toString("utf16le") : typeof Uint8Array !== "undefined" && d3 instanceof Uint8Array ? typeof TextDecoder !== "undefined" ? new TextDecoder("utf-16le").decode(d3.slice(2)) : utf16lereadu(d3.slice(2)) : utf16leread(d3.slice(2));
   o3.type = "binary";
   return read_plaintext(d3, o3);
 }
@@ -32752,7 +32763,9 @@ function read_prn(data, d3, o3, str) {
 function readSync(data, opts) {
   reset_cp();
   var o3 = opts || {};
+  if (o3.codepage && typeof $cptable === "undefined") console.error("Codepage tables are not loaded.  Non-ASCII characters may not give expected results");
   if (typeof ArrayBuffer !== "undefined" && data instanceof ArrayBuffer) return readSync(new Uint8Array(data), (o3 = dup(o3), o3.type = "array", o3));
+  if (typeof Int8Array !== "undefined" && data instanceof Int8Array) return readSync(new Uint8Array(data.buffer, data.byteOffset, data.length), o3);
   if (typeof Uint8Array !== "undefined" && data instanceof Uint8Array && !o3.type) o3.type = typeof Deno !== "undefined" ? "buffer" : "array";
   var d3 = data, n3 = [0, 0, 0, 0], str = false;
   if (o3.cellStyles) {
@@ -32819,7 +32832,7 @@ function readSync(data, opts) {
     case 140:
       return DBF.to_workbook(d3, o3);
     case 123:
-      if (n3[1] === 92 && n3[2] === 114 && n3[3] === 116) return RTF.to_workbook(d3, o3);
+      if (n3[1] === 92 && n3[2] === 114 && n3[3] === 116) return rtf_to_workbook(d3, o3);
       break;
     case 10:
     case 13:
@@ -32828,14 +32841,21 @@ function readSync(data, opts) {
     case 137:
       if (n3[1] === 80 && n3[2] === 78 && n3[3] === 71) throw new Error("PNG Image File is not a spreadsheet");
       break;
+    case 8:
+      if (n3[1] === 231) throw new Error("Unsupported Multiplan 1.x file!");
+      break;
+    case 12:
+      if (n3[1] === 236) throw new Error("Unsupported Multiplan 2.x file!");
+      if (n3[1] === 237) throw new Error("Unsupported Multiplan 3.x file!");
+      break;
   }
   if (DBF_SUPPORTED_VERSIONS.indexOf(n3[0]) > -1 && n3[2] <= 12 && n3[3] <= 31) return DBF.to_workbook(d3, o3);
   return read_prn(data, d3, o3, str);
 }
-function make_json_row(sheet, r3, R3, cols, header, hdr, dense, o3) {
+function make_json_row(sheet, r3, R3, cols, header, hdr, o3) {
   var rr2 = encode_row(R3);
   var defval = o3.defval, raw = o3.raw || !Object.prototype.hasOwnProperty.call(o3, "raw");
-  var isempty = true;
+  var isempty = true, dense = sheet["!data"] != null;
   var row = header === 1 ? [] : {};
   if (header !== 1) {
     if (Object.defineProperty) try {
@@ -32845,17 +32865,17 @@ function make_json_row(sheet, r3, R3, cols, header, hdr, dense, o3) {
     }
     else row.__rowNum__ = R3;
   }
-  if (!dense || sheet[R3]) for (var C3 = r3.s.c; C3 <= r3.e.c; ++C3) {
-    var val = dense ? sheet[R3][C3] : sheet[cols[C3] + rr2];
-    if (val === void 0 || val.t === void 0) {
+  if (!dense || sheet["!data"][R3]) for (var C3 = r3.s.c; C3 <= r3.e.c; ++C3) {
+    var val2 = dense ? (sheet["!data"][R3] || [])[C3] : sheet[cols[C3] + rr2];
+    if (val2 == null || val2.t === void 0) {
       if (defval === void 0) continue;
       if (hdr[C3] != null) {
         row[hdr[C3]] = defval;
       }
       continue;
     }
-    var v3 = val.v;
-    switch (val.t) {
+    var v3 = val2.v;
+    switch (val2.t) {
       case "z":
         if (v3 == null) break;
         continue;
@@ -32863,21 +32883,26 @@ function make_json_row(sheet, r3, R3, cols, header, hdr, dense, o3) {
         v3 = v3 == 0 ? null : void 0;
         break;
       case "s":
-      case "d":
       case "b":
       case "n":
+        if (!val2.z || !fmt_is_date(val2.z)) break;
+        v3 = numdate(v3);
+        if (typeof v3 == "number") break;
+      /* falls through */
+      case "d":
+        if (!(o3 && (o3.UTC || o3.raw === false))) v3 = utc_to_local(new Date(v3));
         break;
       default:
-        throw new Error("unrecognized type " + val.t);
+        throw new Error("unrecognized type " + val2.t);
     }
     if (hdr[C3] != null) {
       if (v3 == null) {
-        if (val.t == "e" && v3 === null) row[hdr[C3]] = null;
+        if (val2.t == "e" && v3 === null) row[hdr[C3]] = null;
         else if (defval !== void 0) row[hdr[C3]] = defval;
         else if (raw && v3 === null) row[hdr[C3]] = null;
         else continue;
       } else {
-        row[hdr[C3]] = raw && (val.t !== "n" || val.t === "n" && o3.rawNumbers !== false) ? v3 : format_cell(val, v3, o3);
+        row[hdr[C3]] = (val2.t === "n" && typeof o3.rawNumbers === "boolean" ? o3.rawNumbers : raw) ? v3 : format_cell(val2, v3, o3);
       }
       if (v3 != null) isempty = false;
     }
@@ -32886,7 +32911,7 @@ function make_json_row(sheet, r3, R3, cols, header, hdr, dense, o3) {
 }
 function sheet_to_json(sheet, opts) {
   if (sheet == null || sheet["!ref"] == null) return [];
-  var val = { t: "n", v: 0 }, header = 0, offset = 1, hdr = [], v3 = 0, vv = "";
+  var val2 = { t: "n", v: 0 }, header = 0, offset = 1, hdr = [], v3 = 0, vv = "";
   var r3 = { s: { r: 0, c: 0 }, e: { r: 0, c: 0 } };
   var o3 = opts || {};
   var range = o3.range != null ? o3.range : sheet["!ref"];
@@ -32910,16 +32935,16 @@ function sheet_to_json(sheet, opts) {
   var cols = [];
   var out = [];
   var outi = 0, counter = 0;
-  var dense = Array.isArray(sheet);
+  var dense = sheet["!data"] != null;
   var R3 = r3.s.r, C3 = 0;
   var header_cnt = {};
-  if (dense && !sheet[R3]) sheet[R3] = [];
+  if (dense && !sheet["!data"][R3]) sheet["!data"][R3] = [];
   var colinfo = o3.skipHidden && sheet["!cols"] || [];
   var rowinfo = o3.skipHidden && sheet["!rows"] || [];
   for (C3 = r3.s.c; C3 <= r3.e.c; ++C3) {
     if ((colinfo[C3] || {}).hidden) continue;
     cols[C3] = encode_col(C3);
-    val = dense ? sheet[R3][C3] : sheet[cols[C3] + rr2];
+    val2 = dense ? sheet["!data"][R3][C3] : sheet[cols[C3] + rr2];
     switch (header) {
       case 1:
         hdr[C3] = C3 - r3.s.c;
@@ -32931,8 +32956,8 @@ function sheet_to_json(sheet, opts) {
         hdr[C3] = o3.header[C3 - r3.s.c];
         break;
       default:
-        if (val == null) val = { w: "__EMPTY", t: "s" };
-        vv = v3 = format_cell(val, null, o3);
+        if (val2 == null) val2 = { w: "__EMPTY", t: "s" };
+        vv = v3 = format_cell(val2, null, o3);
         counter = header_cnt[v3] || 0;
         if (!counter) header_cnt[v3] = 1;
         else {
@@ -32947,35 +32972,38 @@ function sheet_to_json(sheet, opts) {
   }
   for (R3 = r3.s.r + offset; R3 <= r3.e.r; ++R3) {
     if ((rowinfo[R3] || {}).hidden) continue;
-    var row = make_json_row(sheet, r3, R3, cols, header, hdr, dense, o3);
+    var row = make_json_row(sheet, r3, R3, cols, header, hdr, o3);
     if (row.isempty === false || (header === 1 ? o3.blankrows !== false : !!o3.blankrows)) out[outi++] = row.row;
   }
   out.length = outi;
   return out;
 }
 var qreg = /"/g;
-function make_csv_row(sheet, r3, R3, cols, fs2, rs2, FS, o3) {
+function make_csv_row(sheet, r3, R3, cols, fs2, rs2, FS, w3, o3) {
   var isempty = true;
   var row = [], txt = "", rr2 = encode_row(R3);
+  var dense = sheet["!data"] != null;
+  var datarow = dense && sheet["!data"][R3] || [];
   for (var C3 = r3.s.c; C3 <= r3.e.c; ++C3) {
     if (!cols[C3]) continue;
-    var val = o3.dense ? (sheet[R3] || [])[C3] : sheet[cols[C3] + rr2];
-    if (val == null) txt = "";
-    else if (val.v != null) {
+    var val2 = dense ? datarow[C3] : sheet[cols[C3] + rr2];
+    if (val2 == null) txt = "";
+    else if (val2.v != null) {
       isempty = false;
-      txt = "" + (o3.rawNumbers && val.t == "n" ? val.v : format_cell(val, null, o3));
+      txt = "" + (o3.rawNumbers && val2.t == "n" ? val2.v : format_cell(val2, null, o3));
       for (var i3 = 0, cc2 = 0; i3 !== txt.length; ++i3) if ((cc2 = txt.charCodeAt(i3)) === fs2 || cc2 === rs2 || cc2 === 34 || o3.forceQuotes) {
         txt = '"' + txt.replace(qreg, '""') + '"';
         break;
       }
-      if (txt == "ID") txt = '"ID"';
-    } else if (val.f != null && !val.F) {
+      if (txt == "ID" && w3 == 0 && row.length == 0) txt = '"ID"';
+    } else if (val2.f != null && !val2.F) {
       isempty = false;
-      txt = "=" + val.f;
+      txt = "=" + val2.f;
       if (txt.indexOf(",") >= 0) txt = '"' + txt.replace(qreg, '""') + '"';
     } else txt = "";
     row.push(txt);
   }
+  if (o3.strip) while (row[row.length - 1] === "") --row.length;
   if (o3.blankrows === false && isempty) return null;
   return row.join(FS);
 }
@@ -32986,23 +33014,19 @@ function sheet_to_csv(sheet, opts) {
   var r3 = safe_decode_range(sheet["!ref"]);
   var FS = o3.FS !== void 0 ? o3.FS : ",", fs2 = FS.charCodeAt(0);
   var RS = o3.RS !== void 0 ? o3.RS : "\n", rs2 = RS.charCodeAt(0);
-  var endregex = new RegExp((FS == "|" ? "\\|" : FS) + "+$");
   var row = "", cols = [];
-  o3.dense = Array.isArray(sheet);
   var colinfo = o3.skipHidden && sheet["!cols"] || [];
   var rowinfo = o3.skipHidden && sheet["!rows"] || [];
   for (var C3 = r3.s.c; C3 <= r3.e.c; ++C3) if (!(colinfo[C3] || {}).hidden) cols[C3] = encode_col(C3);
   var w3 = 0;
   for (var R3 = r3.s.r; R3 <= r3.e.r; ++R3) {
     if ((rowinfo[R3] || {}).hidden) continue;
-    row = make_csv_row(sheet, r3, R3, cols, fs2, rs2, FS, o3);
+    row = make_csv_row(sheet, r3, R3, cols, fs2, rs2, FS, w3, o3);
     if (row == null) {
       continue;
     }
-    if (o3.strip) row = row.replace(endregex, "");
     if (row || o3.blankrows !== false) out.push((w3++ ? RS : "") + row);
   }
-  delete o3.dense;
   return out.join("");
 }
 function sheet_to_txt(sheet, opts) {
@@ -33014,43 +33038,47 @@ function sheet_to_txt(sheet, opts) {
   var o3 = $cptable.utils.encode(1200, s3, "str");
   return String.fromCharCode(255) + String.fromCharCode(254) + o3;
 }
-function sheet_to_formulae(sheet) {
-  var y3 = "", x3, val = "";
+function sheet_to_formulae(sheet, opts) {
+  var y3 = "", x3, val2 = "";
   if (sheet == null || sheet["!ref"] == null) return [];
   var r3 = safe_decode_range(sheet["!ref"]), rr2 = "", cols = [], C3;
   var cmds = [];
-  var dense = Array.isArray(sheet);
+  var dense = sheet["!data"] != null;
   for (C3 = r3.s.c; C3 <= r3.e.c; ++C3) cols[C3] = encode_col(C3);
   for (var R3 = r3.s.r; R3 <= r3.e.r; ++R3) {
     rr2 = encode_row(R3);
     for (C3 = r3.s.c; C3 <= r3.e.c; ++C3) {
       y3 = cols[C3] + rr2;
-      x3 = dense ? (sheet[R3] || [])[C3] : sheet[y3];
-      val = "";
+      x3 = dense ? (sheet["!data"][R3] || [])[C3] : sheet[y3];
+      val2 = "";
       if (x3 === void 0) continue;
       else if (x3.F != null) {
         y3 = x3.F;
         if (!x3.f) continue;
-        val = x3.f;
+        val2 = x3.f;
         if (y3.indexOf(":") == -1) y3 = y3 + ":" + y3;
       }
-      if (x3.f != null) val = x3.f;
+      if (x3.f != null) val2 = x3.f;
+      else if (opts && opts.values === false) continue;
       else if (x3.t == "z") continue;
-      else if (x3.t == "n" && x3.v != null) val = "" + x3.v;
-      else if (x3.t == "b") val = x3.v ? "TRUE" : "FALSE";
-      else if (x3.w !== void 0) val = "'" + x3.w;
+      else if (x3.t == "n" && x3.v != null) val2 = "" + x3.v;
+      else if (x3.t == "b") val2 = x3.v ? "TRUE" : "FALSE";
+      else if (x3.w !== void 0) val2 = "'" + x3.w;
       else if (x3.v === void 0) continue;
-      else if (x3.t == "s") val = "'" + x3.v;
-      else val = "" + x3.v;
-      cmds[cmds.length] = y3 + "=" + val;
+      else if (x3.t == "s") val2 = "'" + x3.v;
+      else val2 = "" + x3.v;
+      cmds[cmds.length] = y3 + "=" + val2;
     }
   }
   return cmds;
 }
 function sheet_add_json(_ws, js2, opts) {
   var o3 = opts || {};
+  var dense = _ws ? _ws["!data"] != null : o3.dense;
+  if (DENSE != null && dense == null) dense = DENSE;
   var offset = +!o3.skipHeader;
   var ws2 = _ws || {};
+  if (!_ws && dense) ws2["!data"] = [];
   var _R = 0, _C = 0;
   if (ws2 && o3.origin != null) {
     if (typeof o3.origin == "number") _R = o3.origin;
@@ -33060,7 +33088,6 @@ function sheet_add_json(_ws, js2, opts) {
       _C = _origin.c;
     }
   }
-  var cell;
   var range = { s: { c: 0, r: 0 }, e: { c: _C, r: _R + js2.length - 1 + offset } };
   if (ws2["!ref"]) {
     var _range = safe_decode_range(ws2["!ref"]);
@@ -33077,33 +33104,40 @@ function sheet_add_json(_ws, js2, opts) {
     }
   }
   var hdr = o3.header || [], C3 = 0;
+  var ROW = [];
   js2.forEach(function(JS, R3) {
+    if (dense && !ws2["!data"][_R + R3 + offset]) ws2["!data"][_R + R3 + offset] = [];
+    if (dense) ROW = ws2["!data"][_R + R3 + offset];
     keys(JS).forEach(function(k3) {
       if ((C3 = hdr.indexOf(k3)) == -1) hdr[C3 = hdr.length] = k3;
       var v3 = JS[k3];
       var t3 = "z";
       var z3 = "";
-      var ref = encode_cell({ c: _C + C3, r: _R + R3 + offset });
-      cell = ws_get_cell_stub(ws2, ref);
+      var ref = dense ? "" : encode_col(_C + C3) + encode_row(_R + R3 + offset);
+      var cell = dense ? ROW[_C + C3] : ws2[ref];
       if (v3 && typeof v3 === "object" && !(v3 instanceof Date)) {
-        ws2[ref] = v3;
+        if (dense) ROW[_C + C3] = v3;
+        else ws2[ref] = v3;
       } else {
         if (typeof v3 == "number") t3 = "n";
         else if (typeof v3 == "boolean") t3 = "b";
         else if (typeof v3 == "string") t3 = "s";
         else if (v3 instanceof Date) {
           t3 = "d";
+          if (!o3.UTC) v3 = local_to_utc(v3);
           if (!o3.cellDates) {
             t3 = "n";
             v3 = datenum(v3);
           }
-          z3 = o3.dateNF || table_fmt[14];
+          z3 = cell != null && cell.z && fmt_is_date(cell.z) ? cell.z : o3.dateNF || table_fmt[14];
         } else if (v3 === null && o3.nullError) {
           t3 = "e";
           v3 = 0;
         }
-        if (!cell) ws2[ref] = cell = { t: t3, v: v3 };
-        else {
+        if (!cell) {
+          if (!dense) ws2[ref] = cell = { t: t3, v: v3 };
+          else ROW[_C + C3] = cell = { t: t3, v: v3 };
+        } else {
           cell.t = t3;
           cell.v = v3;
           delete cell.w;
@@ -33116,7 +33150,11 @@ function sheet_add_json(_ws, js2, opts) {
   });
   range.e.c = Math.max(range.e.c, _C + hdr.length - 1);
   var __R = encode_row(_R);
-  if (offset) for (C3 = 0; C3 < hdr.length; ++C3) ws2[encode_col(C3 + _C) + __R] = { t: "s", v: hdr[C3] };
+  if (dense && !ws2["!data"][_R]) ws2["!data"][_R] = [];
+  if (offset) for (C3 = 0; C3 < hdr.length; ++C3) {
+    if (dense) ws2["!data"][_R][C3 + _C] = { t: "s", v: hdr[C3] };
+    else ws2[encode_col(C3 + _C) + __R] = { t: "s", v: hdr[C3] };
+  }
   ws2["!ref"] = encode_range(range);
   return ws2;
 }
@@ -33125,15 +33163,15 @@ function json_to_sheet(js2, opts) {
 }
 function ws_get_cell_stub(ws2, R3, C3) {
   if (typeof R3 == "string") {
-    if (Array.isArray(ws2)) {
+    if (ws2["!data"] != null) {
       var RC = decode_cell(R3);
-      if (!ws2[RC.r]) ws2[RC.r] = [];
-      return ws2[RC.r][RC.c] || (ws2[RC.r][RC.c] = { t: "z" });
+      if (!ws2["!data"][RC.r]) ws2["!data"][RC.r] = [];
+      return ws2["!data"][RC.r][RC.c] || (ws2["!data"][RC.r][RC.c] = { t: "z" });
     }
     return ws2[R3] || (ws2[R3] = { t: "z" });
   }
   if (typeof R3 != "number") return ws_get_cell_stub(ws2, encode_cell(R3));
-  return ws_get_cell_stub(ws2, encode_cell({ r: R3, c: C3 || 0 }));
+  return ws_get_cell_stub(ws2, encode_col(C3 || 0) + encode_row(R3));
 }
 function wb_sheet_idx(wb, sh) {
   if (typeof sh == "number") {
@@ -33145,8 +33183,10 @@ function wb_sheet_idx(wb, sh) {
     throw new Error("Cannot find sheet name |" + sh + "|");
   } else throw new Error("Cannot find sheet |" + sh + "|");
 }
-function book_new() {
-  return { SheetNames: [], Sheets: {} };
+function book_new(ws2, wsname) {
+  var wb = { SheetNames: [], Sheets: {} };
+  if (ws2) book_append_sheet(wb, ws2, wsname || "Sheet1");
+  return wb;
 }
 function book_append_sheet(wb, ws2, name, roll) {
   var i3 = 1;
@@ -33154,10 +33194,10 @@ function book_append_sheet(wb, ws2, name, roll) {
     for (; i3 <= 65535; ++i3, name = void 0) if (wb.SheetNames.indexOf(name = "Sheet" + i3) == -1) break;
   }
   if (!name || wb.SheetNames.length >= 65535) throw new Error("Too many worksheets");
-  if (roll && wb.SheetNames.indexOf(name) >= 0) {
-    var m3 = name.match(/(^.*?)(\d+)$/);
-    i3 = m3 && +m3[2] || 0;
-    var root = m3 && m3[1] || name;
+  if (roll && wb.SheetNames.indexOf(name) >= 0 && name.length < 32) {
+    var m3 = name.match(/\d+$/);
+    i3 = m3 && +m3[0] || 0;
+    var root = m3 && name.slice(0, m3.index) || name;
     for (++i3; i3 <= 65535; ++i3) if (wb.SheetNames.indexOf(name = root + i3) == -1) break;
   }
   check_ws_name(name);
@@ -33214,6 +33254,12 @@ function sheet_set_array_formula(ws2, range, formula, dynamic) {
       if (dynamic) cell.D = true;
     }
   }
+  var wsr = decode_range(ws2["!ref"]);
+  if (wsr.s.r > rng.s.r) wsr.s.r = rng.s.r;
+  if (wsr.s.c > rng.s.c) wsr.s.c = rng.s.c;
+  if (wsr.e.r < rng.e.r) wsr.e.r = rng.e.r;
+  if (wsr.e.c < rng.e.c) wsr.e.c = rng.e.c;
+  ws2["!ref"] = encode_range(wsr);
   return ws2;
 }
 var utils = {
@@ -33227,6 +33273,7 @@ var utils = {
   decode_cell,
   decode_range,
   format_cell,
+  sheet_new,
   sheet_add_aoa,
   sheet_add_json,
   sheet_add_dom,
@@ -33256,6 +33303,51 @@ var utils = {
   }
 };
 var version = XLSX.version;
+
+// desktop/doclinks.mjs
+var ALLOWED = /* @__PURE__ */ new Set(["http:", "https:", "mailto:"]);
+function docLink(raw, base) {
+  const href = String(raw || "").trim();
+  if (!href) return null;
+  const page = String(base || "").split("#")[0];
+  const hash = href.indexOf("#");
+  if (hash >= 0 && (hash === 0 || href.slice(0, hash) === page)) {
+    let id = href.slice(hash + 1);
+    try {
+      id = decodeURIComponent(id);
+    } catch {
+    }
+    return id ? { kind: "anchor", id } : null;
+  }
+  let url;
+  try {
+    url = new URL(href);
+  } catch {
+    return null;
+  }
+  return ALLOWED.has(url.protocol) ? { kind: "external", url: url.href } : null;
+}
+function secureLinks(container, base, openExternal) {
+  for (const a3 of container.querySelectorAll("a")) {
+    const link = docLink(a3.getAttribute("href"), base);
+    a3.removeAttribute("href");
+    a3.removeAttribute("target");
+    if (!link) continue;
+    const go2 = (event) => {
+      event.preventDefault();
+      if (link.kind === "external") openExternal(link.url);
+      else [...a3.closest(".adr-doc")?.querySelectorAll("[id]") || []].find((el2) => el2.id === link.id)?.scrollIntoView();
+    };
+    a3.setAttribute("role", "link");
+    a3.setAttribute("tabindex", "0");
+    if (link.kind === "external") a3.setAttribute("title", link.url);
+    a3.style.cursor = "pointer";
+    a3.addEventListener("click", go2);
+    a3.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") go2(event);
+    });
+  }
+}
 
 // node_modules/pdfjs-dist/build/pdf.min.mjs
 var t = !("object" != typeof process || process + "" != "[object process]" || process.versions.nw || process.versions.electron && process.type && "browser" !== process.type);
@@ -99809,19 +99901,35 @@ function DocumentPreview({ ctx, item, nav, onClose }) {
     };
   }, [ctx, item.root, item.rel, lower]);
   useEffect(() => {
-    if (data?.docx && docHost.current) {
-      docHost.current.replaceChildren();
-      renderAsync(data.docx, docHost.current, void 0, {
-        inWrapper: false,
-        ignoreWidth: true,
-        ignoreHeight: true,
-        renderHeaders: true,
-        renderFooters: true,
-        renderFootnotes: true,
-        renderEndnotes: true
-      }).catch((e3) => setError(String(e3?.message || e3)));
-    }
-  }, [data]);
+    if (!data?.docx || !docHost.current) return void 0;
+    let cancelled = false;
+    const target = docHost.current;
+    target.replaceChildren();
+    const staging = document.createElement("div");
+    renderAsync(data.docx, staging, void 0, {
+      inWrapper: false,
+      ignoreWidth: true,
+      ignoreHeight: true,
+      renderHeaders: true,
+      renderFooters: true,
+      renderFootnotes: true,
+      renderEndnotes: true,
+      renderAltChunks: false
+    }).then(() => {
+      if (cancelled) return;
+      secureLinks(staging, document.baseURI, (url) => {
+        void ctx.os.openExternal(url).then((ok) => {
+          if (!ok) host.notify({ kind: "info", message: url });
+        });
+      });
+      target.replaceChildren(...staging.childNodes);
+    }).catch((e3) => {
+      if (!cancelled) setError(String(e3?.message || e3));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [data, ctx]);
   const sheet = data?.sheets?.[data.active];
   let body;
   if (error) body = jsx("div", { role: "alert", className: "adr-note", children: `Could not preview this file: ${error}` });

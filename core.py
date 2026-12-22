@@ -249,9 +249,26 @@ def config() -> tuple[list[Root], int]:
 
 # --------------------------------------------------------------------------- paths
 
+def _holds_hermes_home(root: Root) -> bool:
+    """Whether a drive's real folder is, or contains, the Hermes home or any profile's home."""
+    real = Path(os.path.realpath(root.path))
+    top = root_home()
+    homes = [top, profile_home()]
+    try:
+        homes += [p for p in (top / "profiles").iterdir() if p.is_dir()]
+    except OSError:
+        pass   # no profiles folder
+    return any(_inside(real, Path(os.path.realpath(h))) for h in homes)
+
+
 def find_root(roots: list[Root], key: str) -> Root:
+    """The drive named ``key``. Every request goes through here, so a files or vault drive that would show a
+    Hermes home (``.env``, ``auth.json``) is refused here; the Hermes config drive is the way to those files."""
     for r in roots:
         if r.key == key:
+            if r.kind != "hermes-config" and _holds_hermes_home(r):
+                raise DriveError(403, "this drive contains the Hermes home folder, which holds credentials; "
+                                      "choose a folder without it, or use a Hermes config drive")
             return r
     raise DriveError(404, "unknown drive")
 

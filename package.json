@@ -1,10 +1,10 @@
 {
   "name": "advanced-drive-desktop-bundle",
   "private": true,
-  "version": "0.2.3",
+  "version": "0.2.4",
   "scripts": {
     "build": "node scripts/build-preview.mjs",
-    "test:bundle": "node --test tests/preview-bundle.test.mjs tests/layout.test.mjs tests/sdk-surface.test.mjs"
+    "test:bundle": "node --test tests/preview-bundle.test.mjs tests/layout.test.mjs tests/sdk-surface.test.mjs tests/doclinks.test.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2"
@@ -12,6 +12,6 @@
   "dependencies": {
     "docx-preview": "0.4.1",
     "pdfjs-dist": "6.5.438",
-    "xlsx": "0.18.5"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   }
 }

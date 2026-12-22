@@ -29,6 +29,11 @@ SKIP_DIRS = {"node_modules", "__pycache__", "dist", "build", "tests", "assets", 
 SECRET_FILE = re.compile(
     r"(^\.|^auth\.json$|credential|secret|token|password|passwd|cookie|\.pem$|\.key$|\.p12$|\.pfx$|"
     r"^id_(rsa|dsa|ecdsa|ed25519)|\.netrc$|oauth)", re.I)
+# Hermes files that hold credentials under names the pattern above does not catch, and copies of them
+# (``honcho.bak.json``): webhook signing secrets, memory provider keys, the Teams client state, saved gateway logins.
+CREDENTIAL_STORES = re.compile(
+    r"^(auth|webhook_subscriptions|honcho|mem0|teams_pipeline_store|gateway-connections?|feishu_comment_pairing|"
+    r"backend_migration|proxy)([._ -].*)?\.(json|ya?ml)$", re.I)
 SECRET_WORDS = ("apikey", "secret", "password", "passwd", "credential", "privatekey", "accesskey",
                 "authtoken", "authorization", "bearer", "cookie", "sessionkey", "webhookurl")
 PLACEHOLDER = re.compile(r"__hidden_(\d{1,4})__")
@@ -42,7 +47,7 @@ GENERATED = {
 # --------------------------------------------------------------------------- what is shown
 
 def _name_ok(name: str) -> bool:
-    return bool(name) and not SECRET_FILE.search(name)
+    return bool(name) and not SECRET_FILE.search(name) and not CREDENTIAL_STORES.match(name)
 
 
 def visible(rel: str, is_dir: bool) -> bool:

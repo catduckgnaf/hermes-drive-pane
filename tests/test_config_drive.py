@@ -414,3 +414,45 @@ def test_never_calls_save_config(home, monkeypatch):
         opened = fsops.read_text(key(), "profile.yaml")
         fsops.save_text(key(), "profile.yaml", "name: work2\n", opened["sha256"])
         assert (home / "profile.yaml").read_text() == "name: work2\n"
+
+
+@pytest.mark.parametrize("name", ["webhook_subscriptions.json", "honcho.json", "mem0.json", "teams_pipeline_store.json",
+                                  "gateway-connections.json", "gateway-connection.json", "Honcho.JSON", "mem0.bak.json",
+                                  "auth.backup.json"])
+def test_hermes_credential_stores_are_neither_listed_nor_opened(home, name):
+    (home / name).write_text('{"k": "v"}')
+    (home / "plugins" / "thing" / name).write_text('{"k": "v"}')
+    assert name not in names() and name not in names("plugins/thing")
+    for rel in (name, f"plugins/thing/{name}"):
+        with pytest.raises(core.DriveError) as err:
+            fsops.read_text(key(), rel)
+        assert err.value.status == 404
+
+
+def test_ordinary_config_names_stay_listed(home):
+    for name in ("gateway.json", "mcp.json", "channel_aliases.json"):
+        (home / name).write_text("{}")
+        assert name in names()
+
+
+@pytest.mark.parametrize("kind", ["files", "vault"])
+@pytest.mark.parametrize("where", ["home", "root", "above", "link"])
+def test_a_drive_holding_the_hermes_home_is_refused(home, tmp_path, monkeypatch, kind, where):
+    link = tmp_path / "link"
+    link.symlink_to(home)
+    path = {"home": home, "root": home.parent.parent, "above": tmp_path, "link": link}[where]
+    conf = {"plugins": {"entries": {"advanced-drive": {"settings": {"roots": [
+        {"type": kind, "label": "Wide", "path": path.as_posix()}]}}}}}
+    monkeypatch.setattr(core, "_profile_config", lambda: conf)
+    for call in (lambda: core.list_dir("wide"), lambda: core.root_status("wide"), lambda: fsops.read_text("wide", ".env"),
+                 lambda: core.search("wide", "x")):
+        with pytest.raises(core.DriveError) as err:
+            call()
+        assert err.value.status == 403
+
+
+def test_a_folder_inside_the_hermes_home_is_still_a_drive(home, monkeypatch):
+    conf = {"plugins": {"entries": {"advanced-drive": {"settings": {"roots": [
+        {"label": "Cron", "path": (home / "cron").as_posix()}]}}}}}
+    monkeypatch.setattr(core, "_profile_config", lambda: conf)
+    assert [e["name"] for e in core.list_dir("cron")["entries"]] == ["jobs.json"]
