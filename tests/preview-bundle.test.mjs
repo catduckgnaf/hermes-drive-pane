@@ -47,6 +47,15 @@ test('PDFs render with the bundled pdf.js on the page thread, not a sandboxed fr
   assert.match(bundle, /WorkerMessageHandler/)
 })
 
+test('README names the renderer versions that package.json pins', async () => {
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8')
+  const { dependencies } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
+  for (const [name, spec] of Object.entries(dependencies)) {
+    const version = spec.match(/(\d+\.\d+\.\d+)(?:\.tgz)?$/)[1]
+    assert.ok(readme.includes(`\`${name}\` ${version}`), `README must name ${name} ${version}`)
+  }
+})
+
 async function loadFallback() {
   const source = await readFile(new URL('../desktop/plugin.src.js', import.meta.url), 'utf8')
   const fnText = source.slice(source.indexOf('function pdfFallback'), source.indexOf('\nfunction readFile'))

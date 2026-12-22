@@ -3,7 +3,7 @@
   "label": "Drive",
   "description": "The backend for the Drive page: listings, previews, and writes on drives set to mode write. The page lives in the Desktop app; the web dashboard only mounts the backend.",
   "icon": "HardDrive",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "tab": { "hidden": true },
   "entry": "dist/index.js",
   "api": "plugin_api.py"

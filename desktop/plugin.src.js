@@ -20,6 +20,7 @@ import {
 // Document renderers, pinned in package.json and bundled into desktop/plugin.js by scripts/build-preview.mjs.
 import { renderAsync as renderDocx } from 'docx-preview'
 import * as XLSX from 'xlsx'
+import { secureLinks } from './doclinks.mjs'
 import { getDocument as getPdf } from 'pdfjs-dist/build/pdf.min.mjs'
 import * as pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs'
 
@@ -958,13 +959,25 @@ function DocumentPreview({ ctx, item, nav, onClose }) {
     return () => { cancelled = true }
   }, [ctx, item.root, item.rel, lower])
   useEffect(() => {
-    if (data?.docx && docHost.current) {
-      docHost.current.replaceChildren()
-      renderDocx(data.docx, docHost.current, undefined, { inWrapper: false, ignoreWidth: true, ignoreHeight: true,
-        renderHeaders: true, renderFooters: true, renderFootnotes: true, renderEndnotes: true })
-        .catch(e => setError(String(e?.message || e)))
-    }
-  }, [data])
+    if (!data?.docx || !docHost.current) return undefined
+    let cancelled = false
+    const target = docHost.current
+    target.replaceChildren()
+    // Rendered off the page and attached only once its links are safe. HTML embedded in the file (altChunk) is
+    // never rendered: the library would put it in an iframe without a sandbox.
+    const staging = document.createElement('div')
+    renderDocx(data.docx, staging, undefined, { inWrapper: false, ignoreWidth: true, ignoreHeight: true,
+      renderHeaders: true, renderFooters: true, renderFootnotes: true, renderEndnotes: true, renderAltChunks: false })
+      .then(() => {
+        if (cancelled) return
+        secureLinks(staging, document.baseURI, url => {
+          void ctx.os.openExternal(url).then(ok => { if (!ok) host.notify({ kind: 'info', message: url }) })
+        })
+        target.replaceChildren(...staging.childNodes)
+      })
+      .catch(e => { if (!cancelled) setError(String(e?.message || e)) })
+    return () => { cancelled = true }
+  }, [data, ctx])
   const sheet = data?.sheets?.[data.active]
   let body
   if (error) body = jsx('div', { role: 'alert', className: 'adr-note', children: `Could not preview this file: ${error}` })

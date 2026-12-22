@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.4
+
+- **Word previews never render embedded HTML.** `docx-preview` puts it in an iframe without a sandbox, so it is turned off.
+- **Links in Word files are checked.** Web and email links open through Hermes, bookmarks scroll inside the preview, and every other kind (`javascript:`, `file:`, ...) does nothing. Links are made safe before the document is attached to the page.
+- **SheetJS 0.20.3** from cdn.sheetjs.com replaces 0.18.5 (CVE-2023-30533, CVE-2024-22363), with its integrity hash in the lockfile.
+- **The config drive hides more Hermes credential files:** `webhook_subscriptions.json`, `honcho.json`, `mem0.json`, `teams_pipeline_store.json`, `gateway-connections.json` and copies of them are neither listed nor opened.
+- **A files or vault drive that is or contains the Hermes home, or a profile's home, is refused,** since it would show `.env` and `auth.json`. A folder inside it still works.
+
 ## 0.2.3
 
 - **The Desktop bundle stays inside the plugin SDK surface** (Hermes plugin catalog rule 8). The bundled preview libraries carried fallbacks this page never runs: jszip's script-tag timer and string-to-function `setImmediate`, and pdf.js's dynamic imports of a separate worker file and of its no-WebAssembly image decoders. The build now removes them (`scripts/sdk-surface.mjs`) and fails when a dependency upgrade moves one. Previews are unchanged: PDFs were already drawn with the bundled worker on the page thread, and no worker or decoder URL was ever set. `hermes plugins validate` passes its `desktop surface` check, and a new `Catalog validate` workflow runs it on every pull request.
